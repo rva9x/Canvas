@@ -4680,8 +4680,9 @@ html[data-theme=light] .pkVs .pkUs .pkHd b{color:var(--ink)}
    places them. */
 .cvs{display:none}
 @media (min-width:1101px){
-  .cvs{display:block;position:relative;left:50%;width:calc(var(--mvCol)*1512/1240);margin-left:calc(var(--mvCol)*-756/1240);aspect-ratio:1512/861}
-  #cases.cvOn,#uses.cvOn{display:block;min-height:0;padding:0}
+  /* centred on the page by its own margin; the page's use-case section centres its children (place-items), which is taken off here */
+  .cvs{display:block;position:relative;justify-self:start;width:calc(var(--mvCol)*1512/1240);margin:0 0 0 calc(50% - var(--mvCol)*756/1240);aspect-ratio:1512/861}
+  #cases.cvOn,#uses.cvOn{display:block;place-items:normal;min-height:0;padding:0}
   #cases.cvOn>:not(.cvs),#uses.cvOn>:not(.cvs){display:none}
 }
 .cvs .cvPx{position:absolute;left:0;top:0;width:1512px;height:861px;transform-origin:0 0;transform:scale(var(--k,1));
