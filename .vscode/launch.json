@@ -1,0 +1,13 @@
+{
+  // 按 F5：启动预览（pnpm run dev），浏览器会自己打开网站。停掉：Shift+F5。
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "预览网站",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "pnpm run dev",
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}

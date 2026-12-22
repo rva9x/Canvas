@@ -1,0 +1,38 @@
+/* Her pick from the options page, 2026-12-19: the comparison A (one question at a time). Built by picks.js beside the
+   table doc.js makes: from 1101 px up this one shows, below that the table stays.
+   (Use cases and "one video, many uses" are not here: she chose their canvas versions, built in canvas.css / canvas.js.)
+   Written in q: calc(var(--q)*1) = one pixel of the 1512-wide drawing = the text column / 1240 (build.py turns Nq into
+   calc(var(--q)*N)), so every size follows the page's one column (--mvCol).
+   Every class starts with pk: the page has its own .tabs, .card, .row and the like, and their rules leak in otherwise. */
+.pk{display:none}
+@media (min-width:1101px){
+  .pk{display:block;--q:calc(var(--mvCol)/1240);width:var(--mvCol);margin:0 auto;color:var(--ink);text-align:left}
+  #versus.pkOn>:not(.pk){display:none}
+  #versus.pkOn{padding:clamp(56px,6vw,112px) 0}      /* the comparison fits one window */
+}
+.pk h2,.pk h3,.pk p{margin:0}
+.pk button{font:inherit;color:inherit;letter-spacing:inherit;text-align:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer}
+.pk img{display:block}
+
+/* the comparison: one question at a time, four answers in large type */
+.pkVs .pkH{text-align:center;font-size:calc(var(--q)*56);line-height:1.08;font-weight:565;letter-spacing:-.068em;word-spacing:.085em}
+.pkVs .pkH span{display:block;color:var(--muted)}
+.pkVs .pkTabs{margin-top:calc(var(--q)*57);display:flex;justify-content:center;gap:calc(var(--q)*8);font-size:max(13px,calc(var(--q)*16.5))}
+.pkVs .pkPill{display:inline-flex;align-items:center;padding:.62em 1.2em;border-radius:99px;font-weight:550;letter-spacing:-.024em;color:var(--muted);white-space:nowrap}
+.pkVs .pkPill[aria-pressed=true]{background:var(--ink);color:var(--page)}
+.pkVs .pkCols{margin-top:calc(var(--q)*70);display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;column-gap:calc(var(--q)*44)}
+.pkVs .pkHd{height:calc(var(--q)*96);display:flex;align-items:flex-end;gap:calc(var(--q)*12);padding-bottom:calc(var(--q)*18);border-bottom:calc(var(--q)*1.5) solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.pkVs .pkHd img{height:calc(var(--q)*78);width:auto}
+.pkVs .pkHd b{font:500 max(12px,calc(var(--q)*14)) var(--mono);letter-spacing:.035em;color:var(--muted);padding-bottom:calc(var(--q)*3)}
+.pkVs .pkUs .pkHd{border-bottom-color:var(--lime)}
+.pkVs .pkUs .pkHd b{color:var(--lime)}
+/* the five answers of a column share one cell, so the screen keeps its height; only the one asked for shows */
+.pkVs .pkAns{margin-top:calc(var(--q)*24);display:grid}
+.pkVs .pkAns p{grid-area:1/1;visibility:hidden;opacity:0;font-size:calc(var(--q)*31);font-weight:540;line-height:1.2;letter-spacing:-.045em;word-spacing:.05em;color:color-mix(in srgb,var(--ink) 52%,transparent);text-wrap:balance}
+.pkVs .pkAns p.pkAt{visibility:visible;opacity:1;transition:opacity .3s}
+.pkVs .pkUs .pkAns p{font-size:calc(var(--q)*42);line-height:1.14;color:var(--ink)}
+.pkVs .pkAsof{margin-top:calc(var(--q)*54);font:500 max(11px,calc(var(--q)*12.5)) var(--mono);letter-spacing:.035em;color:var(--muted)}
+html[data-theme=light] .pkVs .pkUs .pkHd{border-bottom-color:var(--ink)}
+html[data-theme=light] .pkVs .pkUs .pkHd b{color:var(--ink)}
+
+@media (prefers-reduced-motion:reduce){.pk *{transition:none!important;animation:none!important}}

@@ -1,0 +1,10 @@
+{
+  // 搜索时跳过打包结果和素材，只搜代码
+  "search.exclude": {
+    "dist": true,
+    "public/media": true,
+    "public/canvas": true,
+    "public/workspace.html": true,
+    "pnpm-lock.yaml": true
+  }
+}

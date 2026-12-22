@@ -1,0 +1,13 @@
+/* Use cases and "one video, many uses" in their canvas versions (src/canvas.css + canvas.js, another session's):
+   only the right part is the canvas. Her words, 2026-12-19: 23:08 "太丑了吧，怎么都改成画布内了？", 23:12 on a picture with
+   the right part boxed in red: "我的意思是只有右边是画布！！". So the board starts right of the words; the words stand on the
+   page and take the page's colours. Sizes are px of the 1512-wide drawing, as in canvas.css. Added after canvas.css. */
+.cvs .cv-board{left:628px}                      /* the words end at 582; canvas.js keeps the cards 48 px inside the board */
+.cvs .cvWord span,.cvs .cvNm span{max-width:430px}      /* a long line under a word breaks before it reaches the board */
+/* the words: on the page, in the page's own ink */
+.cvs .cvPx{color:var(--ink)}
+.cvs .cvT{color:var(--muted)}
+.cvs .cvWord b,.cvs .cvNm b{color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.cvs .cvWord span,.cvs .cvNm span{color:var(--muted)}
+.cvs .cvWord.cvAt b,.cvs .cvNm.cvAt b{color:var(--ink)}
+.cvs .cvWord:focus-visible,.cvs .cvNm:focus-visible{outline-color:var(--ink)}

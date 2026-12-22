@@ -1,0 +1,147 @@
+/* The parts the positioning document asks for (doc.js). They borrow the page's own patterns: the section header of
+   "find a format.", the three columns of the proof strip, the hairline rows of the price list. Lime stays with the
+   way in; the only other lime here is the "2mv" at the head of a table column. */
+
+/* first screen */
+.journey .hero .copy .mvEyebrow{justify-content:center;margin:0 0 clamp(12px,2.1svh,22px)}
+.journey .hero .actions{flex-direction:column;gap:clamp(10px,1.5svh,14px)}
+.journey .hero .actions .mvHeroLink{width:min(86vw,400px);max-width:none;pointer-events:auto;text-align:left}
+.mvHeroLink input{text-align:left;color:var(--ink)}
+.mvUnder{width:min(86vw,400px);display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 24px;font-size:13.5px;letter-spacing:-.01em}
+.mvUnder .mvFine{color:var(--muted)}
+.journey .hero .mvUnder .see{min-height:0;gap:8px;font-size:13.5px}
+.journey .hero .mvUnder .see i,.journey .hero .mvUnder .see:hover i{width:auto;height:auto;border:0;background:none;color:inherit}
+.journey .hero .mvUnder .see svg{width:10px!important;height:10px!important}
+/* the lead figure makes room for the eyebrow under it; on a low window the headline gives a little too */
+@media (min-width:761px) and (min-height:661px){.journey .hero .p2{top:15.6%}}
+@media (min-width:761px) and (max-height:780px){
+  .journey .hero .copy h1{font-size:min(6.88vw,10.6svh)}
+  .journey .hero .p2{top:14.7%;width:min(8.4vw,12.6svh)}
+  .journey .hero .copy p{margin-top:2.6svh}
+  .journey .hero .actions{margin-top:3svh}
+}
+@media (min-width:761px) and (max-height:660px){
+  .journey .hero .copy h1{font-size:min(6.22vw,9.7svh)}
+  .journey .hero .p2{top:14.6%;width:10.6svh}
+}
+
+/* trust strip */
+.accountResults>p.mvPlatforms{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:.4em clamp(18px,2.1vw,38px);margin-top:clamp(30px,3.3vw,58px);max-width:none;font-size:clamp(15px,1.25vw,20px);letter-spacing:-.02em;color:var(--muted)}
+.mvPlatforms b{font-weight:600;color:var(--ink)}
+
+/* a section of the document */
+.mvSec{position:relative;background:var(--paper,var(--page));padding:clamp(64px,7.7vw,145px) 0}
+.mvSec h2 span,.mvTeam h2 span{color:var(--muted)}
+.mvIntro{width:var(--mvCol);margin:0 auto;text-align:center}
+.mvIntro h2{font-size:min(4.2vw,80px);line-height:1.07}
+.mvIntro h2 span{display:block}
+.mvIntro p{max-width:35em;margin:1.3em auto 0;font-size:clamp(16px,1.3vw,21px);line-height:1.5;letter-spacing:-.02em;color:var(--muted);text-wrap:balance}
+
+/* the team by role */
+.mvLive .mvTeam .reelHeader h2{font-size:clamp(27px,3.4vw,64px);line-height:1.1}
+.mvTeam h2 span{display:block}
+.mvRoles{width:var(--mvCol);margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(24px,3.2vw,60px)}
+.mvRoles>div{border-top:1px solid var(--hair);padding:clamp(18px,1.6vw,28px) 0 clamp(26px,2.5vw,46px)}
+.mvRoles dt{font-size:clamp(16px,1.3vw,21px);font-weight:600;letter-spacing:-.025em}
+.mvRoles dd{margin:.55em 0 0;max-width:24em;font-size:clamp(15px,1.12vw,18px);line-height:1.5;letter-spacing:-.016em;color:var(--muted);text-wrap:pretty}
+
+/* why it goes viral: the reasons at the left, the original and the video made from it at the right */
+.mvWhy{width:var(--mvCol);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(36px,5.5vw,104px);align-items:center}
+.mvWhy h2{font-size:min(4.2vw,80px);line-height:1.07}
+.mvWhy h2 span{display:block}
+.mvPoints{list-style:none;margin:clamp(30px,3.2vw,58px) 0 0;padding:0;max-width:34em}
+.mvPoints li{border-top:1px solid var(--hair);padding:clamp(15px,1.35vw,24px) 0;font-size:clamp(15px,1.12vw,18px);line-height:1.5;letter-spacing:-.016em;color:var(--muted)}
+.mvPoints b{display:block;font-size:clamp(16px,1.3vw,21px);font-weight:600;letter-spacing:-.025em;color:var(--ink);margin-bottom:.25em}
+.mvPair{display:flex;align-items:center;gap:clamp(10px,1.25vw,22px)}
+.mvPair figure{margin:0;width:clamp(150px,15.5vw,264px)}
+.mvPair video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:clamp(14px,1.5vw,26px);background:var(--board);box-shadow:0 0 0 1px var(--hair)}
+.mvPair figcaption{margin-top:1em;text-align:center;font:500 13px var(--mono);letter-spacing:.035em;color:var(--muted)}
+.mvPair .to{flex:none;width:clamp(18px,1.6vw,28px);margin-bottom:2em;color:var(--muted)}
+
+/* use cases */
+.mvCasesTitle{max-width:15em;margin:0 auto clamp(34px,3.6vw,66px);text-align:center;font-size:min(4.2vw,80px);line-height:1.07;text-wrap:balance}
+#cases .caseCopy h2{font-size:clamp(28px,2.9vw,52px);line-height:1.08}
+#cases .caseCopy p{max-width:30em}
+.caseCopy .mvRow{display:grid;grid-template-columns:4.7em minmax(0,1fr);align-items:baseline}
+.caseCopy .mvRow+.mvRow{margin-top:.85em;color:var(--ink)}
+.caseCopy .mvRow i{font:500 12px var(--mono);letter-spacing:.035em;font-style:normal;color:var(--muted)}
+
+/* one video, many uses: the three columns of the proof strip */
+.mvUses{text-align:center}
+.mvUses h2{font-size:clamp(23px,2.08vw,40px);line-height:1.2;font-weight:550;letter-spacing:-.045em;margin:0 auto clamp(36px,3.65vw,68px)}
+.mvUses dl{width:var(--mvCol);margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mvUses dl>div{position:relative;padding:0 6%}
+.mvUses dl>div+div:before{content:'';position:absolute;inset:6% auto 4% 0;width:1px;background:var(--hair)}
+.mvUses dt{font-size:clamp(32px,3.7vw,60px);font-weight:560;letter-spacing:-.07em;line-height:1.05}
+.mvUses dd{margin:.95em auto 0;max-width:15em;font-size:clamp(16px,1.3vw,21px);line-height:1.45;letter-spacing:-.022em;color:var(--muted);text-wrap:balance}
+
+/* the two tables: the rows of the price list */
+.mvScroll{width:var(--mvCol);margin:clamp(40px,4.6vw,84px) auto 0}
+.mvTable{width:100%;border-collapse:collapse;text-align:left;table-layout:fixed}
+.mvTable th,.mvTable td{vertical-align:top;border-bottom:1px solid var(--hair);padding:clamp(15px,1.45vw,26px) clamp(9px,1.1vw,20px);font-size:clamp(14px,1.1vw,18px);line-height:1.45;letter-spacing:-.016em;font-weight:450;color:var(--muted);text-wrap:pretty}
+.mvTable tr>:first-child{padding-left:0;width:19%}
+.mvTable tr>:last-child{padding-right:0}
+.mvTable thead th{padding-top:0;padding-bottom:17px;font-size:14px;font-weight:500;border-bottom-color:#71747b;vertical-align:bottom}
+.mvTable tbody th{font-size:clamp(15px,1.25vw,21px);font-weight:600;letter-spacing:-.025em;color:var(--ink)}
+.mvTable td.us{color:var(--ink)}
+.mvTable thead th.us{color:var(--lime);font-weight:600}
+.mvAsOf{width:var(--mvCol);margin:18px auto 0;font-size:12px;color:var(--muted)}
+
+/* pricing: the note under the plans, the managed service where the small link was */
+.mvPlanNote{margin-top:22px;font-size:14px;letter-spacing:-.012em;color:var(--muted)}
+#pricing .managed{display:none}
+.mvDone{margin-top:clamp(40px,4.4vw,76px);border-top:1px solid var(--hair);padding-top:clamp(26px,2.4vw,42px)}
+.mvDone h3{font-size:clamp(24px,2.3vw,40px);line-height:1.1;letter-spacing:-.052em}
+.mvDone p{margin-top:.85em;max-width:27em;font-size:clamp(15px,1.15vw,18px);line-height:1.5;letter-spacing:-.016em;color:var(--muted)}
+.mvDone .hire{margin-top:1.25em}
+
+/* the close */
+.yourTurn .mvTalk{margin-left:clamp(18px,2vw,36px)}
+
+@media (max-width:760px){
+  .journey .hero .copy{margin-top:-1.2svh}             /* the eyebrow sits under the two figures at the sides */
+  .journey .hero .copy .mvEyebrow{font-size:10.5px;letter-spacing:.01em;white-space:nowrap;margin-bottom:10px}
+  .caseCopy .mvRow{text-align:left}
+  .mvRoles,.mvUses dl{grid-template-columns:1fr}
+  .mvUses dl>div{padding:22px 0}
+  .mvUses dl>div+div:before{inset:0 20% auto;width:auto;height:1px}
+  .mvWhy{grid-template-columns:1fr}
+  .mvWhy h2,.mvIntro h2,.mvCasesTitle{font-size:min(9.4vw,53px)}
+  .mvIntro h2 span,.mvWhy h2 span{display:inline}
+  .mvPair{justify-content:center}
+  .mvPair figure{width:38vw}
+  .mvScroll{overflow-x:auto;width:calc(100% - var(--gut));margin-left:var(--gut);margin-right:0}      /* starts on the column's edge, runs off to the right */
+  .mvTable{min-width:640px}
+  .yourTurn .mvTalk{margin-left:0;display:flex}
+}
+
+/* weeks vs hours: the sentence is the picture. Sizes are parts of the column's width (--mvCol), as drawn at 1512 wide:
+   small lines 44, big words 200, figures 112 on a 1240 column */
+.mvWeeks h2{--c:var(--mvCol);width:var(--mvCol);margin:0 auto;text-align:left;font-size:calc(var(--c)*.0355);font-weight:565;letter-spacing:-.055em;word-spacing:.08em;line-height:1.1}
+.mvWeeks h2>span{display:block;white-space:nowrap}
+.mvWeeks h2 .l{color:var(--muted)}
+.mvWeeks h2 .l.us{margin-top:calc(var(--c)*.058);color:var(--ink)}
+.mvWeeks h2 .w{font-size:calc(var(--c)*.1613);line-height:1;letter-spacing:0;word-spacing:0;margin-top:calc(var(--c)*-.002)}
+.mvWeeks h2 .weeks{display:flex;justify-content:space-between;color:#85867f}
+.mvWeeks h2 .weeks i{font-style:normal}
+.mvWeeks h2 .row{position:relative}
+.mvWeeks h2 .hours{display:block;color:var(--lime);letter-spacing:-.045em}
+html[data-theme=light] .mvWeeks h2 .hours{color:var(--ink)}      /* lime does not read on white */
+.mvWeeks h2 .crew{position:absolute;left:44.2%;bottom:calc(var(--c)*.0145);display:flex;gap:calc(var(--c)*.0032)}
+.mvWeeks h2 .crew img{display:block;height:calc(var(--c)*.0903);width:auto}
+.mvWeeks.ready:not(.play) .weeks{width:45%}
+.mvWeeks.ready:not(.play) .hours,.mvWeeks.ready:not(.play) .crew img{opacity:0}
+.mvWeeks.play .weeks{animation:mvStretch 7s cubic-bezier(.16,.6,.3,1) both}
+.mvWeeks.play .hours,.mvWeeks.play .crew img{animation:mvRise .5s cubic-bezier(.23,1,.32,1) both}
+.mvWeeks.play .crew img:nth-child(1){animation-delay:.2s}.mvWeeks.play .crew img:nth-child(2){animation-delay:.27s}.mvWeeks.play .crew img:nth-child(3){animation-delay:.34s}
+.mvWeeks.play .crew img:nth-child(4){animation-delay:.41s}.mvWeeks.play .crew img:nth-child(5){animation-delay:.48s}.mvWeeks.play .crew img:nth-child(6){animation-delay:.55s}
+@keyframes mvStretch{from{width:45%}}
+@keyframes mvRise{from{opacity:0;transform:translateY(calc(var(--mvCol)*.0145))}}
+@media (max-width:760px){
+  .mvWeeks h2{font-size:21px}
+  .mvWeeks h2>span{white-space:normal}
+  .mvWeeks h2 .w{white-space:nowrap;margin-top:.08em}
+  .mvWeeks h2 .l.us{margin-top:34px}
+  .mvWeeks h2 .crew{position:static;margin-top:16px;justify-content:space-between;gap:0}
+  .mvWeeks h2 .crew img{height:auto;width:15.4%}
+}

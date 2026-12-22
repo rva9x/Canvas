@@ -1,0 +1,62 @@
+import { useLayoutEffect } from 'react';
+import { engine } from './engine/handle';
+import { startSite } from './engine/site.js';
+import Nav from './sections/Nav';
+import Hero from './sections/Hero';
+import LandingTeam from './sections/LandingTeam';
+import Traveler from './sections/Traveler';
+import Proof from './sections/Proof';
+import Brief from './sections/Brief';
+import Team from './sections/Team';
+import Tour from './sections/Tour';
+import Premiere from './sections/Premiere';
+import LiveCanvas from './sections/LiveCanvas';
+import Cases from './sections/Cases';
+import Uses from './sections/Uses';
+import WeeksHours from './sections/WeeksHours';
+import Versus from './sections/Versus';
+import Templates from './sections/Templates';
+import Why from './sections/Why';
+import Closing from './sections/Closing';
+import Footer from './sections/Footer';
+
+/* The page, top to bottom. Each screen is a component in src/sections; its words and lists are in src/data/site.ts.
+   Once React has drawn the page, the scroll engine (src/engine/site.js) brings the long scroll scenes to life:
+   the team walking in, the five rooms, the film landing on the canvas board. It finds its parts by class name,
+   so the screens it drives are plain markup with no state of their own. The screens that change by themselves
+   (the live canvas, use cases, one video many uses, the comparison) keep their state in React. */
+export default function App() {
+  useLayoutEffect(() => {
+    const site = startSite();
+    engine.current = site;
+    dispatchEvent(new Event('resize'));        /* the engine measures the page once every screen is in */
+    return () => {
+      engine.current = null;
+      site.stop();
+    };
+  }, []);
+  return (
+    <div className="site journey">
+      <Nav />
+      <main>
+        <Hero />
+        <LandingTeam />
+        <Traveler />
+        <Proof />
+        <Brief />
+        <Team />
+        <Tour />
+        <Premiere />
+        <LiveCanvas />
+        <Cases />
+        <Uses />
+        <WeeksHours />
+        <Versus />
+        <Templates />
+        <Why />
+        <Closing />
+        <Footer />
+      </main>
+    </div>
+  );
+}
