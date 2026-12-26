@@ -1,5 +1,5 @@
-/* "Viral templates": the three templates the research room ends on, each a poster with its view count
-   and "Use this template". The engine shows the list once the scan of the references has settled. */
+/* The research room presents three playable covers when the scan finishes.
+   Preview and Use are independent actions handled by the tour engine. */
 import { Play } from '../../components/icons';
 import { Img } from '../../components/parts';
 import { comparison, originalViews, templateLibrary } from '../../data/site';
@@ -21,22 +21,23 @@ function TemplateCard({ id }: { id: number }) {
   const [, title] = templateLibrary.find(t => t[0] === id)!;
   const { value, demo } = originalCount(id);
   return (
-    <div className="viralCard">
-      <button type="button" className="viralPoster" data-preview-id={id} aria-label={'Play ' + title}>
+    <div className="pickCover">
+      <button
+        type="button"
+        className="pickPreview"
+        data-preview-id={id}
+        aria-label={`Play ${title}, ${value} ${demo ? 'sample' : 'original'} views`}
+        aria-haspopup="dialog"
+      >
         <Img name={'cover' + id} />
-        <span className="templatePlay">
+        <span className="pickCount">
           <Play />
-        </span>
-        <span className="templateViews" title={(demo ? 'Sample' : 'Original') + ' view count'}>
-          {value + ' views'}
+          {value}
         </span>
       </button>
-      <div className="templateFoot">
-        <strong>{title}</strong>
-        <button type="button" data-template-id={id} aria-label={'Use this template · ' + title}>
-          Use this template
-        </button>
-      </div>
+      <button type="button" className="pickUse" data-template-id={id} aria-label={'Use this template · ' + title}>
+        Use
+      </button>
     </div>
   );
 }
@@ -44,9 +45,9 @@ function TemplateCard({ id }: { id: number }) {
 export default function TemplatePicks() {
   const ids = comparison.map(c => c.id);
   return (
-    <div className="shortList" inert>
+    <div className="shortList" role="group" aria-labelledby="pickHeading" inert>
       <div className="shortHeader">
-        <b>Viral templates</b>
+        <b id="pickHeading">Viral templates</b>
         <small>{metricNote(ids)}</small>
       </div>
       <div className="threePicks">

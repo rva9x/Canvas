@@ -1,0 +1,494 @@
+/* The studio tour and its sheets. The rooms stay in daylight in either theme. */
+#tour, #lightbox.studioSheet {
+  /* site.css registers the local Plus Jakarta Sans variable font as Jakarta. */
+  --studio-font:Jakarta,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --studio-ink:#1d1d1f;
+  --studio-muted:#606168;
+  --studio-line:rgb(40 45 57 / .12);
+  --studio-fill:rgb(48 52 67 / .065);
+  --studio-glass:linear-gradient(148deg,#ffffffdb,#fcfdffa8 52%,#f9fbfd96);
+  --studio-rim:inset 0 1px 1px 1px #fffe,inset 0 -1px .5px .75px #ffffffa3,0 0 0 1px #20253712;
+  --studio-depth:var(--studio-rim),0 .18cqw .42cqw #22283416,0 1.4cqw 2.9cqw -.7cqw #27334042;
+  --studio-ease:cubic-bezier(.2,.8,.2,1);
+}
+#tour :is(.study,.shortList,.writingDesk,.savedCut) {font-family:var(--studio-font)}
+#tour .tourpin {gap:2.25svh}
+#tour .roomhead h2 {
+  font-family:var(--studio-font);font-optical-sizing:auto;font-weight:630;
+  letter-spacing:-.044em;line-height:1.09;transform:none;text-wrap:balance;
+}
+/* The small line under a room's headline is not shown (Yiru: nobody reads it). The engine still writes each room's
+   line to it, so taking this rule out brings it back. */
+#tour .subtitle {display:none}
+#tour button {touch-action:manipulation}
+#tour .rail:not(.train) {border-radius:clamp(17px,2.05vw,36px);box-shadow:0 18px 44px -25px #28334342}
+#tour .rail:not(.train):after {border-color:#54607336;box-shadow:inset 0 0 0 2px #fffc,inset 0 0 12px #5a667033}
+#tour .rail .room .pane {opacity:.68}
+#tour .room .puppet.talking .bubble {
+  color:#202125;background:#fffffff5;box-shadow:0 1px 2px #24344b0f,0 6px 20px -4px #25324626;
+  font-family:var(--studio-font);font-weight:510;letter-spacing:-.012em;
+}
+
+/* The selected segment moves within a single, stable hit area. */
+#tour [data-scene="1"] {--step:1}
+#tour [data-scene="2"] {--step:2}
+#tour [data-scene="3"] {--step:3}
+#tour [data-scene="4"] {--step:4}
+#tour [data-nav=stories] .tabs {
+  --pad:5px;--selection:white;--track:#efeff1;--label:#53545b;--selected:#161618;
+  position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  padding:var(--pad);width:clamp(645px,47vw,810px);max-width:94vw;gap:0;
+  border-radius:99px;background:var(--track);box-shadow:inset 0 1px 2px #14233509;
+}
+[data-theme=dark] #tour [data-nav=stories] .tabs {
+  --track:#303034;--selection:#535358;--label:#c4c4c9;--selected:white;
+}
+#tour [data-nav=stories] .tabs:before {
+  content:"";position:absolute;inset:var(--pad) auto var(--pad) var(--pad);z-index:-1;
+  width:calc((100% - 2 * var(--pad)) / 5);border-radius:inherit;background:var(--selection);
+  box-shadow:0 1px 3px #1b1b2020,0 3px 10px #2025300b,inset 0 1px .5px #ffffff54;
+  transform:translateX(calc(var(--step,0) * 100%));transition:transform .38s var(--studio-ease);
+}
+#tour [data-nav=stories] .tabs button {
+  display:flex;flex-direction:row;gap:clamp(6px,.57vw,10px);width:100%;min-width:0;
+  min-height:clamp(46px,6svh,57px);border-radius:inherit;
+  font:450 clamp(13px,1vw,16px)/1.16 var(--studio-font);letter-spacing:-.012em;
+  text-transform:capitalize;color:var(--label);transition:color .2s,transform .25s var(--studio-ease);
+}
+#tour [data-nav=stories] .tabs :is([aria-pressed=true],button:hover) {color:var(--selected)}
+#tour [data-nav=stories] .tabs [aria-pressed=true] {font-weight:620}
+#tour [data-nav=stories] .navPortrait {
+  padding:0;background:var(--portrait);box-shadow:none;transform:none;
+  width:clamp(30px,3.92svh,39px);transition:transform .28s var(--studio-ease);
+}
+#tour [data-nav=stories] .navPortrait:after {display:none}
+#tour [data-nav=stories] .navPortrait img {inset:0;width:100%;height:100%;box-shadow:none;background:none}
+@media(hover:hover) and (pointer:fine){
+  #tour [data-nav=stories] button:hover .navPortrait {transform:scale(1.08)}
+}
+#tour [data-nav=stories] .tabs button:active {transform:scale(.965);transition-duration:.08s}
+#tour [data-nav=stories] .tabs button:focus-visible {outline:2px solid #0577da;outline-offset:1px}
+@media(max-width:690px) {
+  #tour [data-nav=stories] .tabs {--pad:4px;border-radius:22px}
+  #tour [data-nav=stories] .tabs:before,#tour [data-nav=stories] .tabs button {border-radius:18px}
+  #tour [data-nav=stories] .tabs button {
+    min-height:61px;gap:4px;flex-direction:column;font-size:clamp(10px,2.75vw,12px);letter-spacing:-.018em
+  }
+  #tour [data-nav=stories] .navPortrait {width:31px}
+}
+@media(max-width:620px) and (max-aspect-ratio:4/5) {
+  #tour .roomhead h2 {min-height:2lh;display:grid;align-content:end}
+  #tour .gallery:not(.trainCabin) {min-height:calc(.82 * var(--view));align-items:center}
+  #tour .tourpin {gap:1.8svh}
+  #tour .watchCut {font:560 13px/1.2 var(--studio-font);background:var(--ink);color:var(--paper);padding:11px 18px}
+  /* Keep comments next to their speakers, clear of the cue time and playhead. */
+  #tour .room.r3 .worker .bubble {
+    left:191%;bottom:26%;max-width:30cqw;font-size:2.95cqw;line-height:1.2;
+    padding:1.48cqw 2.2cqw;pointer-events:none;
+  }
+  #tour .room.r3 .worker:nth-child(2) .bubble {left:-91%}
+  #tour .room.r3 .worker .bubble:after {display:none}
+}
+@media(max-height:540px) and (orientation:landscape) {
+  #tour .tourpin {gap:1svh}
+  #tour [data-nav=stories] .tabs {--pad:3px;width:min(87vw,570px)}
+  #tour [data-nav=stories] .tabs button {flex-direction:row;min-height:36px;font-size:11px;gap:5px}
+  #tour [data-nav=stories] .navPortrait {width:23px}
+}
+@media(max-height:540px) and (orientation:landscape) and (max-width:560px) {
+  #tour [data-nav=stories] .navPortrait {display:none}
+}
+
+/* The tabletop projection and research screen. */
+#tour .tableLink {font-family:var(--studio-font)}
+#tour :is(.tableLink,.sourceLink,.openLibrary,.watchCut):focus-visible {outline:2px solid #0071e3;outline-offset:3px}
+#tour .hoPane {
+  background:linear-gradient(152deg,#ffffffbf,#f9fafe9c 42%,#ffffffe8 83%);
+  border-radius:1.65em;box-shadow:inset 0 1px 2px #fff,0 .35em 1.4em -.35em #38436536;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  transition:scale .28s var(--studio-ease),box-shadow .28s;
+}
+#tour .hoPane b {transform:none;font-weight:600;letter-spacing:-.025em;line-height:1.13}
+#tour .hoPane:before {padding:1px}
+#tour .tableLink:is(:hover,:focus-visible) .hoPane {scale:1.035;box-shadow:0 .6em 1.6em -.35em #38436542}
+#tour .tableLink:active .hoPane {scale:.98;transition-duration:.08s}
+#tour .room .refGlass, #tour .room .writingDesk .draft {
+  background:var(--studio-glass);box-shadow:var(--studio-depth);
+  -webkit-backdrop-filter:blur(1.65cqw) saturate(155%);backdrop-filter:blur(1.65cqw) saturate(155%);
+}
+#tour .refGlass {border-radius:2.62cqw}
+#tour .refWindow {border-radius:1.84cqw}
+#tour .scanRay {height:max(1.5px,.14cqw);background:white;box-shadow:0 0 .75cqw .12cqw #bcdeff}
+#tour .scanRay:before {background:linear-gradient(transparent,#c5e7ff66)}
+#tour .refTile i {background:white;color:#151619;box-shadow:0 1px 4px #0003;transition:scale .22s var(--studio-ease)}
+#tour .refTile[aria-pressed=true] {box-shadow:0 0 0 2px white,0 2px 7px #28364a54}
+#tour .refTile:focus-visible {outline:2px solid #0071e3;outline-offset:-2px}
+#tour .refTile:active {scale:.96;opacity:.93}
+#tour .room.r4 :is(.openLibrary,.sourceLink) {
+  font-family:var(--studio-font);font-weight:550;letter-spacing:-.014em;
+  box-shadow:0 1px 3px #22283414,0 5px 12px -5px #18233128;
+  transition:background-color .2s,scale .26s var(--studio-ease);
+}
+#tour .sourceLink {background:#fffffff0}
+#tour .openLibrary {background:#1d1d1f}
+#tour .room.r4 :is(.openLibrary,.sourceLink):hover {scale:1.025}
+#tour .room.r4 :is(.openLibrary,.sourceLink):active {scale:.97;transition-duration:.08s}
+@media(max-width:620px) and (max-aspect-ratio:4/5){
+  #tour .tableLink .stHolo {font-size:clamp(8px,2.4vw,11px)}
+  #tour .refGlass {border-radius:4.75cqw}
+  #tour .refWindow {border-radius:3.3cqw}
+  #tour .room.r4 :is(.sourceLink,.openLibrary):after {content:"";position:absolute;inset:50% 0 auto;translate:0 -50%;height:44px}
+}
+
+/* The script uses the same material as Research. Keep a full cue row tappable. */
+#tour .writingDesk .draft {
+  container:script / inline-size;color:var(--studio-ink);font-family:var(--studio-font);
+  text-shadow:none;letter-spacing:0;grid-template-rows:minmax(0,1fr) 14%;gap:1.6% 3.4%;
+  grid-template-columns:minmax(0,1fr) 26.5%;padding:1.13cqw 1.13cqw 1.13cqw 1.54cqw;
+  border-radius:2.58cqw;
+}
+#tour .draftText {
+  display:grid;grid-template-rows:1.12fr;grid-auto-rows:1fr;min-height:0;
+}
+#tour .draft .draftHead {
+  padding:0 .86cqw 1cqw;height:auto;gap:1cqw;border-color:var(--studio-line);
+  font-size:3.35cqw;line-height:1.16;letter-spacing:-.031em;
+}
+#tour .draftHead b {font-weight:630}
+#tour .draftHead svg {width:1em;height:1em}
+#tour .draft .draftStatus {font-size:2.12cqw;font-weight:490;letter-spacing:0;color:var(--studio-muted)}
+#tour .complete .draftStatus {color:#15663b}
+#tour .draft :is(.firstTake,.scriptCue) {
+  min-width:0;height:auto;padding:0 1.6cqw;text-align:left;line-height:1.18;
+  font-weight:450;letter-spacing:-.015em;border-radius:1.7cqw;
+  color:var(--studio-ink);transition:background-color .2s,transform .2s;
+}
+#tour .draft .firstTake {padding-left:10cqw;gap:1.25cqw;color:var(--studio-muted)}
+#tour .draft .firstTake span {font-size:2.55cqw;opacity:1}
+#tour .firstTake span:after {height:1.4px;rotate:0deg;background:currentColor}
+#tour .firstTake svg {height:2.6cqw;width:2.6cqw}
+#tour .draft .scriptCue {font-size:2.78cqw;--cue:2.78cqw}
+#tour .scriptCue span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tour .scriptCue time {
+  width:8.4cqw;padding:0;font:460 2.29cqw/1.2 var(--studio-font);
+  font-variant-numeric:tabular-nums;letter-spacing:.005em;color:var(--studio-muted);
+}
+#tour .draft .scriptCue[aria-pressed=true] {
+  background:#ffffffec;box-shadow:0 1px 4px #1b223017,0 0 0 .5px #1919230a;
+  font-weight:600;color:#17181a;
+}
+#tour .scriptCue[aria-pressed=true] time {color:var(--studio-ink);font-weight:600}
+#tour .scriptCue.typing span:after {background:#242528;width:1.5px;height:2.6cqw;vertical-align:-.3cqw;margin-left:.32cqw}
+#tour .draft :is(.scriptCue:not([aria-pressed=true]),.firstTake):hover {background:var(--studio-fill)}
+#tour .draft :is(.firstTake,.scriptCue):active {transform:scale(.99)}
+#tour .draft button:focus-visible {outline:2px solid #147ce5;outline-offset:-1px}
+#tour .draft .scriptPreview {border-radius:2.85cqw;box-shadow:0 1px 4px #1820311a}
+#tour .scriptPreview:after {background:linear-gradient(#0004,transparent 24% 67%,#0007);box-shadow:inset 0 0 0 1px #0001}
+#tour .scriptPreview .previewTime {color:white;letter-spacing:.015em;font:540 2.2cqw/1 var(--studio-font);left:2cqw;bottom:2cqw}
+#tour .cueTicks {z-index:1;gap:.55cqw;inset:2cqw 1.7cqw auto}
+#tour .cueTicks i {height:max(2px,.48cqw)}
+#tour .draft .draftBar {border:0;gap:.55cqw;padding:.5cqw 0 0}
+#tour .draft .draftBar button {
+  position:relative;width:auto;height:100%;color:var(--studio-ink);font-size:2.55cqw;
+  background:var(--studio-fill);transition:transform .18s,background-color .18s;
+}
+#tour .draft .draftBar .holdPen {background:var(--studio-ink);color:white}
+#tour .draftBar button:hover {filter:brightness(1.2)}
+#tour .draftBar button:active {transform:scale(.92)}
+#tour .draftBar button:after {content:"";position:absolute;inset:0 -.22cqw -7px}
+#tour .draftBar .scriptProgress {height:max(2px,.53cqw);margin:0 1.6cqw;background:#17181a1a}
+#tour .draftBar .scriptProgress i {background:#292a2c;border-radius:inherit}
+#tour .draft .cueCount {font:530 2.22cqw var(--studio-font);color:#515258;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+@media(max-width:620px) and (max-aspect-ratio:4/5) {
+  #tour .writingDesk .draft {
+    top:2.3cqw;height:48.6cqw;padding:1.44cqw 1.65cqw 1.55cqw 1.9cqw;border-radius:4.45cqw;
+    grid-template-rows:minmax(0,1fr) 16%;gap:.65% 2%;
+  }
+  #tour .train .writingDesk .draft {height:52cqw;top:2.8cqw}
+}
+@container script (max-width:455px){
+  #tour .draft .draftHead {font-size:3.95cqw}
+  #tour .draft .draftStatus,#tour .draft .cueCount,#tour .draft .previewTime {font-size:3.03cqw}
+  #tour .draft .firstTake span {font-size:3.35cqw}
+  #tour .draft .scriptCue {font-size:3.32cqw;--cue:3.78cqw}
+  #tour .draft .scriptCue time {font-size:3.03cqw}
+  #tour .draft .draftBar button {font-size:3.1cqw}
+  #tour .draft .draftBar {gap:1.35cqw}
+}
+
+/* Film keeps the black drape and the existing 9:16 viewfinder. */
+#tour .onSet .brackets {filter:drop-shadow(0 1px 2px #0004)}
+#tour .onSet .brackets i {width:16%;border-width:clamp(1px,1.18cqw,3px)}
+#tour .onSet .brackets b {
+  left:50%;top:5%;transform:translateX(-50%);gap:.45em;border-radius:99px;
+  padding:.46em .82em;font:620 clamp(8px,6.3cqw,16px)/1 var(--studio-font);letter-spacing:.05em;
+  background:#252527b8;box-shadow:inset 0 0 0 .7px #ffffff40;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+#tour .onSet .brackets b:before {width:.68em;background:#ff453a;animation:none}
+#tour .strobe {filter:opacity(.65)}
+
+/* A dark video canvas with one timeline. In the product story, its three
+   framings match the three groups of thumbnails below the viewer. */
+#tour .room.r2 .display {
+  container:monitor / inline-size;border-radius:1.85cqw;
+  background:linear-gradient(150deg,#36373b,#191a1c 60%,#111214);
+  box-shadow:0 0 0 1px #1c1d2055,0 0 0 3px #bbc0c4,0 8px 22px -6px #14213245,inset 0 1px 1px #ffffff5c;
+}
+#tour .display .stYours.film,#tour .room.r2 .display .monitor {
+  top:2.5%;height:72%;border-radius:1.75cqw;object-fit:cover;
+}
+#tour .display[data-take="1"] .stYours.film img {transform-origin:50% 49%;transform:scale(1.8)}
+#tour .display[data-take="2"] .stYours.film img {transform-origin:50% 41%;transform:scale(2.8)}
+#tour .editControls {
+  inset:auto 2.55cqw 2.35cqw;height:10.8cqw;gap:2.5cqw;z-index:2;
+  font-family:var(--studio-font);transition:opacity .18s;
+}
+#tour .editControls .editToggle {
+  position:relative;flex:none;width:8.3cqw;height:8.3cqw;border-radius:50%;background:#fafafa;color:#1a1b1d;
+  transition:transform .2s var(--studio-ease);
+}
+#tour .editToggle svg {width:3.8cqw;height:3.8cqw}
+#tour .editToggle:after {content:"";position:absolute;inset:50% auto auto 50%;translate:-50% -50%;width:max(44px,100%);aspect-ratio:1}
+#tour .editToggle:hover {transform:scale(1.045)}
+#tour .editToggle:active {transform:scale(.945)}
+#tour .editControls time {
+  position:static;font:520 2.65cqw/1 var(--studio-font);font-variant-numeric:tabular-nums;
+  color:white;letter-spacing:.01em;min-width:10cqw;
+}
+#tour .editControls .strip {height:100%;gap:.68cqw;min-width:0;border-radius:1.6cqw}
+#tour .editControls .strip>div {border-radius:1.55cqw}
+#tour .editControls .strip b {
+  height:110%;width:clamp(2px,.57cqw,4px);top:-5%;border-radius:9px;
+  box-shadow:0 0 0 1px #0002,0 1px 3px #0003;translate:-50% 0;
+}
+#tour .editControls .strip b:before {top:-.2cqw;width:1.82cqw;height:.96cqw;clip-path:none;border-radius:9px}
+#tour .editControls .strip:focus-within {outline:none}
+#tour .editControls :is(.strip:has(:focus-visible),.editToggle:focus-visible) {outline:2px solid #68baff;outline-offset:2px}
+@media(max-width:620px) and (max-aspect-ratio:4/5) {
+  #tour .room.r2 .display {border-radius:3.68cqw}
+  #tour .editControls time {font-size:3.45cqw}
+  #tour .editControls .editToggle {width:10cqw;height:10cqw}
+  #tour .editToggle svg {width:4.6cqw;height:4.6cqw}
+}
+
+/* Studio dialogs share type, contrast and interaction states, including nested previews. */
+#lightbox.studioSheet {
+  --surface:#fafafb;--raised:#fff;--focus:#0071e3;--accent-fill:#1d1d1f;--on-accent:#fff;
+  font:400 16px/1.45 var(--studio-font);letter-spacing:-.012em;
+  color:var(--studio-ink);background:var(--surface);border-radius:30px;
+  box-shadow:0 26px 80px -16px #10172647,inset 0 0 0 .5px #ffffff38;
+  max-height:92svh;overflow:auto;overscroll-behavior:contain;
+}
+[data-theme=dark] #lightbox.studioSheet {
+  --studio-ink:#f5f5f7;--studio-muted:#bdbdc4;--surface:#242426;--raised:#424246;--focus:#64b4fe;
+  --accent-fill:white;--on-accent:#18181a;--studio-line:#ffffff25;--studio-fill:#ffffff17;
+}
+#lightbox.studioSheet::backdrop {background:#1116214a;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#lightbox.studioSheet h3 {
+  display:block;font:640 clamp(25px,3.6svh,34px)/1.13 var(--studio-font);letter-spacing:-.034em;
+  text-wrap:balance;color:var(--studio-ink);transform:none;
+}
+#lightbox.studioSheet :is(h3,.pickNote b)::first-letter {text-transform:uppercase}
+#lightbox.studioSheet p {
+  color:var(--studio-muted);line-height:1.48;font-weight:420;letter-spacing:-.01em;
+  font-size:15px;text-wrap:pretty;max-width:none;min-height:0;margin:10px 0 20px;padding:0;
+}
+#lightbox.studioSheet small {color:var(--studio-muted);font:450 13px/1.4 var(--studio-font);letter-spacing:0}
+#lightbox.studioSheet button {
+  font-family:inherit;letter-spacing:-.012em;touch-action:manipulation;
+  transition:transform .22s var(--studio-ease),background-color .2s,color .2s;
+}
+#lightbox.studioSheet button:focus-visible {outline:2px solid var(--focus);outline-offset:2px}
+#lightbox.studioSheet button:active {transform:scale(.965);transition-duration:.07s}
+#lightbox.studioSheet :is(.close,.browse button) {
+  background:var(--studio-fill)!important;color:var(--studio-ink)!important;
+  border:0;width:38px;height:38px;display:grid;place-items:center;top:18px;right:18px;
+}
+#lightbox.studioSheet :is(.close,.browse button):hover {background:color-mix(in srgb,currentColor 14%,transparent)!important}
+#lightbox.studioSheet .close:after {content:"";position:absolute;inset:-4px}
+#lightbox.studioSheet .close svg {width:21px}
+#lightbox.studioSheet :is(.go,.changeRefs,.newLink :where(button),.runScan) {
+  display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;
+  width:auto;gap:8px;min-height:44px;height:auto;padding:0 19px;margin:0;
+  background:var(--accent-fill);color:var(--on-accent);font-size:14px;font-weight:570;
+  line-height:1.2;border-radius:99px;box-shadow:none;text-decoration:none;
+}
+#lightbox.studioSheet :is(.go,.changeRefs,.newLink :where(button)):hover {background:color-mix(in srgb,var(--accent-fill) 84%,var(--on-accent))}
+#lightbox.studioSheet :is(.toLibrary,.hire) {
+  color:var(--studio-ink);margin:0;padding:0 4px;min-height:42px;text-decoration:none;
+  font-size:14px;font-weight:520;text-underline-offset:3px;
+}
+#lightbox.studioSheet :is(.toLibrary,.hire):hover {text-decoration:underline}
+
+/* Product link, reference picks and script review. */
+#lightbox.studioSheet.newProject {width:min(92vw,490px);padding:32px}
+#lightbox.studioSheet.newProject>img {width:75px;margin:0 auto 17px}
+#lightbox.studioSheet.newProject small {display:block;margin-top:14px;font-size:12px}
+#lightbox.studioSheet .newLink {
+  border:1px solid var(--studio-line);background:var(--raised);padding:5px 5px 5px 18px;
+  box-shadow:0 1px 4px #1b22300b;margin-bottom:8px;
+}
+#lightbox.studioSheet .newLink:focus-within {outline:2px solid var(--focus);outline-offset:2px}
+#lightbox.studioSheet .newLink button {padding:0 16px;gap:5px}
+#lightbox.studioSheet .newLink input {font-family:inherit;color:inherit}
+#lightbox.studioSheet .newLink input::placeholder {color:var(--studio-muted)}
+#lightbox.studioSheet:is(.referenceNote,.scriptNotes) {width:min(92vw,524px);text-align:left;padding-bottom:23px}
+#lightbox.studioSheet:is(.referenceNote,.scriptNotes) h3 {padding-right:34px}
+#lightbox.studioSheet :is(.pickNote,.newLine) {
+  color:var(--studio-muted);padding:12px 0;border-color:var(--studio-line);gap:14px;
+  font-size:14px;letter-spacing:-.006em;line-height:1.38;
+}
+#lightbox.studioSheet :is(.pickNote,.newLine) img {width:52px;height:62px;flex:none;border-radius:11px;object-fit:cover}
+#lightbox.studioSheet :is(.pickNote,.newLine) b {font-weight:590;font-size:15px;color:var(--studio-ink)}
+#lightbox.studioSheet .newLine span {color:inherit}
+#lightbox.studioSheet .pickNote svg {width:31px;height:31px;padding:8px;background:var(--studio-fill);border-radius:100%;color:var(--studio-ink)}
+#lightbox.studioSheet .pickNote:hover svg {background:var(--accent-fill);color:var(--on-accent)}
+#lightbox.studioSheet .pickNote:hover b {text-decoration:none}
+#lightbox.studioSheet :is(.changeRefs,.runScan) {margin:14px 9px 4px 0}
+#lightbox.studioSheet .runScan {background:var(--studio-fill);color:var(--studio-ink);margin-right:0}
+#lightbox.studioSheet .runScan:hover {background:color-mix(in srgb,currentColor 13%,transparent)}
+#lightbox.studioSheet .runScan svg {width:17px}
+@media(max-width:505px){
+  #lightbox.studioSheet {border-radius:25px}
+  #lightbox.studioSheet .close {width:33px;height:33px;right:13px;top:13px}
+  #lightbox.studioSheet.newProject {padding:24px 19px}
+  #lightbox.studioSheet h3 {font-size:25px}
+  #lightbox.studioSheet p {font-size:14px;line-height:1.42}
+  #lightbox.studioSheet :is(.pickNote,.newLine) {gap:11px;font-size:13px}
+  #lightbox.studioSheet :is(.changeRefs,.runScan) {padding:0 12px;font-size:13px;gap:5px}
+  #lightbox.studioSheet .newLink {padding-left:13px}
+  #lightbox.studioSheet .newLink button {font-size:13px;padding:0 12px}
+}
+@media(max-width:377px){
+  #lightbox.studioSheet :is(.changeRefs,.runScan) {display:flex;width:100%;margin:8px 0 0}
+}
+
+/* The full library matches the three playable covers on the studio wall. */
+#lightbox.studioSheet.viralShelf {padding:clamp(16px,3svh,32px);width:min(94vw,max(738px,111svh),1040px)}
+#lightbox.studioSheet.viralShelf header {margin:0 0 18px;padding-right:46px}
+#lightbox.studioSheet.viralShelf header p {margin:7px 0 0}
+#lightbox.studioSheet.viralShelf header small:has(.sourceLink) {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+#lightbox.studioSheet.viralShelf .sourceLink {
+  display:inline-flex;align-items:center;gap:.35em;min-height:32px;position:relative;
+  color:var(--studio-ink);font-size:14px;font-weight:560;
+}
+#lightbox.studioSheet.viralShelf .sourceLink:after {content:"";position:absolute;inset:-6px 0}
+#lightbox.studioSheet.viralShelf .sourceLink:hover {text-decoration:underline;text-underline-offset:.2em}
+#lightbox.studioSheet .viralGrid {gap:clamp(10px,1vw,16px);--cardInset:clamp(9px,1.6svh,16px)}
+#lightbox.studioSheet .viralPoster {border-radius:inherit}
+#lightbox.studioSheet .viralPoster:after {inset:31% 0 0;background:linear-gradient(transparent,#0001 24%,#0009 72%,#000b)}
+#lightbox.studioSheet .templateFoot {grid-template-columns:1fr auto;align-items:center;gap:5px;text-align:left}
+#lightbox.studioSheet .templateFoot strong {font-size:clamp(15px,2svh,19px);font-weight:610;letter-spacing:-.018em;grid-column:1/-1}
+#lightbox.studioSheet .libraryViews {
+  display:inline-flex;align-items:center;gap:4px;color:white;font-size:14px;font-weight:550;
+  font-variant-numeric:tabular-nums;text-shadow:0 1px 5px #0003;
+}
+#lightbox.studioSheet .libraryViews svg {width:1em;margin-left:-.16em}
+#lightbox.studioSheet .viralCard button[data-template-id] {
+  position:relative;font-size:14px;min-height:35px;min-width:58px;font-weight:560;padding:0 14px;
+  color:white;background:#ffffff32;-webkit-backdrop-filter:blur(14px) saturate(145%);backdrop-filter:blur(14px) saturate(145%);
+  box-shadow:inset 0 1px .6px #ffffffa3,inset 0 0 0 .7px #fff5,0 1px 4px #0002;
+}
+#lightbox.studioSheet .viralCard button[data-template-id]:after {content:"";position:absolute;inset:50% -3px auto;translate:0 -50%;height:44px}
+#lightbox.studioSheet .viralCard button[data-template-id]:is(:hover,:focus-visible) {background:white;color:#1d1d1f}
+#lightbox.studioSheet .viralCard button:focus-visible {outline:3px solid white;outline-offset:-3px}
+#lightbox.studioSheet .viralCard button[data-template-id]:focus-visible {outline-offset:2px}
+#lightbox.studioSheet .viralPoster:active {transform:none;filter:brightness(.86)}
+@media(max-width:760px){
+  #lightbox.studioSheet.viralShelf {padding:16px}
+  #lightbox.studioSheet.viralShelf header {padding:4px 0 0;margin-bottom:14px}
+  #lightbox.studioSheet.viralShelf h3 {padding-right:42px}
+  #lightbox.studioSheet .viralGrid {grid-template-columns:repeat(2,minmax(0,1fr));--cardInset:10px;--radius:15px}
+  #lightbox.studioSheet .templateFoot strong {font-size:14px}
+  #lightbox.studioSheet .libraryViews {font-size:12px}
+  #lightbox.studioSheet .viralCard button[data-template-id] {min-height:32px;min-width:49px;padding:0 9px;font-size:13px}
+}
+
+/* Keep the transport beside the action, away from the native video controls. */
+#lightbox.studioSheet.exampleModal[open] {
+  display:flex;flex-direction:row;padding:14px clamp(26px,3.4vw,58px) 14px 14px;
+  gap:clamp(22px,3.4vw,58px);align-items:center;
+}
+#lightbox.studioSheet .templateMedia .finalFilm {
+  width:min(39vw,43svh);max-height:none;border-radius:19px;object-fit:contain;
+}
+#lightbox.studioSheet.exampleModal aside {
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
+  text-align:left;width:clamp(285px,23vw,368px);gap:0 18px;max-width:none;
+}
+#lightbox.studioSheet.exampleModal aside>:not(.go,.browse) {grid-column:1/-1}
+#lightbox.studioSheet .origin {display:block;margin:0 0 9px;font-variant-numeric:tabular-nums}
+#lightbox.studioSheet.exampleModal h3 {font-size:clamp(28px,2.5vw,38px)}
+#lightbox.studioSheet .compare {
+  width:100%;display:flex;gap:0;margin:22px 0 0;padding:4px;
+  background:var(--studio-fill);border-radius:30px;
+}
+#lightbox.studioSheet .compare button {
+  flex:1;min-width:0;color:var(--studio-muted);font-size:14px;font-weight:490;
+  padding:0 6px;height:36px;text-transform:capitalize;
+}
+#lightbox.studioSheet .compare button[aria-pressed=true] {
+  background:var(--raised);color:var(--studio-ink);box-shadow:0 1px 4px #15172124;font-weight:600;
+}
+#lightbox.studioSheet.exampleModal p {margin:18px 0 24px}
+#lightbox.studioSheet .browse {display:flex;justify-content:flex-start;gap:8px;margin:0}
+#lightbox.studioSheet .browse button {width:43px;height:43px}
+#lightbox.studioSheet .go {font-size:15px;min-height:46px;gap:7px;padding:0 12px;white-space:nowrap}
+#lightbox.studioSheet .go i {color:inherit;background:transparent;width:16px;height:16px;transform:none}
+#lightbox.studioSheet .go i svg {width:100%;height:100%}
+#lightbox.studioSheet .toLibrary {justify-self:center;margin:12px 0 0;color:var(--studio-muted)}
+@media(max-width:740px), (orientation:portrait) and (max-width:820px){
+  #lightbox.studioSheet.exampleModal[open] {
+    flex-direction:column;gap:16px;width:min(93vw,420px);padding:14px 20px 8px;
+  }
+  #lightbox.studioSheet .templateMedia .finalFilm {width:min(57vw,clamp(139px,calc(49svh - 152px),405px));border-radius:16px}
+  #lightbox.studioSheet.exampleModal aside {text-align:center;width:100%;column-gap:13px}
+  #lightbox.studioSheet .origin {margin-bottom:4px;font-size:12px}
+  #lightbox.studioSheet.exampleModal h3 {font-size:24px}
+  #lightbox.studioSheet .compare {margin-top:13px;padding:3px}
+  #lightbox.studioSheet .compare button {height:34px;font-size:13px}
+  #lightbox.studioSheet.exampleModal p {font-size:14px;margin:11px auto 14px}
+  #lightbox.studioSheet .toLibrary {margin-top:4px}
+  #lightbox.studioSheet .go {font-size:14px}
+  #lightbox.studioSheet.exampleModal aside:not(:has(.toLibrary)) {padding-bottom:12px}
+}
+@media(max-width:360px){
+  #lightbox.studioSheet.exampleModal[open] {padding-inline:14px}
+  #lightbox.studioSheet .browse {gap:4px}
+  #lightbox.studioSheet .browse button {width:38px;height:38px}
+  #lightbox.studioSheet .go {font-size:13px;padding-inline:7px}
+}
+@media(max-height:535px) and (orientation:landscape) {
+  #lightbox.studioSheet.exampleModal[open] {flex-direction:row;width:fit-content;padding:10px 22px 10px 10px}
+  #lightbox.studioSheet .templateMedia .finalFilm {width:43svh}
+  #lightbox.studioSheet.exampleModal aside {text-align:left;width:min(53vw,385px);gap:0 12px}
+  #lightbox.studioSheet .origin {display:none}
+  #lightbox.studioSheet.exampleModal h3 {font-size:22px;padding-right:39px}
+  #lightbox.studioSheet .compare {margin-top:11px}
+  #lightbox.studioSheet.exampleModal p {font-size:13px;margin:10px 0 12px}
+  #lightbox.studioSheet .toLibrary {margin-top:2px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  #tour [data-nav=stories] .tabs:before,#tour :is(.tabs button,.navPortrait,.hoPane,.editToggle,.scriptCue,.draftBar button,.openLibrary,.sourceLink),
+  #lightbox.studioSheet[open],#lightbox.studioSheet button {transition:none;animation:none}
+  #tour [data-nav=stories] .tabs button:is(:hover,:active) .navPortrait,
+  #tour [data-nav=stories] .tabs button:active,#tour .draft button:active,#tour .editToggle:is(:hover,:active),
+  #lightbox.studioSheet button:active {transform:none}
+  #tour .tableLink:is(:hover,:focus-visible,:active) .hoPane,#tour .room.r4 :is(.openLibrary,.sourceLink) {scale:1}
+  #tour .refTile i {transition:none}
+  #tour .refGlass .refTile:is(:hover,:active) {scale:1}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  #tour {--studio-glass:#fafafa;--studio-muted:#36373b;--studio-line:#0004}
+  #tour .tableLink .hoPane,#tour .room .refGlass,#tour .room .writingDesk .draft {background:#fafafa;backdrop-filter:none;-webkit-backdrop-filter:none}
+  #tour .onSet .brackets b,#tour .study button.pickUse,#lightbox.studioSheet .viralCard button[data-template-id] {
+    background:#1d1d1f;color:white;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 0 0 1px white;
+  }
+  #tour [data-nav=stories] .tabs {--label:var(--ink)}
+  #tour [data-nav=stories] .tabs:before {outline:1.5px solid var(--selected)}
+  #lightbox.studioSheet::backdrop {background:#16161bcc;backdrop-filter:none;-webkit-backdrop-filter:none}
+}

@@ -19,7 +19,7 @@ pnpm install
 pnpm run dev
 ```
 
-- 深色是默认。浅色在地址后面加 `?theme=light`，或点页面右上角的切换按钮。
+- 默认浅色。深色在地址后面加 `?theme=dark`，或点页面右上角的切换按钮。
 - 打包成可以上线的文件夹：`pnpm run build`，结果在 `dist/`，可以放到任意地址或子目录下。
 
 ## 东西在哪
@@ -33,14 +33,14 @@ pnpm run dev
 | `src/hooks.ts` | 几屏共用的行为：自己轮播、进入视野才播放、画布板跟着页面缩放 |
 | `src/media.ts` | 图片和视频的地址表 |
 | `src/engine/site.js` | 滚动引擎：团队走进来、五个房间横向滚动、成片落到画布上，这些长滚动场景由它驱动 |
-| `public/styles/` | 样式。`site.css` 是底，其余按屏分 |
+| `public/styles/` | 样式。`site.css` 是底，其余按屏分（首屏是 `hero-round.css`） |
 | `public/media/` | 图片、视频、字体 |
 | `public/canvas/` | 页面中段自己在播放的那块 canvas |
 | `public/workspace.html` | 点 "start free" 打开的 canvas 试用 |
 
 ## 页面从上到下
 
-导航 `Nav` → 首屏 `Hero`（团队 `LandingTeam`、小鸭子 `Traveler`）→ `Proof` → `Brief` → 团队 `Team` → 五个房间 `Tour` → 成片和画布 `Premiere` → 实时画布 `LiveCanvas` → 适用人群 `Cases` → 一条视频多种用法 `Uses` → 几周 / 几小时 `WeeksHours` → 对比 `Versus` → 模板 `Templates` → `Why` → 定价、评价、问答 `Closing` → 页脚 `Footer`。
+导航 `Nav` → 首屏 `Hero`（滚动抬镜头的圆桌和满桌视频 `Roundtable`，团队 `LandingTeam`、小鸭子 `Traveler`）→ `Proof` → `Brief` → 团队 `Team` → 五个房间 `Tour` → 成片和画布 `Premiere` → 实时画布 `LiveCanvas` → 适用人群 `Cases` → 一条视频多种用法 `Uses` → 几周 / 几小时 `WeeksHours` → 对比 `Versus` → 模板 `Templates` → `Why` → 定价、评价、问答 `Closing` → 页脚 `Footer`。
 
 ## 要知道的几点
 

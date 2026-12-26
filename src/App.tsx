@@ -5,6 +5,9 @@ import Nav from './sections/Nav';
 import Hero from './sections/Hero';
 import LandingTeam from './sections/LandingTeam';
 import Traveler from './sections/Traveler';
+import Story from './sections/story/Story';
+import Flow from './sections/story/Flow';
+import Ours from './sections/story/Ours';
 import Proof from './sections/Proof';
 import Brief from './sections/Brief';
 import Team from './sections/Team';
@@ -42,10 +45,13 @@ export default function App() {
         <Hero />
         <LandingTeam />
         <Traveler />
+        {import.meta.env.DEV && <Story />}
         <Proof />
         <Brief />
         <Team />
         <Tour />
+        {import.meta.env.DEV && <Flow />}
+        {import.meta.env.DEV && <Ours />}
         <Premiere />
         <LiveCanvas />
         <Cases />

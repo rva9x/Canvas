@@ -1,0 +1,160 @@
+/* 6 · the round table (src/sections/hero/Roundtable.tsx), from the Figma frame "B / Viral lineup" (1440 × 820).
+   --u is one pixel of that frame. Roundtable.tsx moves every piece; here is only its size and look. */
+.journey .hero[data-show='6']{--u:max(min(100vw/1440,max(680px,100svh)/820),.58px);display:block;padding:0}
+.journey .hero[data-show='6'][data-spin=d]{height:390svh;overflow:visible;overflow-x:clip}   /* held for 290: GO, MAP and CREW in Roundtable.tsx; then it leaves */
+.journey .hero[data-show='6'] .pos{display:none}
+.journey .hero[data-show='6'] .copy{position:absolute;z-index:3;left:0;right:0;top:calc(var(--u)*105);width:auto;max-width:none;margin:0;text-align:center;pointer-events:none}
+.journey .hero[data-show='6'] .copy h1{font-size:calc(var(--u)*100);line-height:1;letter-spacing:-.07em;font-weight:600}
+.journey .hero[data-show='6'] .copy .actions{justify-content:center;align-items:center;margin:calc(var(--u)*86) 0 0}
+.rtField{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;width:calc(var(--u)*440);min-width:300px;height:max(52px,calc(var(--u)*62));padding:0 8px 0 23px;border-radius:50px;background:color-mix(in srgb,var(--ink) 8%,var(--paper));color:var(--muted);font-size:16px;font-weight:500;letter-spacing:-.02em}
+.rtField input{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;outline:none;color:var(--ink);font:inherit;letter-spacing:inherit}
+.rtField input::placeholder{color:var(--muted);opacity:1}
+.rtField:focus-within{outline:2px solid var(--ink)}
+.rtField button{flex:none;border:0;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;height:calc(100% - 16px);padding:0 24px;border-radius:50px;background:#111113;color:#d6ff56;font-size:15px;font-weight:600}
+.rtField svg{width:12px}
+[data-theme=dark] .rtField button{background:var(--lime);color:#111113}
+.journey:has(.hero[data-show='6']) .landingTeam :is(.guest0,.guest1,.guest3,.guest4),.journey:has(.hero.rtHere) .traveler{visibility:hidden}
+
+.rtPin{z-index:2;position:sticky;top:0;height:max(680px,100svh);overflow:visible;overflow-x:clip}   /* open below: the table's shadow runs out onto the next screen */
+.rtStage{position:absolute;left:50%;bottom:0;width:calc(var(--u)*1440);height:calc(var(--u)*442);margin-left:calc(var(--u)*-720);outline:none;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.rtStage>*{position:absolute;left:0;top:0}
+.rtPiece{width:0;height:0;will-change:transform}
+.rtFig{position:absolute;left:0;bottom:0;height:calc(var(--u)*var(--h));width:auto;max-width:none;translate:-50% 0;transform-origin:50% 100%}
+
+/* a clip: its card is 183 × 347, and the person reaches out of it */
+.rtClip{position:absolute;left:calc(var(--u)*-91.53);bottom:0;width:calc(var(--u)*183.06);height:calc(var(--u)*346.91)}
+.rtClip>img{position:absolute;max-width:none;top:calc(var(--u)*-32.8)}
+.rtClip.kickflip>img{left:calc(var(--u)*-68.7);width:calc(var(--u)*307.4)}
+.rtClip.sound>img{left:calc(var(--u)*-4.4);width:calc(var(--u)*245.2)}
+.rtActs{position:absolute;display:grid;gap:calc(var(--u)*19);justify-items:center;color:#fff;font-size:calc(var(--u)*10.5);line-height:calc(var(--u)*13);font-weight:700;letter-spacing:-.015em;text-shadow:0 1px 2.5px #1719207a,0 0 1.2px #17192066}
+.kickflip .rtActs{left:calc(var(--u)*132);top:calc(var(--u)*136)}
+.sound .rtActs{left:calc(var(--u)*138.5);top:calc(var(--u)*115)}
+.rtActs span{display:grid;justify-items:center}
+.rtActs img{display:block;width:calc(var(--u)*27.8);height:calc(var(--u)*26.8);margin:calc(var(--u)*-1.9) 0 calc(var(--u)*-2.9)}
+.rtViews{position:absolute;left:0;bottom:calc(var(--u)*173.5);translate:-50% 50%;display:grid;place-items:center;white-space:nowrap;letter-spacing:-.04em;font-weight:700}
+.rtViews>span{grid-area:1/1;display:flex;align-items:center;height:calc(var(--u)*40.5);border-radius:99px;box-shadow:0 calc(var(--u)*3.24) calc(var(--u)*8.1) calc(var(--u)*-2.43) #1111131f;transition:opacity .2s,scale .3s var(--swing)}
+.rtTotal{gap:.3em;padding:0 calc(var(--u)*16);background:#111113;color:#fff;font-size:calc(var(--u)*17)}
+.rtTotal b{font-variant-numeric:tabular-nums}
+.rtTotal img{width:calc(var(--u)*11.9);height:calc(var(--u)*10.9);rotate:90deg;margin-right:calc(var(--u)*4);filter:invert(1) brightness(2)}
+[data-theme=dark] .rtViews>span{outline:1px solid #ffffff33}
+.rtMore{gap:.3em;padding:0 calc(var(--u)*14);background:#111113;color:#fff;font-size:calc(var(--u)*12.15);letter-spacing:-.02em;opacity:0;scale:.9}
+.rtMore img{width:calc(var(--u)*20)}
+.rtViews:hover:has(.rtMore) .rtTotal{opacity:0;scale:.9}
+.rtViews:hover .rtMore{opacity:1;scale:1}
+
+.rtCrew{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* the clips as TikTok posts (toks.tsx). They are laid out at twice their size and scaled down, so the small type stays type:
+   --v is one unit of the stage in that layout, --w how wide a post is, and 1em a hundredth of that */
+.rtStage>.rtToks{z-index:55;width:100%;height:100%;pointer-events:none;--v:calc(var(--u)*2)}
+.rtToks>*{position:absolute;left:0;top:0;will-change:transform}
+.rtToks[data-kind=wall]{--w:97}
+.tk{position:relative;flex:none;box-sizing:border-box;width:calc(var(--v)*var(--w));aspect-ratio:9/16;overflow:hidden;border-radius:7em;background:#1c1d1f;color:#fff;font-size:calc(var(--v)*var(--w)/100);line-height:1.25;letter-spacing:-.005em;word-spacing:0;text-align:left;text-shadow:0 0 .22em #00000080,0 .12em .9em #000000a6}
+.tk>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tkRail{position:absolute;right:3.2em;bottom:5em;display:flex;flex-direction:column;align-items:center;gap:4.2em;filter:drop-shadow(0 .2em .5em #00000059)}
+.tkAct{display:grid;justify-items:center;gap:.5em}
+.tkAct svg{display:block;width:9.4em;height:9em;fill:#fff}
+.tkAct.liked svg{fill:#fe2c55}
+.tkAct b{font-size:3.5em;font-weight:600;line-height:1}
+.tkText{position:absolute;left:4em;right:21em;bottom:4.8em}
+.tkText b{display:block;font-size:4.7em;font-weight:700}
+.tkText p{margin:.45em 0 0;font-size:4.1em;font-weight:450;line-height:1.3;text-wrap:pretty}
+.tkText strong{font-weight:650}
+/* on the wall a post is small: the three buttons, who, and one line */
+.tk.mini .tkRail{right:3.4em;bottom:4.6em;gap:4.6em;filter:none}
+.tk.mini .tkAct svg{width:11em;height:10.5em}
+.tk.mini .tkAct b{font-size:4.4em}
+.tk.mini .tkText{right:19em;bottom:4.6em}
+.tk.mini .tkText b{font-size:5.6em}
+.tk.mini .tkText p{font-size:4.9em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tkLane{display:flex;flex-direction:column;gap:calc(var(--v)*10);transform-origin:50% 0}
+/* who is who (intros.tsx). A small capsule on everybody's outer side, so the table stays free: over the head, or beside the
+   two in front (data-at, from Roundtable.tsx); the speaker's opens into a card with what they do, away from the table.
+   In Apple's manner: frosted glass (what is behind shows through, blurred), a hairline, a soft shadow, the system's own type */
+.rtStage>.rtWho{--glass:#ffffffb8;--name:#3c3c43b3;--word:#1d1d1f;--hair:#00000014;--shine:#ffffffa6;--cast:0 1px 2px #0000000d,0 6px 16px -6px #00000033;--lift:0 2px 6px #0000000f,0 18px 40px -12px #00000052;
+  z-index:130;width:max-content;visibility:hidden;padding:0 calc(var(--s)*.9);--s:max(12px,calc(var(--u)*14.5));border-radius:calc(var(--s)*1.05);
+  background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:inset 0 0 0 .5px var(--shine),0 0 0 .5px var(--hair),var(--cast);
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Helvetica Neue',Arial,sans-serif;text-align:left;letter-spacing:-.01em;word-spacing:0;white-space:nowrap;pointer-events:none;transform-origin:50% 0;will-change:transform;
+  transition:box-shadow .35s,padding .42s cubic-bezier(.22,1,.36,1),border-radius .42s cubic-bezier(.22,1,.36,1),background-color .3s}
+.rtStage>.rtWho[data-at=over]{top:auto;bottom:100%;transform-origin:50% 100%}   /* it stands on its spot, and opens upward */
+.rtStage>.rtWho:is([data-at=left],[data-at=right]){translate:0 -50%;transform-origin:0 50%}   /* its middle is level with its spot, and it opens outward */
+.rtStage>.rtWho[data-at=left]{transform-origin:100% 50%}
+.rtStage>.rtWho.on{--glass:#ffffffd1;--name:#3c3c4399;z-index:131;padding:calc(var(--s)*.5) calc(var(--s)*1.1) calc(var(--s)*.84);border-radius:calc(var(--s)*1.35);box-shadow:inset 0 0 0 .5px var(--shine),0 0 0 .5px var(--hair),var(--lift)}
+[data-theme=dark] .rtStage>.rtWho{--glass:#2c2c2e99;--name:#ebebf5b3;--word:#fff;--hair:#00000059;--shine:#ffffff24;--cast:0 6px 16px -6px #000000a6;--lift:0 18px 40px -12px #000c}
+[data-theme=dark] .rtStage>.rtWho.on{--glass:#3a3a3cb8;--name:#ebebf599}
+.rtWho b{display:flex;align-items:center;gap:.46em;height:calc(var(--s)*2.1);color:var(--name);font-size:var(--s);font-weight:500;line-height:1;transition:color .3s,height .42s cubic-bezier(.22,1,.36,1)}
+.rtWho.on b{height:calc(var(--s)*1.7)}
+.rtWho b:before{content:'';flex:none;width:round(.5em,1px);height:round(.5em,1px);border-radius:50%;background:var(--tone)}
+.rtWho em{display:grid;grid-template:0fr/0fr;opacity:0;font-style:normal;transition:grid-template .42s cubic-bezier(.22,1,.36,1),opacity .16s}
+.rtWho.on em{grid-template:1fr/1fr;opacity:1;transition-delay:0s,.1s}
+.rtWho i{min-width:0;min-height:0;overflow:hidden;color:var(--word);font-size:calc(var(--s)*1.24);font-style:normal;font-weight:600;line-height:1.25;letter-spacing:-.022em}
+/* a phone has no room for eight: only the speaker's */
+@media (max-width:760px){.rtStage>.rtWho:not(.on){visibility:hidden!important}}
+@media (prefers-reduced-motion:reduce){.rtWho,.rtWho *,.rtWho b:before{transition:none!important}}
+
+/* the table: a circle seen from low down */
+.rtTop,.rtSide{z-index:4;width:calc(var(--u)*1390);height:calc(var(--u)*470);margin:calc(var(--u)*-235) 0 0 calc(var(--u)*-695);border-radius:50%;will-change:transform;
+  background:linear-gradient(90deg,#a1a4ab24,#ffffff52 32%,#ffffff08 68%,#9195a024),linear-gradient(#f6f6f7,#ecedef 16%,#e4e5e8 37%,#f1f1f2);box-shadow:inset 0 0 0 calc(var(--u)*2) #fffc,0 0 0 calc(var(--u)*1) #e2e3e6}
+.rtSide{background:linear-gradient(90deg,#b9bcc4,#dfe1e5 30%,#d3d5da 70%,#b4b7bf);box-shadow:0 calc(var(--u)*46) calc(var(--u)*70) calc(var(--u)*-20) #1a1f2a33}
+[data-theme=dark] .rtTop{background:linear-gradient(90deg,#0003,#ffffff0d 32%,#fff0 68%,#0003),linear-gradient(#4b4e53,#404348 16%,#383b3f 37%,#4a4d52);box-shadow:inset 0 0 0 calc(var(--u)*2) #ffffff1f}
+[data-theme=dark] .rtSide{background:linear-gradient(90deg,#1f2123,#303236 30%,#2a2c2f 70%,#1d1f21)}
+.rtTicks{z-index:4;width:calc(var(--u)*1380);height:calc(var(--u)*1380);margin:calc(var(--u)*-690) 0 0 calc(var(--u)*-690);will-change:transform;pointer-events:none}
+.rtTicks circle{fill:none;stroke:#8b8f99;opacity:.42;stroke-width:9;stroke-dasharray:.14 1.86}
+.rtTicks .long{opacity:.6;stroke-width:17;stroke-dasharray:.2 9.8}
+.rtShadows{z-index:5;width:100%;height:100%;pointer-events:none}
+.rtShadow{position:absolute;left:0;top:0;width:calc(var(--u)*150);height:calc(var(--u)*30);margin:calc(var(--u)*-15) 0 0 calc(var(--u)*-75);background:radial-gradient(closest-side,#000,#0008 45%,#0000)}
+/* the two headlines ride the scroll: on layers of their own they are moved, not painted again */
+.journey .hero[data-show='6'] .copy,.journey .hero[data-spin=d] .rtLine{will-change:transform}
+.journey .hero[data-spin=d] .rtLine{display:block;position:absolute;z-index:200;left:0;right:0;max-width:22em;margin:0 auto;text-align:center;font-size:calc(var(--u)*30);line-height:1.25;font-weight:600;letter-spacing:-.045em;color:var(--ink);opacity:0;text-wrap:balance}
+.rtLine span{display:block;white-space:nowrap}
+@media (min-width:761px){.journey .hero[data-spin=d] .rtLine{font-size:calc(var(--u)*58);line-height:1.06;letter-spacing:-.058em}}   /* Roundtable.tsx sets how high it stands */
+
+@media (max-width:760px){
+  .journey .hero[data-show='6'] .copy{top:112px}
+  .journey .hero[data-show='6'] .copy h1{font-size:min(10.4vw,52px);line-height:1.06}
+  .journey .hero[data-show='6'] .copy .actions{margin-top:30px}
+  .journey .hero[data-spin=d] .rtLine{font-size:min(6vw,32px);line-height:1.12;padding:0}
+  .journey .hero[data-show='6']{--u:.8px}
+}
+
+/* the system map (system.tsx): a loop, about as wide as the headline over it. Flat ink on the page: lines, dots and words */
+.rtStage>.sy{z-index:140;width:100%;height:100%;visibility:hidden;pointer-events:none;cursor:default;color:var(--ink);--gap:24px;--told:1}
+.sy>*{position:absolute;left:0;top:0}
+.syLines{width:100%;height:100%;overflow:visible}
+.syLines path,.syOrbit,.syRim{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.syLines .syOrbit{stroke:color-mix(in srgb,var(--ink) 34%,transparent);stroke-width:2;stroke-dasharray:0 8;opacity:0}
+.syRim{opacity:0}                                              /* the loop as one closed line: the table's rim */
+.syArc.back{stroke-dasharray:4 6}                              /* what comes back: dashed */
+.syPulse{opacity:0;transition:opacity .3s}
+.sy.ready .syPulse{opacity:1}
+.syPulse circle{fill:currentColor}
+.syPulse circle:first-child{opacity:.13}
+.syStop{width:0;height:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sy.ready .syStop{pointer-events:auto}
+.syStop:before{content:'';position:absolute;inset:-20px;border-radius:50%}
+.syStop i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:currentColor}
+.syStop.out i{background:none;box-shadow:inset 0 0 0 1.5px currentColor}
+.sy.given .syStop i{visibility:hidden}                         /* a ring: the dots are the crew's (.rtSeed) */
+.syStop:focus-visible{outline:none}
+.syStop:focus-visible i{outline:2px solid var(--ink);outline-offset:5px}
+.syStop span{position:absolute;white-space:nowrap;color:var(--muted);font-size:max(13px,calc(var(--u)*16));font-weight:600;line-height:1.1;letter-spacing:-.025em;opacity:var(--told);transition:color .3s}
+.syStop.on span,.syStop:hover span{color:var(--ink)}
+.syStop small{margin-right:.55em;font:500 .72em/1 var(--mono);letter-spacing:0}
+.syStop[data-side=n] span{left:0;bottom:var(--gap);translate:-50% 0}
+.syStop[data-side=e] span{left:calc(var(--gap) + 4px);top:0;translate:0 -50%}
+.syStop[data-side=w] span{right:calc(var(--gap) + 4px);top:0;translate:0 -50%;text-align:right}
+.syStop[data-side=s] span{left:0;top:var(--gap);translate:-50% 0}
+.syRead{margin:0;width:max-content;translate:-50% -50%;text-align:center;opacity:0;font-size:max(15px,calc(var(--u)*22));font-weight:600;line-height:1.2;letter-spacing:-.035em}   /* the middle: what the loop is, and no more */
+.syNote{margin:0;width:max-content;max-width:88vw;translate:-50% 0;text-align:center;color:var(--muted);font-size:max(14px,calc(var(--u)*19));font-weight:500;line-height:1.35;letter-spacing:-.02em;text-wrap:balance;opacity:0}
+.syNote span{color:var(--ink)}
+/* a dot of the loop that is somebody: --f how much of their colour it has, --o how far it is the open dot of the post */
+.rtStage>.rtSeed{z-index:141;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;visibility:hidden;pointer-events:none;will-change:transform;
+  background:color-mix(in srgb,color-mix(in srgb,var(--tone) calc(var(--f,0)*100%),var(--ink)) calc((1 - var(--o,0))*100%),transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) calc(var(--o,0)*100%),transparent)}
+.rtStage>.rtSeed.post{--o:1}
+@media (max-width:760px){
+  .rtStage>.sy{--gap:22px}
+  .syStop span{font-size:13px}
+  .syStop:is([data-side=e],[data-side=w]) small{display:block;margin:0 0 3px}
+  .syRead{font-size:15px}
+  .syNote{max-width:300px;font-size:13.5px}
+}
+@media (prefers-reduced-motion:reduce){.syStop span,.syPulse{transition:none}}

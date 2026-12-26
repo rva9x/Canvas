@@ -1,0 +1,29 @@
+/* The cut uses the existing portrait monitor and native timeline controls.
+   The source sheet contains 3 / 2 / 5 stills. The three movements start at frames 0, 47 and 86. */
+/* Match the first frame while the travelling clip lands in the monitor. */
+#tour .display .stYours.film:has(> .paperclipCut) {
+  background: linear-gradient(155deg, #397cae, #54aff0 45%, #469edc);
+}
+
+#tour .display .paperclipCut {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.journey:has(.hero[data-show="6"]:is([data-spin=c],[data-spin=d],[data-spin=f])) #tour .display:has(.paperclipCut) .strip > div {
+  flex: 47;
+  background: #53b6fe url('/media/paperclip-bloom-strip.webp') left center / 333.33333% 100% no-repeat;
+}
+.journey:has(.hero[data-show="6"]:is([data-spin=c],[data-spin=d],[data-spin=f])) #tour .display:has(.paperclipCut) .strip > div:nth-of-type(2) {
+  flex: 39;
+  background-size: 500% 100%;
+  background-position: 37.5% center;
+}
+.journey:has(.hero[data-show="6"]:is([data-spin=c],[data-spin=d],[data-spin=f])) #tour .display:has(.paperclipCut) .strip > div:nth-of-type(3) {
+  flex: 88;
+  background-size: 200% 100%;
+  background-position: right center;
+}

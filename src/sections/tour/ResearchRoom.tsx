@@ -1,10 +1,11 @@
 /* The research room, second on the tour: stills roll past a glass until ten references come to rest,
-   three get ticked, and the matching templates show. Two buttons on the pane open the notes and the library. */
+   three get ticked, and the matching templates show. */
 import { Arrow, LineIcon } from '../../components/icons';
 import { Img } from '../../components/parts';
 import { comparison, reels, scanReel } from '../../data/site';
 import Room, { Workers, type Figure } from './Room';
 import TemplatePicks from './TemplatePicks';
+import { vistaPreview } from './finish';
 
 /* The researcher and the reviewer, one on each side of the glass */
 const CAST: Figure[] = [[2, 2, 14.8, 16.8], [3, 1, 85.2, 16.7]];
@@ -50,16 +51,16 @@ export default function ResearchRoom({ order }: { order: number }) {
       order={order}
       art={4}
       numbered={false}
-      onGlass={
+      onGlass={!vistaPreview && (
         <>
-          <button type="button" className="sourceLink">
+          <button type="button" className="sourceLink" aria-haspopup="dialog">
             References <Arrow />
           </button>
           <button type="button" className="openLibrary" aria-haspopup="dialog">
             Browse templates <Arrow />
           </button>
         </>
-      }
+      )}
     >
       <div className="study">
         <div className="optic refGlass">

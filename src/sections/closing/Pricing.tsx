@@ -25,7 +25,7 @@ export default function Pricing() {
           </button>
         </div>
       </div>
-      <div className="plansGrid" aria-live="polite" style={columns}>
+      <div className="plansGrid" aria-live="polite" style={columns} data-columns={plans.length}>
         {plans.map((plan, i) => (
           <PlanCard key={i} plan={plan} workflow={workflows[i]} featured={i === 1} />
         ))}

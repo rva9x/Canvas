@@ -2,6 +2,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { roles } from '../data/site';
 import { files, wordmark } from '../media';
+import { surfaceSrc } from '../sections/tour/finish';
 import { Arrow } from './icons';
 
 /** CSS with custom properties (--tone, --delay …), which React's own type leaves out */
@@ -29,7 +30,7 @@ export const Img = ({ name, className }: { name: string; className?: string }) =
 /** A room or table photograph. The engine swaps its file when the theme or the room finish changes (data-art). */
 export function Surface({ name }: { name: string }) {
   const day = typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light';
-  return <img className="scene-img" draggable={false} data-art={name} alt="" src={files[(day ? 'day' : '') + name]} />;
+  return <img className="scene-img" draggable={false} data-art={name} alt="" src={surfaceSrc(name, day)} />;
 }
 
 /** One of the eight figures. `who` is its number (see `roles`), `dir` the way it faces: 0 front, 1 left, 2 right, 3 rear. */

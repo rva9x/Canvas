@@ -1,8 +1,7 @@
-/* The results band (#proof): what 2mv earned on its own accounts, written as one sentence with three
-   example clips set into it, and under it the hand-off of the duck towards the next screen. */
+/* The inline question, example clips and duck hand-off. */
 import { Arrow, Play } from '../components/icons';
 import { Img } from '../components/parts';
-import { facts, reels, trustStyles } from '../data/site';
+import { proofQuestion, reels, trustStyles } from '../data/site';
 import type { Reel } from '../data/site';
 import { seconds } from '../media';
 
@@ -47,26 +46,21 @@ const Handoff = () => (
 );
 
 export default function Proof() {
-  /* of the three facts (views, followers, ad spend) the sentence uses the first and the last */
-  const [[reach, views], , [spend]] = facts.proof;
   return (
     <section id="proof" className="trust" data-trust={trustStyles[1]} aria-label="Results on 2mv’s own accounts">
       <div className="proofInner">
         <div className="proofInline">
           <h2>
             <span data-rise="">
-              2mv earned <b>{reach}</b>
+              {proofQuestion[0]}
             </span>{' '}
             <span className="inView" data-rise="">
-              {views + '. '}
+              {proofQuestion[1]}{' '}
               <span className="inlineSamples" role="group" aria-label="Example videos">
                 {samples.map((reel) => (
                   <ProofSample key={reel[0]} reel={reel} />
                 ))}
               </span>
-            </span>{' '}
-            <span data-rise="">
-              2mv spent <b>{spend}</b> on ads.
             </span>
           </h2>
           <div className="proofRelay">

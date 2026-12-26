@@ -11560,7 +11560,7 @@ html[data-theme="dark"] #obTable{--top:#4b4e52;--side:#37393c;--groove:rgba(255,
 <style>
 /* embed: only the board. The app shell (sidebar, crumbs, top bar, tool rail, zoom, little map, hint, Ask bar, toasts) belongs to the product; on the site the board is the picture */
 html.embed,html.embed body{height:100%;overflow:hidden;background:var(--canvas,#141414)!important}
-html.embed .side,html.embed .crumbs,html.embed .bar{display:none!important}
+html.embed .side,html.embed .crumbs,html.embed .panel>.bar{display:none!important}   /* the app's top bar only: the bar over picked cards (#ftb, also a .bar) is the board's own and is pressed in the scene */
 html.embed .panel{margin:0!important;padding:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;flex:1;min-width:0}
 html.embed #stage{border-radius:0!important;box-shadow:none!important}
 html.embed #tools,html.embed #newBoard,html.embed .ui.zoom,html.embed .ui.hint,html.embed #mini,html.embed #abar,html.embed #libBtn,html.embed #ebBar,html.embed #toast,html.embed .ui.selbar,html.embed #rtqPill{display:none!important}
@@ -11588,7 +11588,7 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
 <div id="demoCover"></div>
 <div id="demoPtr" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l13.5 7.6-5.9 1.7-2.6 5.9z" fill="#fff" stroke="#131313" stroke-width="1.4" stroke-linejoin="round"/></svg><span></span></div>
 <script>
-/* embed: the script that plays the scene. It only does what a person does: it puts a link on the table through the canvas's own intake, and it presses the canvas's own buttons.
+/* embed: the script that plays the scene. It only does what a person does: it draws round cards with the canvas's own lasso, and it presses the canvas's own buttons.
    What the board shows is the product's; the texts the agents say and the cards they make are the prototype's stand-ins. */
 {const E=window.__EMBED;if(E){
   const R=E.real,HOLD=E.hold,root=document.documentElement,stageEl=document.getElementById('stage'),ptr=document.getElementById('demoPtr'),chip=ptr.querySelector('span');
@@ -11604,7 +11604,7 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
     if(!ms||calm){C=b;applyView();E.moving=false;return done()}E.moving=true;
     const ca={x:(s.w/2-a.x)/a.k,y:(s.h/2-a.y)/a.k},cb={x:(s.w/2-b.x)/b.k,y:(s.h/2-b.y)/b.k},t0=R.pn();let over=false;
     const end=()=>{if(over)return;over=true;if(fin===end)fin=null;E.moving=false;done()};fin=end;
-    const step=()=>{if(over)return;const t=Math.min(1,(R.pn()-t0)/ms),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,k=a.k*Math.pow(b.k/a.k,e),cx=ca.x+(cb.x-ca.x)*e,cy=ca.y+(cb.y-ca.y)*e;
+    const step=()=>{if(over)return;const t=Math.min(1,(R.pn()-t0)/ms),e=o&&o.out?1-Math.pow(1-t,3):t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2   /* o.out: off at once and slowing in, for a view that has to keep up with something already moving */,k=a.k*Math.pow(b.k/a.k,e),cx=ca.x+(cb.x-ca.x)*e,cy=ca.y+(cb.y-ca.y)*e;
       C={k,x:s.w/2-cx*k,y:s.h/2-cy*k};applyView();if(t<1)raf=requestAnimationFrame(step);else end()};
     step();R.st(()=>{if(!over){C=b;applyView();end()}},ms+500)});   /* a frame that is not drawn (out of sight) still gets there */
   addEventListener('resize',()=>{if(!want)return;if(fin){const f=fin;fin=null;f()}cancelAnimationFrame(raf);C=aim(want[0],want[1]);applyView()});
@@ -11631,55 +11631,62 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
   /* a page left in the background has its timers slowed and its frames stopped: the scene would be found half played, waiting on a press that came too late. Back in view, it starts over */
   if(!HOLD){let away=document.hidden?R.now():0;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!away)away=R.now()}else{const was=away;away=0;if(was&&R.now()-was>1500){going=false;again(0)}}})}
 
-  /* ── scene: meeting. An empty table, a link is put on it, the agents read it, a video is planned from it, they meet, ask, and the cards come off ── */
+  /* ── scene: meeting. What a video is planned from lies on the board: four videos and three pictures. They are drawn round, "plan a video" is pressed, and they fold into
+     one group, Reference | Asset, with its plan card beside it. The plan is sent, the agents meet, ask, and the cards come off ── */
   async function meeting(){
-    const LINK='https://www.tiktok.com/@bakery/video/7301234567890123456';
     window.__rtCastN=5;E.setSpeed(1);
-    document.querySelector('[data-a="empty"]').click();
-    const tb=document.getElementById('obTable'),P={x:tb.offsetLeft,y:tb.offsetTop},TB={x:P.x+8,y:P.y+70,w:584,h:462},SLOT={x:P.x+770,y:P.y+166,w:240,h:440};
-    await cam(TB,0,{max:1.15});show();note('empty');
-    if(HOLD==='empty')return settle();
-    await sleep(2200);
-    /* a link in the hand, let go over the table */
-    {const s=stageSize();chip.textContent='tiktok.com/@bakery/video/73…';ptr.classList.add('has');pin({x:s.w*.2,y:s.h+30});tb.dataset.s='2';
-      const c=toScreen(P.x+300,P.y+322);await pmove(c,1050);await sleep(220);ptr.classList.remove('has');
-      window.__bring([{k:'link',url:LINK}],{x:P.x+300,y:P.y+330},true);note('on the table');
-      pmove({x:c.x+120,y:c.y+190},800).then(pout)}
-    /* while it is read the view opens to where the card will come off */
-    await sleep(700);cam(U(TB,SLOT),2000,{max:1.05});
-    const card=await until(()=>S.items.find(i=>i.type==='pattern'&&!i.raw&&elOf(i.id)));if(!card)return again();note('card off the table');
-    await sleep(1400);
-    if(HOLD==='card')return settle();
-    /* the table is put away with its own pill, and the card gets the room */
-    {const aw=tb.querySelector('.away');await tap(aw,620);aw.click()}
-    const cr=rectOf(card);
-    await cam({x:cr.x-70,y:cr.y-34,w:70+240+96+352+70,h:cr.h+70},760,{max:1.05});
-    /* the card is picked, its + is pressed, and "plan a video" is chosen from the drawer */
-    await tap(elOf(card.id).querySelector('.ttl')||elOf(card.id),460);sel.clear();sel.add(card.id);render();await sleep(220);
-    {const plus=elOf(card.id).querySelector(':scope>.plus');if(seen(plus))await tap(plus,380);window.__psHold(card.id);await sleep(560)}
-    {const row=await until(()=>{const r=elOf(card.id).querySelector('.psheet.on .dwr[data-k="plan"]');return seen(r)&&r},4000);if(!row)return again();await tap(row,420);row.click()}
+    /* the board's own seven things to try with (v345). Two more videos stay on the board, far out of every frame: the canvas shows them beside Reference as "found for you" */
+    const MINE=['dv1','dv2','dv3','dv4','di1','di2','di3'],keep=new Set([...MINE,'v1','v2']);
+    removeItems(S.items.filter(i=>!keep.has(i.id)).map(i=>i.id));S.loops=[];sel.clear();render();
+    const mine=MINE.map(get).filter(Boolean);if(mine.length<MINE.length)throw new Error('the demo cards are not on the board');
+    const ROW=U(...mine.map(rectOf));
+    /* the row, with room over it for the bar that comes up over what is picked */
+    await cam(grow(ROW,76,126,76,70),0,{px:0,py:0,max:1});show();note('materials');
+    if(HOLD==='materials')return settle();
+    await sleep(1700);
+    /* they are drawn round with the canvas's own lasso (Shift and drag): the pointer's way is given to the stage as a pointer's press and moves, and the canvas does the rest.
+       The way is a loose round-cornered loop that clears every card, begun at the upper left and closed a little past where it began */
+    {const cx=ROW.x+ROW.w/2,cy=ROW.y+ROW.h/2,a=ROW.w/2+54,b=ROW.h/2+52,N=calm?28:104,T=calm?0:1500,pw=v=>Math.sign(v)*Math.pow(Math.abs(v),.25);
+      const at=i=>{const q=i/N,e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2,t=-2.5+e*(2*Math.PI+.16);return toScreen(cx+a*pw(Math.cos(t)),cy+b*pw(Math.sin(t)))};
+      const ev=(type,p)=>stageEl.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,button:0,buttons:type==='pointerup'?0:1,clientX:p.x,clientY:p.y,pointerId:1,pointerType:'mouse',isPrimary:true,shiftKey:true}));
+      const s=stageSize();pin({x:s.w*.1,y:s.h+30});await pmove(at(0),900);
+      ptr.classList.add('dn');ev('pointerdown',at(0));
+      for(let i=1;i<=N;i++){const p=at(i);pset(p,0);ev('pointermove',p);await sleep(T/N)}
+      ev('pointerup',at(N));ptr.classList.remove('dn')}
+    /* the bar over what is picked. Should the loop not have taken (a stage too small to draw on), the seven are picked the plain way */
+    const planBtn=()=>{const b=document.querySelector('.tb-go2[data-k="plan"]');return seen(b)&&b};
+    if(!await until(planBtn,1500)){draft=null;sel.clear();MINE.forEach(id=>sel.add(id));render();if(!await until(planBtn,2500))return again()}
+    note('picked');
+    if(HOLD==='picked'){await pout();return settle()}
+    await sleep(700);
+    {const b=planBtn();if(!b)return again();await tap(b,560);b.click()}
     const plan=await until(()=>S.items.find(i=>i.type==='ask'&&elOf(i.id)),6000);if(!plan)return again();note('plan card');
-    sel.clear();render();
+    /* the seven fold into one group: Reference on its left, Asset on its right. Where it stands (L.sc is its middle) is the canvas's own choice: the right end of the row */
+    const L=await until(()=>{const l=(S.loops||[]).find(x=>x.id===plan.loop);return l&&l.shut&&l.sc&&l},4000);if(!L)return again();
+    const CAP={x:L.sc.x-234,y:L.sc.y-112,w:468,h:224},CAPV=grow(CAP,4,16,4,6);   /* the group's outline (two rounds of 224 and the 20 between them), and with its two words on the top line */
+    /* the group and its plan card: on the group's left the videos found for it, over the card the Brain. The row's outline melts down into the group in about a third of a
+       second, at the row's right end, and the plan card is born outside the frame: the view sets off at once, so the group is followed and not looked for */
+    await cam(grow(U(CAP,rectOf(plan)),170,66,64,48),1000,{px:0,py:0,max:1.12,out:1});
     /* the table's outline (#pdFuse, z-index 30) is meant to lie under the cards, but on a board with only a card or two the cards' own place in the pile is under 30, and the outline
        hides what the docked plan block says. Here the plan card is given a place over it, as it has on a board in use */
     plan.z=Math.max(plan.z|0,40);applyZ();
-    await sleep(1250);
+    await sleep(1700);
     if(HOLD==='plan'){await pout();return settle()}
-    /* where the meeting stands. The canvas puts the table 96 to the right of the card it was planned from: the card's lower corner then stands over the table's left seat, and no view
-       can leave the card out without cutting that seat. Here the table and the three cards of its row are born GAP further right, on the same line: a place a person can give them
-       (the table is dragged by its top, the cards by hand), so the card and the meeting stand clear of each other and the view can come close to the table.
-       It is done in the same breath as the canvas makes them, before anything is drawn, so nothing is seen to move.
-       How far: the close view (see below) starts right of the video card and ends left of the script, and it is 623 high, so on a flat board it is wide. GAP is the least that
-       leaves room for it on this board: 350 on a board of 1448 × 551 (and never less: the table's names must clear the card), up to 480 on flatter ones (1856 × 640, 1448 × 495).
-       A board flatter than about 3 : 1 would need more than that; there the table stands at 350 and the view stays wide */
-    const NEARH=623,NEARW=1671,GAP=(()=>{const s=stageSize(),e=elOf(card.id),t=e&&e.querySelector('.thumb'),now=rectOf(card),right=Math.max(...[e,seen(t)&&t].filter(Boolean).map(x=>{const w=toWorld(x.getBoundingClientRect());return w.x+w.w})),
-      over=Math.max(20,right-(now.x+now.w)),need=Math.ceil(Math.max(s.w/Math.min(1,s.h/NEARH),NEARW)+20-1427+over);return need<=480?Math.max(350,need):350})();
+    /* where the meeting stands. The canvas opens the table up and to the right of the group, the group under its left seat: no view can leave the group out without cutting that
+       seat, and one that holds both is high and small. Here the table and the three cards of its row are born level with the group, D to its right: a place a person can give
+       them (the table is dragged by its top, the cards by hand), so the line runs group, table, cards in one band, the group and the meeting stand clear of each other, and the
+       view can come close to the table. It is done in the same breath as the canvas makes them, before anything is drawn, so nothing is seen to move.
+       How far: the close view (see below) starts right of the group and ends left of the script, and it is 623 high, so on a flat board it is wide. D is the least that leaves
+       room for it on this board: 510 on a board of 1448 × 551 (and never less: the table's names must clear the group), up to 640 on flatter ones (1856 × 640, 1448 × 495).
+       A board flatter than about 3 : 1 would need more than that; there the table stands at 510 and the view stays wide */
+    const NEARH=623,NEARW=1671,TMID=284,D=(()=>{const s=stageSize(),need=Math.ceil(Math.max(s.w/Math.min(1,s.h/NEARH),NEARW)-1226);return need<=640?Math.max(510,need):510})();
     let staged=false;
     const stand=()=>{if(staged)return;const m=(S.cmts||[]).find(c=>c.roundtable&&c.canvas&&c.plan&&c.plan.cards&&c.plan.cards.length>=3&&c.plan.cards.every(get));if(!m)return;staged=true;
-      m.canvas.x+=GAP;for(const id of m.plan.cards){const it=get(id),e=elOf(id);it.x+=GAP;if(e)e.style.left=it.x+'px'}
+      const dx=Math.round(CAP.x+CAP.w+D-m.canvas.x),dy=Math.round(L.sc.y+5-m.canvas.y);
+      m.canvas.x+=dx;m.canvas.y+=dy;for(const id of m.plan.cards){const it=get(id),e=elOf(id),mid=it.y+(it._ph||(e?e.offsetHeight:0))/2;it.x+=dx;it.y+=Math.round(L.sc.y-mid);if(e){e.style.left=it.x+'px';e.style.top=it.y+'px'}}
       if(typeof syncInlineMeetings==='function')syncInlineMeetings();else render();renderInk()};
     const born=new MutationObserver(stand);born.observe(document.getElementById('world'),{childList:true,subtree:true});
-    {const go=elOf(plan.id).querySelector('.pgo');await tap(go,560);go.click();stand()}
+    {const go=elOf(plan.id).querySelector('.pgo');await tap(go,620);go.click();stand()}
     pout();
     const room=await until(()=>{const r=document.getElementById('rtRoom');return r&&!r.hidden&&r.offsetWidth>0&&(S.cmts||[]).some(c=>c.roundtable&&c.canvas)&&r},8000);born.disconnect();if(!room)return again();
     if(!staged){stand();await sleep(60)}note('meeting'+(staged?'':' (not staged)'));
@@ -11714,12 +11721,12 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
         if(best&&(k<best.k-1e-4||(k<=best.k+1e-4&&off>=best.off)))continue;
         best={k,off,r:{x:L,y:top-(h-H)/2,w:W,h}}}
       return best};
-    /* the video card with its picture, which is tilted and reaches a little past the card's own box */
-    const cardBox=()=>{const e=elOf(card.id),t=e&&e.querySelector('.thumb');return U(box(card.id)||cr,seen(t)?toWorld(t.getBoundingClientRect()):null)};
+    /* the group with its two words. It is drawn in the layer over the cards and does not move once the plan is sent */
+    const cardBox=()=>CAPV;
     const frame=()=>{const cb=cardBox();
       /* everything that came off the table. The script is still being written when the view steps back: it is given the room it will take (698 × 661), so it fills in inside the frame */
       if(all){const sc=ids.map(get).find(i=>i&&i.type==='script'),s0=sc&&rectOf(sc),open=room.isConnected&&!room.hidden;   /* while the room is still open it is part of everything */
-        return{r:grow(U(cr,cb,box(plan.id),...ids.map(get).filter(Boolean).map(i=>U(rectOf(i),box(i.id))),s0&&{x:s0.x,y:s0.y,w:Math.max(s0.w,698),h:Math.max(s0.h,661)},open&&{x:ROOML,y:BLOCKT,w:ROOMR-ROOML,h:FOOT-BLOCKT}),44,84,44,30),o:{px:0,py:0,max:1}}}
+        return{r:grow(U(cb,box(plan.id),...ids.map(get).filter(Boolean).map(i=>U(rectOf(i),box(i.id))),s0&&{x:s0.x,y:s0.y,w:Math.max(s0.w,698),h:Math.max(s0.h,661)},open&&{x:ROOML,y:BLOCKT,w:ROOMR-ROOML,h:FOOT-BLOCKT}),44,84,44,30),o:{px:0,py:0,max:1}}}
       const wide=fit(-Infinity,cb.x-M,Math.min(cb.y,ASKT),Math.max(cb.y+cb.h,FOOT));
       /* close only where it is really closer: on a very wide board the close frame would have to take in the whole script, and comes out no larger than the wide one.
          The video card is wholly out of it, MO clear of the frame's edge (its picture is tilted and reaches up to 20 past the card's own box) */

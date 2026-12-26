@@ -1,0 +1,65 @@
+/* Grow the Research and Script panels upward from their fixed desk edges. */
+#tour .room.r4 {
+  --ref-inset:26%;
+  --ref-top:1.6cqw;
+  --ref-base:38.15cqw;
+}
+#tour .room.r4 .refGlass {
+  top:var(--ref-top);
+  height:calc(var(--ref-base) - var(--ref-top));
+  left:var(--ref-inset);
+  width:calc(100% - 2 * var(--ref-inset));
+}
+@media (min-width:621px), (aspect-ratio > 4/5) {
+  #tour .room.r4 .worker {width:calc(var(--w) * .84)}
+  #tour .room.r4 .refGlass {
+    padding:.57cqw;
+    border-radius:1.95cqw;
+  }
+  #tour .room.r4 .refWindow {border-radius:1.42cqw}
+  #tour .room.r4 .refTile {margin:.25cqw; border-radius:.86cqw}
+  #tour .room.r3 .draft {
+    --draft-top:1.6cqw;
+    --draft-base:30.4cqw;
+    top:var(--draft-top);
+    height:calc(var(--draft-base) - var(--draft-top));
+  }
+}
+@container (min-width: 620px) {
+  #tour .room:is(.r1,.r3) .worker { width:calc(var(--w) * .84) }
+  #tour .room.r3 .draft {
+    --draft-top:2.25cqw;
+    --draft-base:37.85cqw;
+    left:27.3%;
+    width:45.4%;
+    padding:.85cqw .85cqw .85cqw 1.15cqw;
+    border-radius:1.94cqw;
+    grid-template-columns:minmax(0,1fr) 43.4%;
+    grid-template-rows:minmax(0,1fr) 11.5%;
+    column-gap:2.25%;
+  }
+  #tour .room.r3 .worker:first-child {left:17%}
+  #tour .room.r3 .worker:nth-child(2) {left:84.5%}
+  #tour .room.r1 .onSet {top:33%; height:53%; width:15%; left:42.5%; --frame-inset:-16%}
+  #tour .room.r1 .worker:nth-child(2) {left:77%}
+}
+@container script (min-width: 405px) {
+  #tour .draft .scriptCue {font-size:3.02cqw; --cue:3.02cqw}
+  #tour .draft :is(.draftStatus,.previewTime,.cueCount,.scriptCue time) {font-size:2.52cqw}
+}
+/* Portrait keeps both panels above the characters. */
+@media (max-width:620px) and (min-aspect-ratio:1/3) and (max-aspect-ratio:4/5) {
+  #tour .room:is(.r3,.r4) .inside {top:-19%; height:119%}
+  #tour .room:is(.r3,.r4) .layer {top:auto; bottom:0; height:calc(100% / 1.19)}
+  #tour .room.r4 {
+    --ref-inset:7.5%;
+    --ref-top:3cqw;
+    --ref-base:53cqw;
+  }
+  #tour .room.r3 .draft {
+    top:3cqw;
+    height:48.8cqw;
+    grid-template-columns:minmax(0,1fr) 29%;
+  }
+  #tour .room.r3 .worker {width:15%; bottom:15%}
+}

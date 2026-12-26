@@ -27,6 +27,14 @@ export const shots: Shot[] = [
  ['the setup','private pool.','Orbit the duck, keeping the lens just above the water.'],
  ['the reveal','it’s a bathtub.','Pull straight up to show the tap, the bubbles and the bathroom tiles.']
 ]
+// The 05s pause belongs to the setup. The final shot still starts at 06s.
+export const scriptCues = [
+ {time:'00s', hint:'Find the hook', get line() { return '“'+shots[0][1]+'”' }, frame:'rough2', storyFrame:'cover2'},
+ {time:'02s', hint:'Set the pace', line:'Shades drop on the beat.', frame:'rough8', storyFrame:'source2_4'},
+ {time:'04s', hint:'Build curiosity', line:'“A pool all to myself.”', frame:'rough15', storyFrame:'source2_3'},
+ {time:'05s', hint:'Hold the beat', line:'Hold for one second.', frame:'rough17', storyFrame:'source2_2'},
+ {time:'06s', hint:'Land the reveal', line:'Pull back for the reveal.', frame:'wide0', storyFrame:'source2_5'}
+]
 export const banter: string[] = ['Lead with the price.', 'Drop the shades.', 'Give it a twist.', 'Start with a close-up.', 'Try a slow zoom.']
 export const promiseLine: string = '2mv finds viral templates in your niche and adapts them to your product.'
 export const tourLines = (): string[] => [
@@ -38,6 +46,7 @@ export const tourLines = (): string[] => [
 ]
 export const roomHeadings: string[] = ['Tell us what you sell.','Start from a proven hit.','A hook in the first two seconds.','Every shot, ready to go.','The final cut.']
 export const guests: Guest[] = [[2,0,5,11],[1,2,3,0],[0,0,1,-7],[4,0,0,-8],[3,1,4,-9]]
+export const proofQuestion = ['What if going viral', "wasn't just luck?"] as const
 export const trustStyles: string[] = ['type','inline','strip','editorial','social']
 export const studioSeats: Seat[] = [[2,2],[0,0],[5,0],[1,2],[3,1],[4,1],[6,0],[7,1]]
 export const studioTeam: TeamMember[] = [

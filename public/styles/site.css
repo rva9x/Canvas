@@ -126,6 +126,15 @@ h1{font-size:clamp(66px,min(6.9vw,12svh),142px)}
 .r0 .noteprop{width:9cqw;font-size:1.65cqw;position:absolute;z-index:1;pointer-events:none}
 .r1 .prop{position:absolute;width:28%;left:36%;bottom:20.1%;filter:drop-shadow(0 7px 5px #18182016)}
 .r1 .prop-shadow{width:23%;left:38.5%;bottom:19%;filter:blur(4px);transform:none}
+/* The curtain stays on the fixed set while the performers and viewfinder move. */
+#tour{--film-curtain:url(../media/film-curtain.webp)}
+.r1 .inside::after{
+  content:"";position:absolute;inset:20% 27.77778%; /* 1024 × 648 at the centre of the 2304 × 1080 set */
+  mask:url(../media/film-curtain-mask.svg) center/100% 100% no-repeat;
+  background:linear-gradient(#797b7e 1.6%,#42454a 2.7%,#24262a 4.8%,#111215 6.6%,#000a 6.7%,transparent 10%),
+    var(--film-curtain) center/100% 100% no-repeat #0b0b0c;
+}
+.r1 .layer{z-index:1}
 .strobe{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 78% 34%,white,transparent 58%),linear-gradient(#fff8,#fff6)}
 .display{position:absolute;left:34.4%;top:27.5%;width:31.2%;height:38.2%;overflow:hidden;background:linear-gradient(140deg,#e3e6ea,#fff);box-shadow:0 0 2px #333}
 .monitor{position:absolute;top:-16%;width:100%;left:0}.strip{height:15%;position:absolute;left:0;bottom:0;width:100%;background:repeating-linear-gradient(90deg,#bbbfc6 0 12%,#363940 12% 12.6%,#a7acba 12.6% 37%,#363940 37% 37.6%);border:.4cqw solid #31333a}
@@ -1589,9 +1598,8 @@ main .insideRoom .heroasset{top:55.5%}
 .answer{position:absolute;right:-2%;bottom:-3%;gap:1.5cqw}
 .purpleSpot{width:19.3cqw;aspect-ratio:1;display:block}
 .answer strong{color:#131512;font-size:3.46cqw;letter-spacing:-.04em;background:var(--lime);padding:.63em 1.08em;border-radius:100px 100px 100px 7px;font-weight:590;box-shadow:0 .37cqw 1cqw #4048200a}
-[data-theme=light] .journey .tour{background:linear-gradient(white,#f7f8f8 9%,#f9f9f8 85%,#fff)}
-[data-theme=light] .journey .mix{background:linear-gradient(white,#fafbfc 65%,white)}
-[data-theme=light] .journey .mix .live{background:radial-gradient(#23273013 .75px,transparent 1px) 0 0 /22px 22px;mask-image:linear-gradient(transparent,#000 4%,#000 96%,transparent)}
+[data-theme=light] .journey :is(.situation,.tour,.mix){background:var(--paper)}
+[data-theme=light] .journey .mix .live{background:none}
 .journey .roomhead h2{font-weight:570;line-height:1.1;letter-spacing:-.06em}
 .journey .subtitle{margin:-.55svh 0 .39svh;max-width:90%;text-wrap:balance;font-weight:475}
 .journey .room{border-radius:1.12cqw;box-shadow:0 1.7cqw 3.8cqw -1.6cqw var(--shadow),0 .2cqw .48cqw #14192209}
@@ -2313,7 +2321,7 @@ dialog.newProject[open]{max-height:91svh;overflow:auto;overscroll-behavior:conta
 .journey .roomhead :is(.guide,.tracker),.journey .tourpin .railfoot .quote{display:none}
 .journey .tourpin .roomhead{display:flex;justify-content:center;position:relative;text-align:center}
 .journey .roomhead .finishPicker{position:absolute;left:0}
-.journey .tourpin{--view:min(88vw,131svh,1460px);gap:2svh}
+.journey .tourpin{--view:var(--mvView);gap:2svh}
 .journey .tourpin.comparingNav{padding-top:74px;--view:min(88vw,calc(130svh - 116px),1460px)}
 .journey .tourpin .gallery{--span:var(--view)}
 .journey .tourpin .railfoot{width:var(--view);display:flex;align-items:center;justify-content:center;gap:clamp(20px,3vw,55px);margin:0;border:0;padding:.4svh 0 0;min-height:0;flex:none}
@@ -2667,14 +2675,14 @@ dialog.newProject[open]{max-height:91svh;overflow:auto;overscroll-behavior:conta
 .tagPricing{display:inline-flex;align-items:center;gap:9px;margin-bottom:1em;border:1px solid #e2e4e3;padding:.48em .92em;border-radius:30px;font-size:14px;color:var(--tone)}
 .tagPricing:before{content:'';width:7px;height:7px;background:#93be29;border-radius:50%;box-shadow:0 0 0 3px #d6fd7066}
 .pricingHead h2{font-size:clamp(26px,2.18vw,40px);text-wrap:balance}
-.period{display:grid;grid-template-columns:1fr 1fr;position:relative;padding:5px;background:#f2f3f3;box-shadow:inset 0 0 0 1px #1819190b;border-radius:44px;isolation:isolate;font-size:clamp(13px,1.02vw,17px);font-weight:580}
+.period{display:grid;grid-template-columns:1fr 1fr;position:relative;padding:5px;background:#f2f3f3;box-shadow:inset 0 0 0 2px #1819191a;border-radius:44px;isolation:isolate;font-size:clamp(13px,1.02vw,17px);font-weight:580}
 .period:before{content:'';width:calc(50% - 5px);position:absolute;background:var(--lime);border-radius:inherit;inset:5px;z-index:-1;transition:transform .3s var(--out);box-shadow:0 1px 6px #2c360b14}
 .period.annual:before{transform:translateX(100%)}
 .period button{padding:.63em 1.1em;white-space:nowrap}
 .period b,.featured h3 span{font-weight:630;font-size:.81em;padding:.27em .64em;border-radius:1.5em;margin-left:.36em;background:#22250c12}
 .plansGrid{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:clamp(12px,1.38vw,30px)}
-.planCard{display:flex;flex-direction:column;padding:clamp(19px,1.78vw,36px);border-radius:clamp(22px,1.9vw,36px);background:#f6f7f8;box-shadow:inset 0 0 0 1px #20232608;--mutedText:#5a5d63;font-size:clamp(13px,.97vw,17px)}
-.planCard.featured{background:var(--lime);--mutedText:#465226}
+.planCard{display:flex;flex-direction:column;padding:clamp(19px,1.78vw,36px);border-radius:clamp(22px,1.9vw,36px);background:#f6f7f8;box-shadow:inset 0 0 0 2px #2023261a;--mutedText:#5a5d63;font-size:clamp(13px,.97vw,17px)}
+.planCard.featured{background:var(--lime);box-shadow:none;--mutedText:#465226}
 .planCard h3{display:flex;align-items:center;justify-content:space-between;letter-spacing:-.03em;font-size:1.46em;font-weight:620}
 .featured h3 span{color:var(--lime);background:#151711;font-size:.59em;letter-spacing:0}
 .planCard>p{color:var(--mutedText);line-height:1.48;min-height:4.55em;margin-top:.65em}
@@ -2693,6 +2701,26 @@ dialog.newProject[open]{max-height:91svh;overflow:auto;overscroll-behavior:conta
 .closing .go i{width:calc(3.28em - 8px);height:calc(3.28em - 8px);background:var(--lime);color:#141511}
 .planCard .go{margin-top:auto;justify-content:space-between;width:100%}
 .planCard:not(.featured) .go{box-shadow:inset 0 0 0 1px #1717192a;background:white;color:#181919}
+/* the best-value card on the light page: black, its words in white (her note, 2026-12-26). Lime is left for what is
+   marked on it: the badge, the credits, the ticks and the button. The black page keeps the lime card: a black one would sink into it.
+   Its ticks are lime discs with a black tick (her note on a picture of it, 2026-12-26: "绿底黑icon"). */
+html[data-theme=light] .planCard.featured{background:#141513;color:#fff;--mutedText:#a9aaa6}
+html[data-theme=light] .featured h3 span{background:var(--lime);color:#141513}
+html[data-theme=light] .featured .creditPill{background:#d6fd701c;border-color:#d6fd7040;color:var(--lime)}
+html[data-theme=light] .featured h4{border-top-color:#ffffff24}
+html[data-theme=light] .featured li{color:#e8e9eb}
+html[data-theme=light] .featured li svg{background:var(--lime);color:#141513}
+html[data-theme=light] .featured .go{background:var(--lime);color:#141513}
+html[data-theme=light] .featured .go i{background:#141513;color:var(--lime)}
+/* on the light page lime is not laid on white as a fill (her note, 2026-12-26): what is marked there is black, its sign
+   or word in lime. The ticks, the buttons' arrows and the credits ("黑底绿字"); the chosen billing cycle is black too,
+   its word in white ("白字"). The black page keeps its lime fills. */
+html[data-theme=light] .planCard:not(.featured) li svg,html[data-theme=light] .planCard:not(.featured) .go i{background:#141513;color:var(--lime)}
+html[data-theme=light] .planCard:not(.featured) .creditPill{background:#141513;border-color:#141513;color:var(--lime)}
+html[data-theme=light] .period:before{background:#141513;box-shadow:none}
+html[data-theme=light] .period button{transition:color .3s}
+html[data-theme=light] .period [aria-pressed=true]{color:#fff}
+html[data-theme=light] .period [aria-pressed=true] b{background:#ffffff26}
 .closing .go:hover{transform:translateY(-2px)}
 #pricing .managed{align-self:center;font-size:15px}
 #testimonials{display:grid;grid-template-columns:35% 61%;gap:4%;align-items:center}
@@ -2814,8 +2842,8 @@ dialog.newProject[open]{max-height:91svh;overflow:auto;overscroll-behavior:conta
 }
 
 @media(min-width:1121px) and (max-height:1000px){
- #pricing:has(.plansGrid[style*="3"]){padding-block:clamp(93px,11svh,108px) 1svh;min-height:100svh}
- #pricing:has(.plansGrid[style*="3"]) .pricingHead{margin-bottom:2.6svh}
+ #pricing:has(.plansGrid[data-columns="3"]){padding-block:clamp(93px,11svh,108px) 1svh;min-height:100svh}   /* not [style]: inside :has() that makes every inline style written anywhere on the page restyle the whole page */
+ #pricing:has(.plansGrid[data-columns="3"]) .pricingHead{margin-bottom:2.6svh}
  .plansGrid[style*="3"] .planCard{font-size:clamp(13px,1.58svh,16px);padding:clamp(19px,2.55svh,27px)}
  .plansGrid[style*="3"] .planCard>p{min-height:3.2em}
  .plansGrid[style*="3"] .planCard li+li{margin-top:.56em}
@@ -3563,18 +3591,101 @@ dialog.playbookFilm[open]{
  .journey .room.r4 .worker:last-child.talking .bubble{left:-148%}
  .journey .room.r4 .worker.talking .bubble:after{display:none}
 }
-/* The same card component is used on the research monitor and in the full library. */
+/* Research room links */
 .journey .room.r4 :is(.sourceLink,.openLibrary){display:inline-flex;align-items:center;gap:.6em;position:absolute;top:5%;z-index:7;translate:none;font-size:clamp(10px,1.27cqw,19px);font-weight:590;letter-spacing:-.023em;border-radius:30px;padding:.82em 1.1em;line-height:1.08;pointer-events:auto;box-shadow:none}
 .journey .room.r4 .sourceLink{left:2.8%;right:auto;background:#ffffffe6;color:#171719}
 .journey .room.r4 .openLibrary{right:2.8%;color:white;background:#171719}
 .journey .room.r4 .openLibrary:hover{background:#353537}
-.shortList{position:absolute;inset:.75cqw;display:grid;grid-template-rows:auto minmax(0,1fr);gap:.78cqw;border-radius:1.45cqw;color:#fff;background:#191a1c;padding:.86cqw;opacity:0;visibility:hidden;transform:translateY(.55cqw);transition:opacity .32s,transform .36s var(--out);--cardInset:.64cqw;--cardType:clamp(10px,1.22cqw,18px);--radius:1.03cqw}
-.showPicks .shortList{opacity:1;visibility:visible;transform:none}
-.showPicks .refWindow{visibility:hidden}
-.shortHeader{display:flex;align-items:center;justify-content:space-between;line-height:1.25;padding:0 .28cqw;letter-spacing:-.026em}
-.shortHeader b{font-size:clamp(13px,1.65cqw,24px);font-weight:620}
-.shortHeader small{font-size:clamp(10px,1.16cqw,17px);color:#c8c9cd}
-.threePicks,.viralGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.66cqw;min-height:0}
+/* Research results share the scan's glass surface. Size the controls from the
+   available panel width, which also varies between the room and the train. */
+.refGlass{transition:box-shadow .32s,backdrop-filter .32s,border-radius .32s}
+.showPicks .refGlass{
+  border-radius:2.62cqw;
+  background:linear-gradient(148deg,#ffffffd9,#fcfdff9c 52%,#f9fbfd87);
+  -webkit-backdrop-filter:blur(1.65cqw) saturate(155%);backdrop-filter:blur(1.65cqw) saturate(155%);
+  box-shadow:inset 0 1px 1px 1px #fffe,inset 0 -1px .5px .75px #ffffffa3,
+    0 0 0 1px #20253712,0 .18cqw .42cqw #22283416,0 1.4cqw 2.9cqw -.7cqw #27334042;
+}
+.refWindow{transition:opacity .2s,visibility .2s}
+.showPicks .refWindow{opacity:0;visibility:hidden}
+.shortList{
+  position:absolute;inset:0;container:shortlist / inline-size;
+  display:grid;grid-template-rows:auto minmax(0,1fr);gap:4.6%;padding:2.65%;
+  font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-optical-sizing:auto;
+  color:#1d1d1f;letter-spacing:normal;text-shadow:none;visibility:hidden;opacity:0;
+  transform:translateY(1.2%) scale(.985);transition:opacity .24s,transform .36s var(--out),visibility .24s;
+}
+.showPicks .shortList{visibility:inherit;opacity:1;transform:none}
+.shortHeader{display:flex;align-items:center;justify-content:space-between;padding:0 .92cqw}
+.shortHeader b{font-size:clamp(14px,3.8cqw,27px);font-weight:650;line-height:1.2;letter-spacing:-.031em}
+.shortHeader small{font-size:clamp(10px,2.35cqw,17px);font-weight:460;line-height:1.3;letter-spacing:0;color:#626268}
+.threePicks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2cqw;min-height:0}
+.pickCover{
+  --edge:2cqw;--control:clamp(26px,6.05cqw,44px);
+  position:relative;isolation:isolate;min-height:0;overflow:hidden;border-radius:3.25cqw;
+  background:#252526;color:white;box-shadow:0 .3cqw .85cqw #0001;
+}
+.pickPreview,.pickPreview img,.pickPreview:after{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pickPreview{border-radius:inherit}
+.pickPreview img{object-fit:cover;object-position:center 42%;transition:transform .42s var(--out),filter .18s}
+.pickPreview:after{
+  content:"";border-radius:inherit;box-shadow:inset 0 0 0 .7px #0001;
+  background:linear-gradient(transparent 53%,#0001 61%,#0003 68%,#08080a9e 88%,#08080ac7);
+}
+.pickPreview .pickCount{
+  position:absolute;z-index:1;left:var(--edge);bottom:var(--edge);height:var(--control);
+  display:flex;align-items:center;gap:.28em;font-size:clamp(10px,2.7cqw,19px);font-weight:540;
+  letter-spacing:-.012em;line-height:1;text-shadow:0 1px 3px #0004;
+}
+.pickCount svg{width:1.08em;height:1.08em;filter:drop-shadow(0 1px 2px #0002)}
+.shortList .pickUse{
+  position:absolute;right:var(--edge);bottom:var(--edge);height:var(--control);min-width:max(39px,9.9cqw);
+  border-radius:99px;font-size:clamp(11px,2.48cqw,18px);line-height:1;font-weight:530;letter-spacing:-.01em;
+  background:#ffffff32;color:white;-webkit-backdrop-filter:blur(12px) saturate(140%) brightness(.65);
+  backdrop-filter:blur(12px) saturate(140%) brightness(.65);
+  box-shadow:inset 0 1px .6px #ffffffa3,inset 0 0 0 .7px #fff5,0 1px 4px #0002;
+  transition:transform .28s var(--out),background-color .18s,color .18s;
+}
+.pickUse:before{content:"";position:absolute;inset:50% -3px auto;height:max(44px,100%);transform:translateY(-50%)}
+.shortList button:focus-visible{outline:2px solid white;outline-offset:-3px}
+.shortList .pickPreview:focus-visible:after{box-shadow:inset 0 0 0 3px white,inset 0 0 0 5px #0066cc}
+.shortList .pickUse:focus-visible{outline-offset:2px;background:white;color:#171719}
+@media(hover:hover) and (pointer:fine){
+  .pickPreview:hover img{transform:scale(1.045)}
+  .shortList .pickUse:hover{background:#fff;color:#171719}
+}
+.shortList .pickUse:active{transform:scale(.94);background:#eee;color:#171719;transition-duration:.08s}
+.pickPreview:active img{transform:scale(1.015);filter:brightness(.85);transition-duration:.08s}
+@container shortlist (max-width:345px){
+  .pickCover{--edge:1.8cqw}
+  .pickCount svg{width:1em;height:1em}
+  .pickPreview .pickCount{gap:.15em}
+}
+@container shortlist (max-width:298px){
+  .pickPreview .pickCount{inset:auto 0 calc(var(--control) + 3.6cqw);height:auto;justify-content:center}
+  .shortList .pickUse{left:var(--edge);min-width:0}
+  .pickUse:before{inset:-2px 0 -6px;height:auto;transform:none}
+  .pickPreview:after{background:linear-gradient(transparent 35%,#09090bba 82%)}
+}
+/* The very short landscape layout can put the entire monitor in 150px. */
+@container shortlist (max-width:210px){
+  .shortHeader{justify-content:center}
+  .shortHeader b{position:absolute;clip-path:inset(100%);white-space:nowrap}
+  .pickCover{--control:clamp(18px,11cqw,24px)}
+  .pickPreview .pickCount,.shortList .pickUse{font-size:clamp(8px,5.8cqw,10px)}
+}
+@media(max-width:620px) and (max-aspect-ratio:4/5){
+  .showPicks .refGlass{border-radius:4.75cqw}
+}
+@media(prefers-reduced-motion:reduce){
+  .shortList .pickUse:active,.pickPreview:is(:hover,:active) img{transform:none}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  .showPicks .refGlass,.shortList .pickUse{background:#f8f8fa;color:#111;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .shortHeader small{color:#343438}
+  .pickPreview:after{background:linear-gradient(transparent 38%,#080808ed 77%)}
+}
+/* The full library dialog has its own card layout. */
 .viralCard{position:relative;min-width:0;min-height:0;isolation:isolate;border-radius:var(--radius);overflow:hidden;color:#fff;line-height:1.2;letter-spacing:-.023em;background:#252526}
 .viralPoster{position:absolute;inset:0;display:block;width:100%;height:100%;text-align:left;color:inherit}
 .viralPoster>img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .44s var(--out)}
@@ -3585,7 +3696,6 @@ dialog.playbookFilm[open]{
 .templatePlay svg{width:56%;height:56%}
 .templateFoot{position:absolute;inset:auto var(--cardInset) var(--cardInset);text-align:center;display:grid;gap:.8em;pointer-events:none;line-height:1.16}
 .templateFoot strong{font-weight:640;font-size:1.23em;letter-spacing:-.03em;text-shadow:0 1px 5px #0003}
-.threePicks .templateFoot strong{display:none}
 .viralCard button[data-template-id]{width:100%;font-size:var(--cardType);font-weight:650;letter-spacing:-.025em;border-radius:40px;background:#fff;color:#141517;padding:.78em .15em;pointer-events:auto;transition:background-color .2s}
 .viralCard button[data-template-id]:hover{background:var(--lime)}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.viralPoster:hover img{transform:scale(1.045)}}
@@ -3594,7 +3704,7 @@ dialog.viralShelf[open]{width:min(94vw,max(720px,114svh),1070px);max-height:93sv
 .viralShelf header h3{font-size:clamp(28px,4.25svh,42px);font-weight:640}
 .viralShelf header p{font-size:clamp(14px,1.75svh,17px);margin:.58em 0 0;line-height:1.4}
 .viralShelf header small{font-size:13px;font-weight:550;letter-spacing:-.012em;color:var(--muted);display:block;margin-top:.42em}
-.viralGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.15vw,18px);--cardInset:clamp(8px,1.35svh,14px);--radius:18px;--cardType:clamp(12px,1.65svh,16px);font-size:var(--cardType)}
+.viralGrid{display:grid;min-height:0;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.15vw,18px);--cardInset:clamp(8px,1.35svh,14px);--radius:18px;--cardType:clamp(12px,1.65svh,16px);font-size:var(--cardType)}
 .viralGrid .viralCard{aspect-ratio:3/4}
 .viralGrid button[data-template-id]{min-height:36px}
 .toLibrary,.changeRefs{font-size:14px;letter-spacing:-.02em;padding:.7em .2em;color:inherit;margin-right:1em;text-decoration:underline;text-underline-offset:.2em}
@@ -3608,15 +3718,19 @@ dialog.viralShelf[open]{width:min(94vw,max(720px,114svh),1070px);max-height:93sv
  .journey .room.r4 :is(.sourceLink,.openLibrary){top:71cqw;font-size:3.16cqw;gap:.55em;padding:.82em 1em}
  .journey .room.r4 .sourceLink{right:56%;left:auto}
  .journey .room.r4 .openLibrary{left:46%;right:auto}
- .shortList{inset:1.2cqw;border-radius:3cqw;padding:1.55cqw;gap:1.2cqw;--cardInset:1.1cqw;--radius:2.1cqw;--cardType:2.65cqw}
- .shortHeader b{font-size:3.55cqw}
- .shortHeader small{font-size:2.75cqw}
- .threePicks{gap:1.12cqw}
- .threePicks .templateViews{padding:0 .42em}
- .threePicks .templatePlay{width:1.68em;height:1.68em;top:calc(var(--cardInset) + .15em)}
- .threePicks button[data-template-id]{min-height:8cqw}
 }
-@media(prefers-reduced-motion:reduce){.shortList,.viralCard button,.viralPoster>img{transition:none}}
+@media(prefers-reduced-motion:reduce){.viralCard button,.viralPoster>img{transition:none}}
+/* Keep the two links clear of the monitor when the room is very narrow. */
+@media (min-width:621px), (aspect-ratio > 4/5){
+  @container (max-width:580px){
+    .journey .room.r4 :is(.sourceLink,.openLibrary){
+      max-width:21cqw;justify-content:center;padding:.68em .62em;gap:.22em;font-size:clamp(9px,2.1cqw,10px)
+    }
+  }
+  @container (max-width:460px){
+    .journey .room.r4 :is(.sourceLink,.openLibrary) svg{display:none}
+  }
+}
 /* One project folder per audience, directly after the shot-by-shot Canvas. */
 .journey #cases{min-height:0;background:var(--page);padding:clamp(52px,9svh,126px) 0}
 .casesTitle{font-weight:600;font-size:clamp(35px,4.5cqw,68px);line-height:1.07;letter-spacing:-.06em;text-align:center;max-width:15.8em;margin:0 auto 1.04em;text-wrap:balance}

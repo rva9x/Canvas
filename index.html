@@ -1,9 +1,9 @@
 <!doctype html>
-<html data-room-style="oak" data-theme="dark" lang="en">
+<html data-room-style="oak" data-theme="light" lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>2mv · Meet Your Viral Team</title>
-<meta name="theme-color" content="#050505">
+<title>2mv · Your AI content team, built to go viral</title>
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:,">
 <!-- The styles, in the order the single-file page had them: Codex's own, then the added screens'.
      They are plain files in public/styles, linked here, so the build ships them exactly as written: Vite's style
@@ -15,8 +15,12 @@
 <link rel="stylesheet" href="/styles/picks.css">
 <link rel="stylesheet" href="/styles/canvas.css">
 <link rel="stylesheet" href="/styles/canvas-side.css">
-<script>/* the theme is known before anything is drawn: dark, or light with ?theme=light in the address */
-document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') === 'light' ? 'light' : 'dark';</script>
+<link rel="stylesheet" href="/styles/hero-round.css">
+<link rel="stylesheet" href="/styles/story.css">
+<link rel="stylesheet" href="/styles/studio.css">
+<script>
+  if (new URLSearchParams(location.search).get('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+</script>
 </head>
 <body>
 <div id="stage"></div>

@@ -1,0 +1,21 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="27.8" height="26.8" viewBox="0 0 27.8 26.8" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Shares icon" filter="url(#filter0_dd_0_728)">
+<path d="M14.6785 2.18435C14.3967 1.90634 13.9735 1.82351 13.606 1.97443C13.2384 2.12536 12.9989 2.48035 12.9989 2.87406V7.04542C10.3009 7.22238 7.97951 8.14314 6.28319 9.88307C4.38776 11.8272 3.4 14.6637 3.4 18.2445C3.4 18.6385 3.63987 18.9936 4.00775 19.1444C4.37563 19.2952 4.79909 19.2118 5.08065 18.9333C6.75145 17.2802 8.90363 16.6552 10.707 16.4585C11.6027 16.3608 12.3904 16.3715 12.9522 16.4067L12.9989 16.4097V20.9259C12.9989 21.3142 13.2319 21.6653 13.5919 21.8197C13.952 21.974 14.3703 21.9021 14.6566 21.6366L24.0887 12.8904C24.2835 12.7098 24.3957 12.4588 24.3999 12.1948C24.404 11.9308 24.2996 11.6764 24.1107 11.49L14.6785 2.18435Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+</g>
+<defs>
+<filter id="filter0_dd_0_728" x="0" y="4.70014e-10" width="27.8" height="26.8" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1.5"/>
+<feGaussianBlur stdDeviation="1.7"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0901961 0 0 0 0 0.0980392 0 0 0 0 0.12549 0 0 0 0.32 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_728"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="0.5"/>
+<feGaussianBlur stdDeviation="0.675"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0901961 0 0 0 0 0.0980392 0 0 0 0 0.12549 0 0 0 0.15 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_0_728" result="effect2_dropShadow_0_728"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_0_728" result="shape"/>
+</filter>
+</defs>
+</svg>

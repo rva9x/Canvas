@@ -2,6 +2,9 @@
    with a strip of stills under it to scrub through the first three shots. */
 import { PauseGlyph } from '../../components/icons';
 import { Img } from '../../components/parts';
+import { M } from '../../media';
+import { initialFinish } from './finish';
+import './paperclip-cut.css';
 import Room, { Workers, type Figure } from './Room';
 
 /* The reviewer on the left, the brain on the right */
@@ -27,7 +30,7 @@ function EditTrack() {
       <button className="editToggle" aria-label="Pause preview">
         <PauseGlyph />
       </button>
-      <time>00.0</time>{' '}
+      <time>00:00.0</time>{' '}
       <div className="strip">
         {SHOTS.map(i => (
           <div key={i}>
@@ -49,6 +52,13 @@ export default function EditRoom({ order }: { order: number }) {
       <Workers cast={CAST} />
       <div className="display">
         <Img name="rough0" className="monitor" />
+        {import.meta.env.DEV && initialFinish === 'canyon' && (
+          <span className="stYours film">
+            <video className="paperclipCut" muted playsInline loop preload="none"
+              aria-label="Paper clips slide into place to form a daisy. A yellow pushpin lands at its center."
+              poster={M + 'paperclip-bloom-poster.webp'} src={M + 'paperclip-bloom.mp4'} />
+          </span>
+        )}
         <div className="savedCut">
           <Saved />
           vacation.mp4

@@ -3,6 +3,8 @@
 import type { ReactNode } from 'react';
 import { Puppet, Surface } from '../../components/parts';
 import { rooms } from '../../data/site';
+import { CanyonWindow } from './CanyonWindow';
+import { CabinLight } from './StudioDaylight';
 
 /** Someone standing in a room: who (see `roles`), the way it faces, where its middle is from the left
     and how wide it is, both in % of the room. */
@@ -38,7 +40,9 @@ export default function Room({ order, art, wing = false, numbered = true, onGlas
     <article className={'room r' + art} aria-label={name}>
       <div className="inside">
         <Surface name={'room' + art} />
+        <CanyonWindow art={art} />
         {wing && <img className="scene-img wing" data-art={'room' + art} alt="" draggable={false} />}
+        <CabinLight art={art} />
         <div className="layer">{children}</div>
       </div>
       <div className="pane" />

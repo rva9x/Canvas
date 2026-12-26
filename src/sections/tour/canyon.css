@@ -1,0 +1,34 @@
+/* The new photographs already include the window, wood and fixed equipment.
+   Only the live screen and filmstrip need a separate view behind the clip. */
+[data-room-style="canyon"] #tour .display {
+  --film-curtain:url('/media/canyon-view.png');
+}
+/* Reuse the unlit centre of the stand (384 × 90 at 960,805 on the 2304 × 1080
+   plate). The rounded rim covers the square ends where the desk meets the wall. */
+[data-room-style="canyon"] #tour .r1 .inside::after {
+  content:"";
+  inset:73.65% 41% auto;
+  height:9.5%;
+  mask:none;
+  border-radius:50% / 34%;
+  background:url('/media/canyon1.webp') 50% 81.31313% / 600% 1200% no-repeat;
+  box-shadow:0 .08cqw .1cqw #42281755, 0 .32cqw .65cqw -.2cqw #593b2454;
+}
+/* Keep the corners outside the stand without scaling the REC badge. */
+[data-room-style="canyon"] #tour .r1 .onSet .brackets {inset-inline:var(--frame-inset, -8%)}
+[data-room-style="canyon"] #tour .r1 .onSet .brackets i {width:16cqw}
+[data-room-style="canyon"] #tour .rail .room .pane {opacity:.30}
+
+/* Give the speaking character a clear line above the moving projection. */
+@container (max-width:680px) {
+  [data-room-style="canyon"] #tour .r0:has(.stHolo) .member.talking .bubble {
+    max-width:65cqw;
+    margin-bottom:6.65cqw;
+    padding:.37em .85em .43em;
+    font-size:clamp(10px,2.4cqw,12px);
+    line-height:1.2;
+  }
+}
+@media (orientation:landscape) and (max-height:540px) {
+  [data-room-style="canyon"] #tour .r0 .tableLink .stHolo {font-size:clamp(7.25px,1.94cqw,9.5px)}
+}
