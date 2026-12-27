@@ -129,7 +129,7 @@ export function runSystem(root: HTMLElement) {
     const key = [x, y, a, b, low].map(v => v.toFixed(1)).join();
     if (key !== laid) { laid = key; cx = x; cy = y; rx = a; ry = b; under = low; A = even(rx, ry, N); }
     const vis = gives < 1;
-    if (vis !== shown) { shown = vis; root.style.visibility = vis ? 'visible' : 'hidden'; if (!vis) { asked = jump = -1; ready = false; } }
+    if (vis !== shown) { shown = vis; root.style.visibility = vis ? 'visible' : 'hidden'; if (!vis) { asked = jump = -1; ready = false; root.classList.remove('ready'); } }   /* or the pulse would still be there, fading, when the map comes back */
     if (!vis) return;
     if (drawn !== laid) { drawn = laid; lay(); }
 

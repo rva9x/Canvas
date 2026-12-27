@@ -234,7 +234,7 @@ export default function Roundtable() {
              one after the other. Back up the page they go into it again */
           const leave = .05 + rank * .012, th = .27 + rank * .02, want = c > th, before = q.vis;
           q.vis = still || leap ? +want : clamp(q.vis + dt / (want ? .5 : -.16));
-          if (want && before < 1 && q.vis === 1 && !leap) q.landed = t;
+          if (want && before < 1 && q.vis === 1 && !leap && !still) q.landed = t;
           show = want ? back(clamp(q.vis / .7)) : q.vis; jump = want ? Math.sin(q.vis * Math.PI) * 54 * s : 0;
           if (q.seed) {
             const f = smooth(clamp((c - leave) / .2)), from = stops[stopOf(piece.who)], b2 = (from + wrap(b - from, 360) * f) * rad, o = 1 + (out - 1) * f;
@@ -253,7 +253,7 @@ export default function Roundtable() {
           x = cx + rx * Math.sin(a * rad); y = cy - ry * Math.cos(a * rad) + low;
           const want = ga < th, before = q.vis;
           q.vis = still || leap ? +want : clamp(q.vis + dt / (want ? .5 : -.16));
-          if (want && before < 1 && q.vis === 1 && !leap) q.landed = t;
+          if (want && before < 1 && q.vis === 1 && !leap && !still) q.landed = t;
           show = want ? back(clamp(q.vis / .7)) : q.vis; jump = want ? Math.sin(q.vis * Math.PI) * (clip ? 26 : 54) * s : 0;
           /* the dot is on the true rim. The last of the way in, and the first of the way out, they are between it and their place */
           const bx = cx + rx * Math.sin(at * rad), by = cy - ry * Math.cos(at * rad), near = want ? smooth(clamp(q.vis / .6)) : q.vis;

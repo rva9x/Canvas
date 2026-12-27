@@ -360,6 +360,87 @@ body:has(.journey.stServed) .dcWays{opacity:0;pointer-events:none}
   .stOurs dl{width:100%;justify-content:space-between}
   .stOurs ul{grid-template-columns:1fr 1fr;row-gap:22px}
 }
+/* 7 · who it is for, then five templates to start from (src/sections/story/Audience.tsx, TemplateRow.tsx; placeholders).
+   Small marked parts are black with lime, the chosen card has an ink ring; no gradients. */
+.stWho,.stTpl{display:none}
+.journey:has(.hero[data-spin=d] ~ .story) :is(.stWho,.stTpl){display:flex;flex-direction:column;align-items:center;width:var(--mvCol);margin:0 auto;padding:clamp(56px,min(8vw,11svh),150px) 0}
+:is(.stWho,.stTpl) h2{font-size:clamp(34px,min(4.1vw,7.4svh),72px);font-weight:565;line-height:1.06;letter-spacing:-.068em;text-align:center;text-wrap:balance}
+.stWhoRow{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.4vw,24px);width:min(100%,1120px);margin-top:clamp(28px,3.4vw,56px)}
+.stWhoCard{position:relative;display:flex;flex-direction:column;align-items:center;padding:clamp(18px,1.7vw,28px) clamp(16px,1.6vw,26px) clamp(22px,2vw,32px);border-radius:clamp(22px,1.9vw,36px);background:#f6f7f8;box-shadow:inset 0 0 0 2px #2023261a;text-align:center;transition:background-color .25s,box-shadow .25s,transform .35s var(--out)}
+.stWhoCard:focus-visible{outline-offset:3px}
+.stWhoCard[aria-checked=true]{background:#fff;box-shadow:inset 0 0 0 2px var(--ink),0 22px 44px -26px #1c232c59}
+.stWhoCard b{margin-top:clamp(10px,1vw,16px);font-size:clamp(17px,1.4vw,22px);font-weight:600;line-height:1.2;letter-spacing:-.035em}
+.stWhoLine{margin-top:6px;color:var(--muted);font-size:clamp(14px,1.05vw,16px);font-weight:500;letter-spacing:-.018em;text-wrap:balance}
+.stWhoDot{position:absolute;top:clamp(14px,1.3vw,20px);right:clamp(14px,1.3vw,20px);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px #20232633;color:transparent;transition:background-color .2s,color .2s,box-shadow .2s}
+.stWhoDot svg{width:14px;height:14px;stroke-width:2.6}
+[aria-checked=true]>.stWhoDot{background:var(--ink);box-shadow:none;color:var(--lime)}
+/* the picture: a 3:2 box, every part placed in percent of it */
+.stWhoArt{position:relative;display:block;width:min(100%,300px);aspect-ratio:3/2}
+.stWhoArt:before{content:'';position:absolute;left:50%;bottom:2.5%;width:30%;height:5%;border-radius:50%;background:#1c232c;opacity:.13;filter:blur(4px);translate:-50% 0}
+.stWhoArt img{position:absolute;bottom:5%;height:auto}
+.stWhoArt i{position:absolute;display:grid;place-items:center;width:14%;aspect-ratio:1;border-radius:30%;background:#fff;box-shadow:inset 0 0 0 1.5px #20232624;color:var(--ink);translate:-50% -50%;transition:background-color .25s,color .25s,box-shadow .25s}
+.stWhoArt i svg{width:54%;height:54%}
+[aria-checked=true] .stWhoArt i{background:var(--ink);box-shadow:none;color:var(--lime)}
+.stWhoWires{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#20232666;stroke-width:1.7;stroke-linecap:round;stroke-dasharray:.1 5.4}
+.stWhoArt.solo img{left:32.5%;width:35%}
+.stWhoArt.solo i:nth-of-type(1){left:21%;top:36%;rotate:-9deg}
+.stWhoArt.solo i:nth-of-type(2){left:79%;top:44%;rotate:9deg}
+.stWhoArt.agency img{left:32%;width:36%}
+.stWhoArt.agency i:nth-of-type(1){left:24%;top:30%;rotate:-6deg}
+.stWhoArt.agency i:nth-of-type(2){left:50%;top:17%}
+.stWhoArt.agency i:nth-of-type(3){left:76%;top:30%;rotate:6deg}
+.stWhoArt.brand:before{width:74%}
+.stWhoArt.brand img{width:28%}
+.stWhoArt.brand img:nth-of-type(1){left:9%}
+.stWhoArt.brand img:nth-of-type(2){left:63%}
+.stWhoArt.brand img:nth-of-type(3){left:35%;width:30%}
+.stWhoArt.brand i{left:50%;top:15%;width:16%}
+@keyframes stWhoHop{40%{transform:translateY(-7%)}}
+[aria-checked=true] .stWhoArt img{animation:stWhoHop .5s var(--out)}
+/* the five templates: the views at the top right, "use this template" at the foot */
+.stTpl ul{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(10px,1.3vw,24px);width:100%;margin:clamp(28px,3.4vw,56px) 0 clamp(24px,2.6vw,44px);padding:0}
+.stTpl li{position:relative;aspect-ratio:9/16;border-radius:clamp(14px,1.4vw,24px);overflow:hidden;background:#f6f7f8}
+.stTplCover{position:absolute;inset:0;width:100%;height:100%}
+.stTplCover:focus-visible{outline-offset:-5px}
+.stTplCover img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--out)}
+.stTplPlay{position:absolute;inset:0;display:grid;place-items:center;width:clamp(44px,3.8vw,60px);height:clamp(44px,3.8vw,60px);margin:auto;border-radius:50%;background:#141513;color:var(--lime);opacity:0;transform:scale(.8);transition:opacity .25s,transform .35s var(--out)}
+.stTplPlay svg{width:38%;height:38%;margin-left:6%}
+.stTplViews{position:absolute;top:clamp(8px,.8vw,12px);right:clamp(8px,.8vw,12px);display:flex;align-items:center;gap:5px;height:28px;padding:0 11px 0 9px;border-radius:99px;background:#141513;color:var(--lime);font-size:13px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;pointer-events:none}
+.stTplViews svg{width:10px;height:10px}
+.stTpl li>.go{position:absolute;left:clamp(8px,.8vw,12px);right:clamp(8px,.8vw,12px);bottom:clamp(8px,.8vw,12px);justify-content:space-between;background:#141513;color:#fff;box-shadow:0 0 0 1px #ffffff2e}
+.stTpl li>.go i{background:none;box-shadow:inset 0 0 0 1.5px #ffffff3d;color:var(--lime)}
+.stTpl li>.go:hover i{background:var(--lime);box-shadow:none;color:#141513}
+.stTpl li>.go:focus-visible{outline-offset:2px}
+@media (hover:hover){
+  .stWhoCard:hover{transform:translateY(-3px)}
+  .stTpl li:hover .stTplCover img{transform:scale(1.04)}
+  .stTpl li:hover .stTplPlay{opacity:1;transform:none}
+}
+.stTplCover:focus-visible .stTplPlay{opacity:1;transform:none}
+/* a low window: the row narrows so that the screen still fits */
+@media (min-width:761px){.stTpl ul{width:min(100%,max(720px,(100svh - 380px)*3.1))}}
+html[data-theme=dark] .stWhoCard{background:#151617;box-shadow:inset 0 0 0 2px #ffffff14}
+html[data-theme=dark] .stWhoCard[aria-checked=true]{background:#1c1d1f;box-shadow:inset 0 0 0 2px var(--lime)}
+html[data-theme=dark] .stWhoDot{box-shadow:inset 0 0 0 2px #ffffff38}
+html[data-theme=dark] [aria-checked=true]>.stWhoDot{background:var(--lime);box-shadow:none;color:#141513}
+html[data-theme=dark] .stWhoArt i{background:#232527;box-shadow:inset 0 0 0 1.5px #ffffff1f}
+html[data-theme=dark] [aria-checked=true] .stWhoArt i{background:var(--lime);box-shadow:none;color:#141513}
+html[data-theme=dark] .stWhoWires{stroke:#ffffff66}
+html[data-theme=dark] .stWhoArt:before{background:#000;opacity:.6}
+html[data-theme=dark] .stTpl li{background:#151617}
+@media (max-width:760px){
+  .stWhoRow{grid-template-columns:1fr}
+  .stWhoCard{display:grid;grid-template-columns:44% 1fr;column-gap:14px;align-items:center;padding:14px 46px 14px 12px;text-align:left}
+  .stWhoArt{grid-row:span 2}
+  .stWhoCard b{align-self:end;margin:0}
+  .stWhoLine{align-self:start}
+  /* the row runs from edge to edge and is pushed sideways */
+  .journey:has(.hero[data-spin=d] ~ .story) .stTpl{width:100%}
+  .stTpl h2{width:88vw}
+  .stTpl ul{display:flex;gap:12px;overflow-x:auto;padding:0 6vw;scroll-snap-type:x mandatory;scroll-padding:0 6vw;scrollbar-width:none}
+  .stTpl li{flex:0 0 58vw;scroll-snap-align:start}
+}
+@media (prefers-reduced-motion:reduce){.stWhoCard,.stTplCover img,.stTplPlay{transition:none}[aria-checked=true] .stWhoArt img{animation:none}}
 @media (max-width:959px){
   .stFlow .mvFrame{height:auto;aspect-ratio:5/4}
   .stFlow .reelHeader h2{font-size:clamp(27px,7.6vw,52px);white-space:normal;text-wrap:balance}

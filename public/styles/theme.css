@@ -59,6 +59,8 @@ html[data-theme=dark] .tryPrice .go i{background:#171919;color:#fff}
 .mvFrame img{object-fit:cover}
 .mvFrame iframe{pointer-events:none;opacity:0;transition:opacity .5s ease}
 .mvFrame.on iframe{opacity:1}
+/* the canvas plays by itself and the pointer passes over it, until it says a visitor may touch it: then a mouse is let in (a finger is not: it scrolls the page) */
+@media (hover:hover) and (pointer:fine){.mvFrame.touch iframe{pointer-events:auto}}
 @media (max-width:959px){
   .mvFrame{height:auto;aspect-ratio:5/4}
   .mvFrame[data-scene=board] img{object-position:33% 50%}

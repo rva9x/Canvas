@@ -11,7 +11,8 @@ import { CLIP } from './Yours';
 const LONG = .82, FOOT = .86;                                  /* seconds in the air; where in its picture the clip touches the ground */
 const clamp = (v: number) => Math.min(1, Math.max(0, v)), mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
-function useJump() {
+/** The clip in the light: give the ref to its picture. Also used by the three panes (TablePick.tsx). */
+export function useJump() {
   const ref = useRef<HTMLImageElement>(null);
   useEffect(() => {
     const thing = ref.current!, room = thing.closest<HTMLElement>('.r0')!, rail = document.querySelector('.rail')!;

@@ -6,7 +6,7 @@ import { comparison, originalViews, templateLibrary } from '../../data/site';
 
 /** The views shown for template `id`. A count entered in `originalViews` (the original post's) is used as it is;
     without one the figure is the sample from `templateLibrary`, and `demo` says so. */
-function originalCount(id: number): { demo: boolean; value: string } {
+export function originalCount(id: number): { demo: boolean; value: string } {
   const original = originalViews[id], demo = !Number.isSafeInteger(original) || original < 0;
   const n = demo ? templateLibrary.find(item => item[0] === id)?.[2] : original;
   const value = n === undefined ? '—' : new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n);

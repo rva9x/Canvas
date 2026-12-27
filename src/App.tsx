@@ -8,6 +8,8 @@ import Traveler from './sections/Traveler';
 import Story from './sections/story/Story';
 import Flow from './sections/story/Flow';
 import Ours from './sections/story/Ours';
+import Audience from './sections/story/Audience';
+import TemplateRow from './sections/story/TemplateRow';
 import Proof from './sections/Proof';
 import Brief from './sections/Brief';
 import Team from './sections/Team';
@@ -52,6 +54,8 @@ export default function App() {
         <Tour />
         {import.meta.env.DEV && <Flow />}
         {import.meta.env.DEV && <Ours />}
+        {import.meta.env.DEV && <Audience />}
+        {import.meta.env.DEV && <TemplateRow />}
         <Premiere />
         <LiveCanvas />
         <Cases />

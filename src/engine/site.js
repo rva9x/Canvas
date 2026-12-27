@@ -1512,6 +1512,8 @@ function install(root){
  }
  if(!vistaPreview)listen(q('.openLibrary'),'click',showLibrary)
  listen(q('.shortList'),'click',handleTemplate)
+ /* the template row after "our own accounts" (and any other shelf drawn later): the same two actions */
+ listen(root,'click',e=>{if(e.target.closest('[data-template-shelf]'))handleTemplate(e)})
  listen(box,'click',handleTemplate)
  listen(document,'2mv-library',showLibrary)
 

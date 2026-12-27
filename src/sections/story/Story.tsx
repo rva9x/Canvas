@@ -21,6 +21,7 @@ import { HIGH, runToks, tableNow, Toks, WIDE } from '../hero/toks';
 import Decode, { BIRD, HIT, play, TIMES } from './Decode';
 import { CREW_LINES, ROOM_WORDS } from './rooms';
 import Holo from './Holo';
+import TablePick, { WHO } from './TablePick';
 import Yours, { CLIP } from './Yours';
 
 /* the wall: which clips each column repeats. The hit is in the third, which runs behind the card (Decode.tsx). */
@@ -488,7 +489,9 @@ export default function Story() {
       <div className="stSheet" aria-hidden="true"><Toks /></div>
       {GOERS.map(who => <div className="stGo" key={who} data-go={who} aria-hidden="true"><i><span><img alt="" /><img alt="" /></span></i></div>)}
       <div className="stBird" aria-hidden="true"><span>{[0, 1, 2].map(d => <img key={d} src={files['a' + BIRD + d]} alt="" />)}</span></div>
-      {spots.map((n, i) => createPortal(i > 1 ? <Holo /> : <Yours film={i === 1} />, n, String(i)))}
+      {/* on the table: one pane, or the three that ask who the visitor is (TablePick.tsx) */}
+      {spots.map((n, i) => i > 1 && WHO === 'panes' ? null : createPortal(i > 1 ? <Holo /> : <Yours film={i === 1} />, n, String(i)))}
+      {WHO !== 'off' && <TablePick panes={WHO === 'panes'} />}
     </div>
   );
 }
