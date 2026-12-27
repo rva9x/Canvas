@@ -8,9 +8,10 @@
    1. Nothing is read from or kept in the browser: storage is a stand-in that lives in memory, so a saved board is never touched,
       whether the page is opened by itself, framed on its own origin, or framed in a sandbox (where real storage throws).
    2. The scene comes from the address: canvas-embed.html#meeting (default) or #board. More can follow with "&":
-      hold=<state> stops the scene at one state (for screenshots), speed=<n> sets how fast the meeting runs (default 3).
-   3. The canvas's clock can be run faster: a real meeting takes about a minute, the site shows it in a third of that. Only the
-      canvas's timers and Date.now are scaled; the demo script itself keeps the real clock (window.__EMBED.real).
+      hold=<state> stops the scene at one state (for screenshots), speed=<n> sets how fast the canvas writes once the meeting is over
+      (default 3), from=<note> begins the play at a later step of the scene: "plan card" or "meeting" in #meeting, "shot list" in #board.
+   3. The canvas's clock can be run faster: a real meeting takes about a minute, the site shows it in under two seconds (see meeting()).
+      Only the canvas's timers and Date.now are scaled; the demo script itself keeps the real clock (window.__EMBED.real).
    4. A visitor's own pointer reaches a few things, and only once the scene says so (window.__EMBED.touch, see meeting()):
       the two rounds of the group (the canvas leans their piles to the pointer, a press opens the little canvas under one),
       the cards floating beside them (pressed, a copy goes in), and the answers of a question the crew asks. Every other
@@ -32,7 +33,7 @@
   try{performance.now=function(){sync();return pv}}catch(e){}
   window.setTimeout=function(f,t){var a=Array.prototype.slice.call(arguments,2);return R.st.apply(null,[f,(+t||0)/SP].concat(a))};
   window.setInterval=function(f,t){var a=Array.prototype.slice.call(arguments,2);return R.si.apply(null,[f,(+t||0)/SP].concat(a))};
-  window.__EMBED={scene:get('scene')==='board'?'board':'meeting',hold:get('hold'),speed:+get('speed')||3,real:R,setSpeed:function(s){sync();SP=s>0?s:1}};
+  window.__EMBED={scene:get('scene')==='board'?'board':'meeting',hold:get('hold'),from:get('from'),speed:+get('speed')||3,real:R,setSpeed:function(s){sync();SP=s>0?s:1}};
   /* the fence. It is put up here, before any script of the canvas, so on the window it is heard first.
      PRESS: what a visitor may press. ZONE: where the pointer counts as "at it" (the script waits). A press that began on a round or a floating card is a press only:
      its moves are dropped, so the group is not dragged away and the card is not carried. V is what is known of the visitor's pointer */
@@ -11631,7 +11632,7 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
 /* embed: the script that plays the scene. It only does what a person does: it draws round cards with the canvas's own lasso, and it presses the canvas's own buttons.
    What the board shows is the product's; the texts the agents say and the cards they make are the prototype's stand-ins. */
 {const E=window.__EMBED;if(E){
-  const R=E.real,HOLD=E.hold,root=document.documentElement,stageEl=document.getElementById('stage'),ptr=document.getElementById('demoPtr'),chip=ptr.querySelector('span');
+  const R=E.real,HOLD=E.hold,FROM=E.hold?'':E.from,root=document.documentElement,stageEl=document.getElementById('stage'),ptr=document.getElementById('demoPtr'),chip=ptr.querySelector('span');
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,T0=R.now(),nap=ms=>new Promise(r=>R.st(r,ms));
   /* a visitor at it (see the fence in the head): the pointer is in the frame, on one of the things it may press or with a group's little canvas open, and has moved in the
      last IDLE. While that holds, the script does not go on: every pause of it ends only once the visitor has let go. A pointer left lying there counts for IDLE and no longer,
@@ -11639,9 +11640,22 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
   const V=E.visitor,IDLE=6000,SPARE=32000;let lost=0;
   const popEl=()=>{const e=document.querySelector('#rpkPop.on .pq');return e&&e.getClientRects().length?e:null};
   E.hot=()=>!!E.touch&&!HOLD&&lost<SPARE&&V.in&&(V.zone||!!popEl())&&R.now()-V.at<IDLE;
-  const sleep=async ms=>{await nap(ms);while(E.hot()){await nap(80);lost+=80}};
-  const until=async(f,max=45000)=>{const t=R.now()-lost;for(;;){let v=null;try{v=f()}catch(_){}if(v)return v;if(R.now()-lost-t>max)return null;await sleep(60)}};
-  const log=E.log=[],note=(...a)=>log.push(((R.now()-T0)/1000).toFixed(1)+' '+a.join(' '));
+  /* a play can begin at a later step of its scene (from=<note>, see the head): a visitor has pressed that step on the page. The script gets there the way it always does, only
+     unseen and at once: the cover stays down, no pause is kept, the view and the pointer are put and not moved, and the canvas's clock runs at SKIP. What it notes on the way
+     is marked "~", so the page does not take it for a step. reach(name) stands where a step begins: there everything still easing is finished, the cover lifts, the step is
+     noted, and after LAND (the cover's fade) the play goes on at its own pace. A way that takes too long is given up, and the play is shown where it is */
+  const SKIP=40,LAND=380;let skip=!!FROM,pace0=1;
+  const speed=s=>{pace0=s;E.setSpeed(skip?SKIP:s)};if(skip)E.setSpeed(SKIP);
+  const sleep=async ms=>{if(skip)return nap(Math.min(ms,4));await nap(ms);while(E.hot()){await nap(80);lost+=80}};
+  const until=async(f,max=45000,every=60)=>{const t=R.now()-lost;for(;;){let v=null;try{v=f()}catch(_){}if(v)return v;if(R.now()-lost-t>max)return null;await sleep(every)}};
+  const log=E.log=[],note=(...a)=>log.push(((R.now()-T0)/1000).toFixed(1)+' '+(skip?'~ ':'')+a.join(' '));
+  const land=name=>{skip=false;E.setSpeed(pace0);try{document.getAnimations().forEach(a=>{try{a.finish()}catch(_){}})}catch(_){}note(name);show()};
+  const reach=async name=>{if(!skip||name!==FROM)return;land(name);await nap(LAND)};
+  if(skip)R.st(()=>{if(skip)land('late')},5000);
+  /* the canvas's own transitions and animations keep their pace when its clock is run faster. pace(r) runs them r times as fast as well, for as long as r is not 1;
+     the demo's cover and pointer are the script's and keep the real clock */
+  let rate=1,pacing=0;
+  const pace=r=>{rate=r>0?r:1;if(pacing)return;const turn=()=>{try{for(const a of document.getAnimations()){const t=a.effect&&a.effect.target;if(!t||t.id==='demoCover'||ptr.contains(t))continue;if(a.playbackRate!==rate)a.updatePlaybackRate(rate)}}catch(_){}pacing=rate===1?0:requestAnimationFrame(turn)};turn()};
 
   /* the camera. While the demo runs the view is the demo's: whatever the canvas does to the view on its own is put back before it is drawn */
   let C=null,raf=0,want=null,fin=null;
@@ -11650,7 +11664,7 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
   let POP=null;
   const aim=(r,o)=>{o=o||{};if(POP)r=U(r,grow(POP,26,20,26,26));const s=stageSize(),px=o.px==null?36:o.px,py=o.py==null?26:o.py,k=Math.min((s.w-2*px)/r.w,(s.h-2*py)/r.h,o.max||1);return{k,x:(s.w-r.w*k)/2-r.x*k,y:(s.h-r.h*k)/2-r.y*k}};
   const cam=(r,ms,o)=>new Promise(done=>{if(fin){const f=fin;fin=null;f()}want=[r,o];cancelAnimationFrame(raf);const s=stageSize(),a=C||{x:view.x,y:view.y,k:view.k},b=aim(r,o);
-    if(!ms||calm){C=b;applyView();E.moving=false;return done()}E.moving=true;
+    if(!ms||calm||skip){C=b;applyView();E.moving=false;return done()}E.moving=true;
     const ca={x:(s.w/2-a.x)/a.k,y:(s.h/2-a.y)/a.k},cb={x:(s.w/2-b.x)/b.k,y:(s.h/2-b.y)/b.k},t0=R.pn();let over=false;
     const end=()=>{if(over)return;over=true;if(fin===end)fin=null;E.moving=false;done()};fin=end;
     const step=()=>{if(over)return;const t=Math.min(1,(R.pn()-t0)/ms),e=o&&o.out?1-Math.pow(1-t,3):t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2   /* o.out: off at once and slowing in, for a view that has to keep up with something already moving */,k=a.k*Math.pow(b.k/a.k,e),cx=ca.x+(cb.x-ca.x)*e,cy=ca.y+(cb.y-ca.y)*e;
@@ -11673,19 +11687,21 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
   /* the pointer */
   const pset=(p,ms)=>{ptr.style.transitionDuration=(ms||0)+'ms, 220ms';ptr.style.transform='translate('+p.x.toFixed(1)+'px,'+p.y.toFixed(1)+'px)'};
   const pin=p=>{ptr.classList.add('off');ptr.hidden=false;pset(p,0);void ptr.offsetWidth;ptr.classList.remove('off')};
-  const pmove=async(p,ms)=>{ms=calm?0:ms==null?620:ms;if(ptr.hidden)pin(p);pset(p,ms);await sleep(ms+40)};
+  const pmove=async(p,ms)=>{ms=calm||skip?0:ms==null?620:ms;if(ptr.hidden)pin(p);pset(p,ms);await sleep(ms+40)};
   const mid=el=>{const b=el.getBoundingClientRect();return{x:b.left+b.width/2,y:b.top+b.height/2}};
   const tap=async(el,ms)=>{await pmove(mid(el),ms);ptr.classList.add('dn');await sleep(150);ptr.classList.remove('dn');await sleep(80)};
   /* the same, for a press a visitor may have made first: if the thing is gone by the time the pointer would set off or arrive, nothing is pressed. Says whether it was */
-  const press=async(el,ms)=>{if(!el.isConnected||!seen(el))return false;await pmove(mid(el),ms);if(!el.isConnected||!seen(el))return false;ptr.classList.add('dn');await sleep(150);ptr.classList.remove('dn');if(!el.isConnected)return false;el.click();await sleep(80);return true};
+  const press=async(el,ms,down=150,rest=80)=>{if(!el.isConnected||!seen(el))return false;await pmove(mid(el),ms);if(!el.isConnected||!seen(el))return false;ptr.classList.add('dn');await sleep(down);ptr.classList.remove('dn');if(!el.isConnected)return false;el.click();await sleep(rest);return true};
   const pout=async()=>{ptr.classList.add('off');await sleep(240);ptr.hidden=true;ptr.classList.remove('off')};
 
-  const show=()=>{root.classList.add('embed-on');try{if(parent!==window)parent.postMessage({twomvEmbed:'on',scene:E.scene},'*')}catch(_){}};
+  const show=()=>{if(skip)return;root.classList.add('embed-on');try{if(parent!==window)parent.postMessage({twomvEmbed:'on',scene:E.scene},'*')}catch(_){}};
   /* a held state is for a screenshot: whatever is still easing is finished, so the picture is the state and not a moment on the way to it */
   if(HOLD)root.classList.add('embed-hold');
   const settle=async()=>{await sleep(700);try{document.getAnimations().forEach(a=>{try{a.finish()}catch(_){}})}catch(_){}note('held '+HOLD)};
   let going=false;
-  const again=async(wait)=>{if(HOLD||going)return;going=true;await sleep(wait||0);touch(false);root.classList.remove('embed-on');await nap(520);location.reload()};
+  const again=async(wait)=>{if(HOLD||going)return;going=true;await sleep(wait||0);touch(false);root.classList.remove('embed-on');await nap(520);
+    if(E.from)try{history.replaceState(null,'',location.href.replace(/&from=[^&]*/,''))}catch(_){}   /* a play that began at a later step starts over at the scene's beginning */
+    location.reload()};
   /* a page left in the background has its timers slowed and its frames stopped: the scene would be found half played, waiting on a press that came too late. Back in view, it starts over */
   if(!HOLD){let away=document.hidden?R.now():0;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!away)away=R.now()}else{const was=away;away=0;if(was&&R.now()-was>1500){going=false;again(0)}}})}
 

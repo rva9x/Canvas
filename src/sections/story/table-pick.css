@@ -18,7 +18,7 @@
   position:absolute;inset:0;z-index:6;pointer-events:none;
   font:510 clamp(11.5px,1.31cqw,21px)/1.35 var(--studio-font);letter-spacing:-.012em;color:#202125;
 }
-#tour .whoTalk[inert] :is(.whoKey,.whoChip,.whoKept,.whoLit) {pointer-events:none}
+#tour .whoTalk[inert] :is(.whoKey,.whoChip,.whoKept,.whoLit,.whoObj) {pointer-events:none}
 
 /* the question: a bubble in the crew's own bubble look (#tour .room .puppet.talking .bubble, studio.css), just over
    whoever puts it, a little larger than their small talk. --x: where the speaker sits; --t: how far the bubble leans
@@ -162,6 +162,108 @@
 .stServed #tour .whoKey > * {animation:whoInk .62s calc(.16s + var(--i,0) * .08s) backwards}
 @keyframes whoInk {0%,40% {opacity:0}}
 
+/* ---- the second question: three things ----
+   Its answers are things, not words. The lamp holds one of them up, large, in the gap between the two who sit behind
+   it; the other two stand small and faint on the wood either side of the lamp (Yiru drew the four places). A press on
+   one of those two brings it up, and the one that was up takes its place; a press on the one that is up, or on its
+   name under the lamp, chooses it.
+   Everything is measured from the middle of the lamp (.62em over the stage's foot) in hundredths of the room's width,
+   as the crew is. --high: how far over the lamp the foot of the one that is held up floats; --far, --low: where the
+   feet of the other two are, to the side and up the table; --side: how small those two are; --k: all three a little
+   larger in a small room, where the crew is larger against the room too. --w, --h: a thing's own size when it is held
+   up (TablePick.tsx). --x, --y, --s: where a thing is and how large, by its place (data-at: l, m, r) */
+#tour .whoHolo.whoPick {
+  --k:1;--high:6.25cqw;--far:9.85cqw;--low:1.13cqw;--side:.58;--pad:5.2cqw;--glide:cubic-bezier(.3,1.2,.4,1);
+  left:50%;bottom:.62em;width:0;height:0;translate:none;perspective:none;
+}
+#tour .whoHolo.whoPick:before {display:none}
+/* the lamp's light goes up to the one it holds */
+#tour .whoRay {
+  position:absolute;left:calc(var(--far) * -.49);bottom:0;width:calc(var(--far) * .98);height:calc(var(--high) + .25cqw);pointer-events:none;
+  clip-path:polygon(0 0,100% 0,64% 100%,36% 100%);background:linear-gradient(#fff0,#ffffff80 50%,#fffffff5);
+  -webkit-mask-image:linear-gradient(90deg,#0000,#000 20%,#000 80%,#0000);mask-image:linear-gradient(90deg,#0000,#000 20%,#000 80%,#0000);
+}
+/* and a little of it lies on the wood where the other two stand */
+#tour .whoGlow {
+  position:absolute;bottom:calc(var(--low) - var(--pad) * .125);width:var(--pad);height:calc(var(--pad) * .25);margin-left:calc(var(--pad) * -.5);border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,#ffffffd9,#ffffff59 62%,#fff0);
+}
+#tour .whoGlow[data-at=l] {left:calc(var(--far) * -1)}
+#tour .whoGlow[data-at=r] {left:var(--far)}
+/* one is chosen: the two on the wood go out, and their light with them */
+#tour .whoPick.done .whoGlow {opacity:0;transition:opacity .18s}
+/* a thing: a button without a face, its foot on the middle of the lamp and moved from there to its place. Under a
+   mouse the three shift a little against each other (--px, --py), the one that is up the most: it is the nearest.
+   --up: one of the two on the wood comes up a little under the pointer; --press: any of them gives when pressed */
+#tour .whoObj {
+  --x:0cqw;--y:calc(var(--high) * -1);--s:1;--par:.5em;--hh:calc(var(--h) * var(--k) * 1cqw);
+  position:absolute;z-index:1;left:0;bottom:0;width:calc(var(--w) * var(--k) * 1cqw);height:var(--hh);margin-left:calc(var(--w) * var(--k) * -.5cqw);padding:0;border:0;border-radius:.8em;
+  background:none;color:inherit;font:inherit;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  transform-origin:50% 100%;
+  translate:calc(var(--x) + var(--px,0) * var(--par)) calc(var(--y) + var(--up,0em) + var(--py,0) * var(--par) * .4);scale:calc(var(--s) * var(--press,1));
+  transition:translate .52s var(--glide),scale .52s var(--glide),opacity .3s;
+}
+#tour .whoObj[data-at=m] {z-index:2}
+#tour .whoObj:not([data-at=m]) {--y:calc(var(--low) * -1);--s:var(--side);--par:.18em;opacity:.5}
+#tour .whoObj[data-at=l] {--x:calc(var(--far) * -1)}
+#tour .whoObj[data-at=r] {--x:var(--far)}
+/* a finger gets 44 px each way, also on the two that are drawn small */
+#tour .whoObj:after {content:"";position:absolute;inset:min(0px,calc((100% - 44px / var(--s)) / 2))}
+#tour .whoPic {display:block;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 .28em .34em #2f271930)}
+#tour .whoPic img {display:block;width:100%;height:100%;max-width:none;object-fit:contain}
+/* the one that is held up floats: a slow breath that begins and ends where the thing is, so that one which has just
+   come up does not start with a jerk */
+#tour .whoObj[data-at=m] .whoPic {animation:whoHover 6.4s infinite ease-in-out}
+@keyframes whoHover {25% {translate:0 -.16em;rotate:1.2deg} 75% {translate:0 .1em;rotate:-1.2deg}}
+/* the phone is only its screen: its case is drawn round it, and it is held a little turned, as in the product's own picture of it */
+#tour .whoObj[data-kind=app] .whoPic {
+  box-sizing:border-box;border:calc(var(--hh) * .022) solid #101012;border-radius:19% / 9.3%;background:#151516;
+  box-shadow:0 0 0 calc(var(--hh) * .006) #c1c1c4,calc(var(--hh) * -.016) calc(var(--hh) * .007) 0 calc(var(--hh) * .004) #202022;
+  transform:perspective(calc(var(--hh) * 5)) rotateY(-13deg) rotateX(-7deg) rotateZ(5deg);
+}
+#tour .whoObj[data-kind=app] .whoPic img {object-fit:cover;border-radius:16% / 7.6%}
+@media (hover:hover) {
+  #tour .whoObj:not([data-at=m]):hover {--up:-.3em;opacity:.95}
+  #tour .whoObj[data-at=m]:hover {--s:1.05}
+}
+#tour .whoObj:focus-visible {outline:2px solid #0071e3;outline-offset:3px;opacity:1}
+#tour .whoObj:active {--press:.96;transition-duration:.08s,.08s,.3s}
+/* chosen: the one that is up swells a little and dives into the lamp (the last of HOLD in TablePick.tsx, as a pressed
+   key sinks); the other two go out where they stand */
+#tour .whoObj.yes {--s:1.07}
+#tour .whoObj.no {--s:calc(var(--side) * .6);opacity:0;pointer-events:none;transition:scale .2s,opacity .18s}
+/* the question comes up: the three grow out of the lamp one after the other, each to its place (--n: its number,
+   which it keeps when it changes places: a changed delay would move an animation that is still running) */
+.stServed #tour .whoObj {animation:whoGrow .62s calc(.12s + var(--n,0) * .07s) var(--swing) backwards}
+@keyframes whoGrow {from {opacity:0;translate:0 0;scale:.1}}
+.stServed #tour .whoObj.yes {animation:whoDive .17s .29s cubic-bezier(.5,0,.9,.4) forwards}
+@keyframes whoDive {to {opacity:0;translate:0 0;scale:.08}}
+.stServed #tour .whoRay {animation:hoLight 3.4s .5s infinite alternate ease-in-out backwards,whoShine .4s .1s backwards}
+.stServed #tour .whoGlow {animation:whoShine .5s .3s backwards}
+
+/* under the lamp, on this side of it: the name of the one it holds up, a key of the same glass that chooses it. It is
+   level and still: it lies on the table's edge. The first answer's chip keeps its place beside it. A little smaller
+   than the first question's keys, so that key and chip stay clear of the two who sit in front */
+#tour .whoKeys.whoUnder {
+  position:absolute;left:0;top:1.17cqw;display:flex;width:max-content;translate:-50% 0;transform:none;animation:none;
+  font-size:clamp(10.5px,1.1cqw,18px);
+}
+/* it lies over wood, not over the lamp's light as the first question's keys do: more white under the glass, or it
+   would be a brown key (the pressed one is black, and under the pointer it is whiter still: both rules come before this) */
+#tour .whoName:not(.yes,:hover):before {background-color:#ffffffb8}
+/* its tick comes only when it is pressed, and makes room for itself then */
+#tour .whoName .whoIco {width:0;margin-right:-.44em;transition:width .16s,margin-right .16s}
+#tour .whoName .whoIco svg {left:auto;width:1.12em;opacity:0;scale:.3}
+#tour .whoName.yes .whoIco {width:1.12em;margin-right:0}
+#tour .whoName.yes .whoIco svg {opacity:1;scale:1}
+/* another thing has come up: its name comes with it, quickly, not as a pane that opens out of the lamp again */
+.stServed #tour .whoName.swap {animation:whoSwap .3s backwards}
+.stServed #tour .whoName.swap:before,.stServed #tour .whoName.swap > * {animation:none}
+@keyframes whoSwap {from {opacity:0;transform:translateY(.3em) scale(.94)}}
+/* pressed, it is drawn up into the lamp, which is over it here */
+.stServed #tour .whoName.yes {animation:whoDraw .16s .3s cubic-bezier(.5,0,.9,.4) forwards}
+@keyframes whoDraw {to {opacity:0;transform:translateY(-1.4em) scale(.3,.05)}}
+
 /* what stands on the table once the questions are answered: thin wire. On the lamp what is promoted (also the way to
    the sheet), left of it who it is for */
 #tour :is(.whoKept,.whoLit) {
@@ -256,6 +358,20 @@
   /* the smallest phones on their side: the table top is under 20 px high, and the keys have to fit on it */
   #tour .whoKeys {font-size:clamp(9.5px,2.6cqw,11px)}
 }
+/* the three things in a small room: a little larger against the room, as the crew is there, and the two on the wood
+   less small, so that they can still be told apart. The name stands in two lines: in one it would reach into the two
+   who sit in front */
+@container (max-width:620px) {
+  #tour .whoHolo.whoPick {--k:1.16;--high:5.9cqw;--side:.72;--pad:7cqw}
+  #tour .whoKey.whoName {height:auto;padding:.4em .8em;line-height:1.12}
+  #tour .whoName b {display:grid;justify-items:center}
+}
+/* a phone on its side: the room is small and low at once, and the question's bubble, which keeps a size that can be
+   read, comes down far over the lamp. The one that is held up is smaller and floats nearer the lamp, or its top
+   would be under the bubble */
+@media (orientation:landscape) and (max-height:540px) {
+  #tour .whoHolo.whoPick {--k:.95;--high:4.2cqw;--side:.68;--pad:6cqw}
+}
 
 /* ---- in the sheet ---- */
 #lightbox.whoSheet > p {display:none}
@@ -309,9 +425,13 @@
 #lightbox.whoSheet[data-who=""] .whoFold {grid-template-rows:0fr;margin-top:0;opacity:0;transition-delay:0s}
 
 @media (prefers-reduced-motion:reduce) {
-  #tour .room.whoBack .member .bubble,#tour .whoSay,#tour .whoHolo:before,#tour .whoFan,#tour .whoKeys,#tour :is(.whoKey,.whoChip),#tour .whoKey:before,#tour .whoKey > *,#tour :is(.whoKept,.whoLit),#tour :is(.whoKept,.whoLit) img {animation:none!important}
+  #tour .room.whoBack .member .bubble,#tour .whoSay,#tour .whoHolo:before,#tour .whoFan,#tour .whoKeys,#tour :is(.whoKey,.whoChip),#tour .whoKey:before,#tour .whoKey > *,#tour :is(.whoKept,.whoLit),#tour :is(.whoKept,.whoLit) img,
+  #tour .whoObj,#tour .whoObj .whoPic,#tour .whoRay,#tour .whoGlow {animation:none!important}
   /* each with the selector that declares its transition, or the rule does not win */
-  #tour .whoKeys,#tour .whoKey,#tour .whoKey:active,#tour .whoKey.no,#tour .whoKey:before,#tour .whoIco svg,#tour .whoChip,#tour .whoChip:active,#tour .whoStage > i,#tour :is(.whoKept,.whoLit),#tour .whoKept .whoDot,.whoCard .whoDot,.whoFold,.whoCard .whoThing img {transition:none}
+  #tour .whoKeys,#tour .whoKey,#tour .whoKey:active,#tour .whoKey.no,#tour .whoKey:before,#tour .whoIco svg,#tour .whoChip,#tour .whoChip:active,#tour .whoStage > i,#tour :is(.whoKept,.whoLit),#tour .whoKept .whoDot,.whoCard .whoDot,.whoFold,.whoCard .whoThing img,
+  #tour .whoObj,#tour .whoObj:active,#tour .whoObj.no,#tour .whoName .whoIco {transition:none}
+  #tour .whoObj:is(:hover,:active,.yes) {--up:0em;--press:1;--s:1}
+  #tour .whoObj:not([data-at=m]):is(:hover,:active) {--s:var(--side)}
   #tour .whoKeys {transform:rotateX(7deg)}
   #tour :is(.whoKey,.whoChip):is(:hover,:active) {scale:1;translate:none}
   #tour :is(.whoKept,.whoLit):is(:hover,:focus-visible) {translate:none}
@@ -330,5 +450,7 @@
   :root #lightbox.studioSheet .whoFor button[aria-pressed=true] {forced-color-adjust:none;background:Highlight;color:HighlightText}
   #tour .whoKey:before {display:none}
   #tour :is(.whoKey,.whoChip) {border:1px solid ButtonText;background:ButtonFace;color:ButtonText}
+  /* a thing stays a picture: no face is painted behind it, and the two on the wood are not faint */
+  #tour .whoObj:not(.no) {forced-color-adjust:none;opacity:1}
   #tour .whoKey.yes {forced-color-adjust:none;background:Highlight;color:HighlightText}
 }

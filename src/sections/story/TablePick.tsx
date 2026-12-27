@@ -9,8 +9,14 @@
                  them (Yiru: not over the heads, that place is given up; in the middle of the table, with the feel of
                  a holographic projection, Apple design). The visitor presses one: it turns solid, black with its
                  word in lime, the other two go out like a line of light, and it sinks back into the lamp. Then the
-                 other side of the table asks the second question and the lamp shows three new keys; the first answer
-                 stays beside them as a small round chip, which asks it again. When both are answered the lamp shows
+                 other side of the table asks the second question, and its answers are things, not words (Yiru: one
+                 in the middle stands out, the two beside it are faded, any of them can be brought to the middle;
+                 three free-standing things, the ones made for the product's own three cards): the lamp holds one of
+                 them up large in the gap between the two who sit behind it, and the other two stand small and faint
+                 on the wood either side. A press on one of those two brings it to the middle (the two change
+                 places); a press on the one in the middle, or on the key under the lamp that carries its name,
+                 chooses it. The first answer stays beside that key as a small round chip, which asks it again.
+                 When both are answered the lamp shows
                  what was chosen instead: what is promoted stands on it as a thing of silver wire (the paper clip, a
                  phone, a face), who it is for stands beside it, and the sheet opens with only the link left to ask.
                  What stands on the table is also the way on and back: the thing on the lamp opens the sheet again,
@@ -18,14 +24,15 @@
      ?who=sheet  the table keeps its one pane; the sheet it opens asks both first
      ?who=0      as before: one pane, one sheet for everybody
    Nothing stands in front of anybody: the bubble is in the band over the heads where the crew always speaks, the keys
-   are low and keep to the table top, and what stands there afterwards is thin wire. (Tried before: three tall glass
+   are low and keep to the table top, the thing the lamp holds up stands in the gap between two heads (where Yiru drew
+   it), and what stands there afterwards is thin wire. (Tried before: three tall glass
    panes over the table, which hid the back row and read as a form; then the answers as buttons over three heads,
    which was the wrong place for them.)
    Either way the sheet is the engine's own ("what should 2mv promote?"): its link field, its buttons and what they do
    stay. Here it shows both answers, where they can still be changed, and its field asks for the link that goes with them.
    The words are in WHOS, KINDS and ROUNDS. Styles: table-pick.css.
    (Not the section "Who are you creating for?" further down the page: that is Audience.tsx.) */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as KeyPress } from 'react';
 import { createPortal } from 'react-dom';
 import { M } from '../../media';
 import { calm } from '../hero/clock';
@@ -51,11 +58,15 @@ export const WHOS: Answer<Who>[] = [
 ];
 /* link: what the sheet's field asks for. pic: its picture on the sheet's card. There each kind is a soft rubber toy
    (Yiru: another kind of representative than the wire): the page's own rubber duck for a product, and a phone and a
-   little person rendered to go with it (the same rubber, the same light, the duck's bead eyes). */
-export const KINDS: (Answer<Kind> & { link: string; pic: string })[] = [
-  { id: 'product', name: 'A product', icon: '<path d="M8 1.8 13.6 5v6L8 14.2 2.4 11V5L8 1.8ZM2.7 5.2 8 8.1l5.3-2.9M8 8.1v5.8"/>', art: CLIP, foot: .9, link: 'product', pic: M + 'duck.png' },
-  { id: 'app', name: 'An app', icon: '<rect x="4.1" y="1.7" width="7.8" height="12.6" rx="2.1"/><path d="M7.1 11.8h1.8"/>', art: M + 'thing-phone.webp', foot: .833, link: 'app', pic: M + 'kind-app.webp' },
-  { id: 'person', name: 'A person', icon: '<circle cx="8" cy="8" r="6.1"/><path d="M5.5 9.5c.6.9 1.4 1.4 2.5 1.4s1.9-.5 2.5-1.4M6 6.4v.3M10 6.4v.3"/>', art: M + 'thing-face.webp', foot: .801, link: 'profile', pic: M + 'kind-person.webp' }
+   little person rendered to go with it (the same rubber, the same light, the duck's bead eyes).
+   title, obj: its name and its thing when the table asks (the product's own words for its three cards, and the three
+   things made for them: the headphones, a phone that shows the crew, the bird that wears the headphones). The
+   headphones and the bird are cut out and fill their pictures; the phone is only its screen, and its case is drawn
+   round it (table-pick.css). w, h: how large the thing is when the lamp holds it up, in hundredths of the room's width. */
+export const KINDS: (Answer<Kind> & { link: string; pic: string; title: string; obj: string; w: number; h: number })[] = [
+  { id: 'product', name: 'A product', icon: '<path d="M8 1.8 13.6 5v6L8 14.2 2.4 11V5L8 1.8ZM2.7 5.2 8 8.1l5.3-2.9M8 8.1v5.8"/>', art: CLIP, foot: .9, link: 'product', pic: M + 'duck.png', title: 'Physical products', obj: M + 'pick-headphones.webp', w: 7.7, h: 8.8 },
+  { id: 'app', name: 'An app', icon: '<rect x="4.1" y="1.7" width="7.8" height="12.6" rx="2.1"/><path d="M7.1 11.8h1.8"/>', art: M + 'thing-phone.webp', foot: .833, link: 'app', pic: M + 'kind-app.webp', title: 'Digital experiences', obj: M + 'pick-phone.webp', w: 4.58, h: 9.5 },
+  { id: 'person', name: 'A person', icon: '<circle cx="8" cy="8" r="6.1"/><path d="M5.5 9.5c.6.9 1.4 1.4 2.5 1.4s1.9-.5 2.5-1.4M6 6.4v.3M10 6.4v.3"/>', art: M + 'thing-face.webp', foot: .801, link: 'profile', pic: M + 'kind-person.webp', title: 'Personal brands', obj: M + 'pick-avatar.webp', w: 7.78, h: 8.6 }
 ];
 /** The two questions and who puts each, by the crew's numbers (data-who): the Brain asks the first, the Scriptwriter
     across the lamp the second. */
@@ -94,6 +105,9 @@ function Table({ who, kind, setWho, setKind, open, shut }: { who: Who | null; ki
   const stage = useRef<HTMLDivElement>(null), clip = useJump(), still = useMemo(calm, []);
   const [round, setRound] = useState<number | null>(0);        /* the question that is up; none once both are answered */
   const [right, setRight] = useState<number | null>(null);     /* the key that was pressed, while it is still up */
+  /* the second question's three things: which stands left of the lamp, which the lamp holds up, which stands right
+     (numbers in KINDS); and how often two of them have changed places since the question came up */
+  const [order, setOrder] = useState([0, 1, 2]), [turns, setTurns] = useState(0);
   const [lit, setLit] = useState(KINDS.find(k => k.id === kind) ?? KINDS[0]);   /* what stands on the lamp: the clip, until something else is being promoted */
   const [seats, setSeats] = useState<Record<number, number>>({});   /* where each of the crew sits: x, a percentage of the room */
   const timers = useRef<number[]>([]), keys = useRef(false), measure = useRef(() => {}), up = useRef(round);
@@ -167,13 +181,23 @@ function Table({ who, kind, setWho, setKind, open, shut }: { who: Who | null; ki
     return () => clearTimeout(id);                             /* changed again before the picture did: the next bend starts from what is still there */
   }, [kind]);
 
-  /* a new question: whoever answered with the keyboard goes on with the keyboard */
+  /* the second question comes up: the lamp holds up what was chosen before, if anything was (it can be asked again
+     after the sheet), and otherwise the one in the middle. Before the first picture of it, so nothing is seen to move */
+  useLayoutEffect(() => {
+    if (round !== 1) return;
+    const i = KINDS.findIndex(k => k.id === kind);
+    setOrder(i === 0 ? [1, 0, 2] : i === 2 ? [0, 2, 1] : [0, 1, 2]);
+    setTurns(0);
+  }, [round]);
+
+  /* a new question: whoever answered with the keyboard goes on with the keyboard (the second: at the thing the lamp holds up) */
   useEffect(() => {
-    if (keys.current && round !== null) stage.current!.querySelector<HTMLElement>('.whoKey')?.focus({ preventScroll: true });
+    if (keys.current && round !== null) stage.current!.querySelector<HTMLElement>(round ? '.whoObj[data-at=m]' : '.whoKey')?.focus({ preventScroll: true });
     keys.current = false;
   }, [round]);
 
-  /* until one is pressed, the three keys take turns coming forward a little, as if the light breathed through them */
+  /* until one is pressed, the three keys take turns coming forward a little, as if the light breathed through them;
+     of the three things, the two on the wood take turns with a small hop: they are the ones that can be brought up */
   useEffect(() => {
     if (round === null || right !== null || still) return;
     let i = -1, run: Animation | undefined;
@@ -181,8 +205,14 @@ function Table({ who, kind, setWho, setKind, open, shut }: { who: Who | null; ki
       const el = stage.current!, box = el.getBoundingClientRect();
       /* not while the room is put away, the sheet is open, the page is out of sight, or the visitor is at the keys */
       if (el.closest('[inert]') || document.querySelector('dialog[open]') || document.hidden || box.right < 0 || box.left > innerWidth || box.bottom < 0 || box.top > innerHeight
-        || el.querySelector('.whoKeys:hover,.whoKeys :focus-visible')) return;
+        || el.querySelector('.whoKeys:hover,.whoKeys :focus-visible,.whoObj:hover,.whoObj:focus-visible')) return;
       measure.current();
+      if (round) {
+        const beside = el.querySelectorAll<HTMLElement>('.whoObj:not([data-at=m]) .whoPic');
+        i = (i + 1) % 2;
+        run = beside[i]?.animate([{ translate: '0 0' }, { translate: '0 -.34em', offset: .38 }, { translate: '0 0' }], { duration: 560, easing: 'cubic-bezier(.3,.6,.4,1)' });
+        return;
+      }
       i = (i + 1) % 3;
       run = el.querySelectorAll<HTMLElement>('.whoKey')[i]?.animate([{ translate: '0 0', scale: 1 }, { translate: '0 -.14em', scale: 1.03, offset: .4 }, { translate: '0 0', scale: 1 }], { duration: 620, easing: 'cubic-bezier(.3,.6,.4,1)' });
     }, NUDGE);
@@ -229,6 +259,16 @@ function Table({ who, kind, setWho, setKind, open, shut }: { who: Who | null; ki
     };
     if (still) on(); else later(on, HOLD);
   };
+  /* one of the two things on the wood is pressed: it and the one the lamp holds up change places, the third stays.
+     One press at a time here too (the same clock as pick): the second click of a double click comes down on the thing
+     that has just taken this place, and would send it straight back up, or choose it */
+  const turn = (i: number) => {
+    const t = performance.now();
+    if (round !== 1 || right !== null || t - pressed.current < HOLD) return;
+    pressed.current = t;
+    setOrder(old => { const at = old.indexOf(i), next = [...old]; [next[at], next[1]] = [next[1], next[at]]; return next; });
+    setTurns(n => n + 1);
+  };
   /* a question is put again: by the thing beside the lamp, or by the chip beside the keys */
   const again = (n: number, byKey: boolean) => {
     const t = performance.now();
@@ -238,9 +278,15 @@ function Table({ who, kind, setWho, setKind, open, shut }: { who: Who | null; ki
     setRound(n);
   };
 
-  const ask = round === null ? null : ROUNDS[round], answers = round ? KINDS : WHOS;
-  const mine = WHOS.find(w => w.id === who), thing = KINDS.find(k => k.id === kind);
+  const ask = round === null ? null : ROUNDS[round];
+  const mine = WHOS.find(w => w.id === who), thing = KINDS.find(k => k.id === kind), held = KINDS[order[1]];
   const foot = (a: { foot: number }) => ({ '--foot': a.foot }) as CSSProperties;
+  /* a held key repeats its press: only the first one counts */
+  const once = (e: KeyPress) => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); };
+  /* the first answer, kept beside the second question: it asks the first again */
+  const chip = mine && (
+    <button type="button" className="whoChip" disabled={right !== null} aria-label={`${ROUNDS[0].ask} ${mine.name}. Change`} onClick={e => again(0, e.detail === 0)}><Line path={mine.icon} /></button>
+  );
   return (
     <div ref={stage} className={ask ? 'whoTalk asking' : 'whoTalk'}>
       {/* the lamp. While a question is up it shows the keys; afterwards what is promoted stands on it, which is also the
@@ -255,21 +301,45 @@ function Table({ who, kind, setWho, setKind, open, shut }: { who: Who | null; ki
         <button type="button" className="whoLit" disabled={!!ask} aria-hidden={ask ? true : undefined} aria-haspopup="dialog" aria-label={thing ? `${thing.name}. Paste your link` : 'Paste your link'} onClick={open}>
           <img ref={clip} src={lit.art} style={foot(lit)} alt="" draggable={false} />
         </button>
-        {ask && (
+        {ask && round === 0 && (
           <div className="whoHolo" key={round} role="group" aria-labelledby="whoAsk">
             <i className="whoFan" />
             <div className="whoKeys">
-              {/* the first answer, kept beside the second question's keys: it asks the first again */}
-              {round === 1 && mine && (
-                <button type="button" className="whoChip" disabled={right !== null} aria-label={`${ROUNDS[0].ask} ${mine.name}. Change`} onClick={e => again(0, e.detail === 0)}><Line path={mine.icon} /></button>
-              )}
-              {answers.map((a, i) => (
+              {WHOS.map((a, i) => (
                 <button key={a.id} type="button" className={right === i ? 'whoKey yes' : right !== null ? 'whoKey no' : 'whoKey'} style={{ '--i': i } as CSSProperties}
-                  aria-pressed={right === i} onClick={e => pick(i, e.detail === 0)} onKeyDown={e => { if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); }}>
+                  aria-pressed={right === i} onClick={e => pick(i, e.detail === 0)} onKeyDown={once}>
                   {/* its picture; a tick takes its place when it is the one pressed */}
                   <span className="whoIco"><Line path={a.icon} /><Tick /></span><b>{a.name}</b>
                 </button>
               ))}
+            </div>
+          </div>
+        )}
+        {/* the second question: three things. They keep their order here, whichever the lamp holds up (data-at: left
+            of the lamp, in the middle, right of it), so each one moves to its new place and the focus stays on the one
+            that was pressed: pressed again, it is chosen */}
+        {ask && round === 1 && (
+          <div className={right === null ? 'whoHolo whoPick' : 'whoHolo whoPick done'} key={round} role="group" aria-labelledby="whoAsk">
+            <i className="whoRay" /><i className="whoGlow" data-at="l" /><i className="whoGlow" data-at="r" />
+            {KINDS.map((k, i) => {
+              const at = order.indexOf(i), on = at === 1;
+              return (
+                <button key={k.id} type="button" className={right === null ? 'whoObj' : on ? 'whoObj yes' : 'whoObj no'} data-at={'lmr'[at]} data-kind={k.id}
+                  style={{ '--w': k.w, '--h': k.h, '--n': i } as CSSProperties} aria-label={on ? `${k.title}. Choose` : `Show ${k.title}`}
+                  onClick={e => (on ? pick(i, e.detail === 0) : turn(i))} onKeyDown={once}>
+                  <span className="whoPic"><img src={k.obj} alt="" draggable={false} /></span>
+                </button>
+              );
+            })}
+            {/* under the lamp: the name of the one it holds up, a key that chooses it. For a pointer only: the thing
+                itself is the button that a keyboard and a screen reader get, with the same name */}
+            <div className="whoKeys whoUnder">
+              {chip}
+              <button key={held.id} type="button" className={'whoKey whoName' + (turns ? ' swap' : '') + (right === null ? '' : ' yes')} style={{ '--i': 3 } as CSSProperties}
+                tabIndex={-1} aria-hidden="true" onClick={() => pick(order[1])}>
+                {/* (a word to a span: where the room is narrow the name stands in two lines, table-pick.css) */}
+                <span className="whoIco"><Tick /></span><b>{held.title.split(' ').map((word, n) => <span key={word}>{n ? ' ' : ''}{word}</span>)}</b>
+              </button>
             </div>
           </div>
         )}
