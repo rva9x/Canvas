@@ -11708,7 +11708,7 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
   /* ── scene: meeting. What a video is planned from lies on the board: four videos and three pictures. They are drawn round, "plan a video" is pressed, and they fold into
      one group, Reference | Asset, with its plan card beside it. The plan is sent, the agents meet, ask, and the cards come off ── */
   async function meeting(){
-    window.__rtCastN=5;E.setSpeed(1);
+    window.__rtCastN=5;speed(1);
     /* the board's own seven things to try with (v345). Two more videos stay on the board, far out of every frame: the canvas shows them beside Reference as "found for you" */
     const MINE=['dv1','dv2','dv3','dv4','di1','di2','di3'],keep=new Set([...MINE,'v1','v2']);
     removeItems(S.items.filter(i=>!keep.has(i.id)).map(i=>i.id));S.loops=[];sel.clear();render();
@@ -11720,7 +11720,7 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
     await sleep(800);
     /* they are drawn round with the canvas's own lasso (Shift and drag): the pointer's way is given to the stage as a pointer's press and moves, and the canvas does the rest.
        The way is a loose round-cornered loop that clears every card, begun at the upper left and closed a little past where it began */
-    {const cx=ROW.x+ROW.w/2,cy=ROW.y+ROW.h/2,a=ROW.w/2+54,b=ROW.h/2+52,N=calm?28:104,T=calm?0:1050,pw=v=>Math.sign(v)*Math.pow(Math.abs(v),.25);
+    {const cx=ROW.x+ROW.w/2,cy=ROW.y+ROW.h/2,a=ROW.w/2+54,b=ROW.h/2+52,N=calm||skip?28:104,T=calm||skip?0:1050,pw=v=>Math.sign(v)*Math.pow(Math.abs(v),.25);
       const at=i=>{const q=i/N,e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2,t=-2.5+e*(2*Math.PI+.16);return toScreen(cx+a*pw(Math.cos(t)),cy+b*pw(Math.sin(t)))};
       const ev=(type,p)=>stageEl.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,button:0,buttons:type==='pointerup'?0:1,clientX:p.x,clientY:p.y,pointerId:1,pointerType:'mouse',isPrimary:true,shiftKey:true}));
       const s=stageSize();pin({x:s.w*.1,y:s.h+30});await pmove(at(0),620);
@@ -11745,6 +11745,7 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
     /* the table's outline (#pdFuse, z-index 30) is meant to lie under the cards, but on a board with only a card or two the cards' own place in the pile is under 30, and the outline
        hides what the docked plan block says. Here the plan card is given a place over it, as it has on a board in use */
     plan.z=Math.max(plan.z|0,40);applyZ();
+    await reach('plan card');
     await sleep(900);
     if(HOLD==='plan'){await pout();return settle()}
     /* where the meeting stands. The canvas opens the table up and to the right of the group, the group under its left seat, and lands the cards on a line of their own: no view
@@ -11763,11 +11764,17 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
       m.canvas.x+=dx;m.canvas.y+=dy;for(const id of m.plan.cards){const it=get(id),e=elOf(id),mid=it.y+(it._ph||(e?e.offsetHeight:0))/2;it.x+=dx;it.y+=Math.round(L.sc.y-mid);if(e){e.style.left=it.x+'px';e.style.top=it.y+'px'}}
       if(typeof syncInlineMeetings==='function')syncInlineMeetings();else render();renderInk()};
     const born=new MutationObserver(stand);born.observe(document.getElementById('world'),{childList:true,subtree:true});
-    {const go=elOf(plan.id).querySelector('.pgo');await tap(go,480);go.click();stand()}
+    /* the meeting is shown in under two seconds, from the table's rise to the last word (Yiru, 2026-12-27: "这里加速到2s内完成"; it used to take seventeen). It is the same
+       meeting, run fast, and nothing of it is left out. The table rises at RISE times its pace, the canvas's clock and its animations alike, so the rise ends as it is drawn
+       (seat after seat) and is not cut off. Then the turns, the questions and the wrap-up go by at TALK times the clock, with the animations at a third of that, which is
+       how the two stood to each other before (3 and 1). The questions are answered by quick presses, and the view stays in its wide frame: there is no time to come close.
+       About 2.6 s of canvas time for the rise and 46 s for the rest: 0.45 s and 1.2 s here. A held state (hold=…) is for a screenshot and keeps the slow meeting */
+    const QUICK=!HOLD,RISE=6,TALK=40,EVERY=QUICK?16:60;
+    {const go=elOf(plan.id).querySelector('.pgo');await tap(go,480);await reach('meeting');if(QUICK){speed(RISE);pace(RISE)}go.click();stand()}
     pout();
-    const room=await until(()=>{const r=document.getElementById('rtRoom');return r&&!r.hidden&&r.offsetWidth>0&&(S.cmts||[]).some(c=>c.roundtable&&c.canvas)&&r},8000);born.disconnect();if(!room)return again();
-    if(!staged){stand();await sleep(60)}note('meeting'+(staged?'':' (not staged)'));
-    E.setSpeed(E.speed);
+    const room=await until(()=>{const r=document.getElementById('rtRoom');return r&&!r.hidden&&r.offsetWidth>0&&(S.cmts||[]).some(c=>c.roundtable&&c.canvas)&&r},8000,EVERY);born.disconnect();if(!room)return again();
+    if(!staged){stand();await sleep(QUICK?0:60)}note('meeting'+(staged?'':' (not staged)'));
+    if(!QUICK)speed(E.speed);
     const meet=(S.cmts||[]).find(c=>c.roundtable&&c.canvas),ids=(meet.plan&&meet.plan.cards)||[],RM={x:room.offsetLeft,y:room.offsetTop,w:800,h:448};
     /* the view while they meet: two frames, and neither cuts a card.
        WIDE, from the moment the table rises until the last question is answered. A question stands on the plan block, which grows upward for it (to about 400 with the last
@@ -11810,32 +11817,35 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
       if(close&&cb.x+cb.w+MO<=ROOML-10){const near=fit(cb.x+cb.w+MO,ROOML-10,BLOCKT,FOOT);if(near&&(!wide||near.k>wide.k*1.08))return{r:near.r,o:{px:0,py:0,max:near.k}}}
       if(wide)return{r:wide.r,o:{px:0,py:0,max:wide.k}};
       return{r:grow(U(cb,{x:ROOML,y:ASKT,w:ROOMR-ROOML,h:FOOT-ASKT}),M,PT,M,PB),o:{px:0,py:0,max:1}}};
-    const follow=()=>{const f=frame(),r=f.r;if(last&&Math.abs(r.x-last.x)<6&&Math.abs(r.y-last.y)<6&&Math.abs(r.w-last.w)<6&&Math.abs(r.h-last.h)<6)return;last=r;cam(r,close?1200:1000,f.o)};
+    const follow=()=>{const f=frame(),r=f.r;if(last&&Math.abs(r.x-last.x)<6&&Math.abs(r.y-last.y)<6&&Math.abs(r.w-last.w)<6&&Math.abs(r.h-last.h)<6)return;last=r;cam(r,QUICK?620:close?1200:1000,f.o)};
     follow();const fl=R.si(follow,300);
+    /* the table has risen once its seats are in (the canvas takes the mark off the room): from there on the meeting runs at TALK */
+    if(QUICK){await until(()=>!room.classList.contains('rt-arrive'),1200,EVERY);speed(TALK);pace(TALK/3)}
     if(HOLD==='meeting'){await sleep(2600);E.setSpeed(.0004);await sleep(900);await until(()=>!E.moving,3000);note('held meeting');return}   /* the table has risen: the clock stops there */
     /* the questions are answered the way a person would: the pointer comes in and presses */
     /* a visitor may answer too: with their pointer on the question the script waits (its pauses do not end), and what it presses next is read from the question as it then
        stands. So it does not matter who answered which: the script takes up the first question still open, and stops when the answers are in, whoever sent them */
     const picks=[1,0,0,0],asked=()=>!!(meet.ask&&meet.ask.done),qNow=()=>{const e=document.getElementById('rtQ');return e&&seen(e)&&(e.querySelector('[data-rtq-pick]')||e.querySelector('[data-rtq-ok]'))?e:null};
     for(let n=0,first=true;n<24;n++){
-      const q=await until(()=>asked()?'in':qNow(),60000);if(!q||q==='in')break;
-      if(first){first=false;note('question');if(HOLD==='question'){await until(()=>!E.moving,3000);return settle()}await sleep(800)}else await sleep(260);
+      const q=await until(()=>asked()?'in':qNow(),60000,EVERY);if(!q||q==='in')break;
+      if(first){first=false;note('question');if(HOLD==='question'){await until(()=>!E.moving,3000);return settle()}await sleep(QUICK?0:800)}else await sleep(QUICK?0:260);
       const e=qNow();if(!e)continue;
       const ok=e.querySelector('[data-rtq-ok]');
-      if(ok){await sleep(260);if(await press(ok,400)){note('start writing');break}continue}
+      if(ok){await sleep(QUICK?0:260);if(await press(ok,QUICK?50:400,QUICK?30:150,QUICK?0:80)){note('start writing');break}continue}
       const i=e.dataset.i,b=e.querySelector('[data-rtq-pick="'+(picks[+i]||0)+'"]')||e.querySelector('[data-rtq-pick]');
       if(ptr.hidden){const s=stageSize();pin({x:s.w*.5,y:s.h+30})}
-      await press(b,n?320:560);
-      await until(()=>{const e=document.getElementById('rtQ');return asked()||!e||!seen(e)||e.dataset.i!==i||e.querySelector('[data-rtq-ok]')},4000)}
+      await press(b,QUICK?(n?50:140):n?320:560,QUICK?30:150,QUICK?0:80);
+      await until(()=>{const e=document.getElementById('rtQ');return asked()||!e||!seen(e)||e.dataset.i!==i||e.querySelector('[data-rtq-ok]')},4000,EVERY)}
     pout();
-    /* the questions are answered and the block is small again: the view comes close to the table */
-    close=true;follow();note('close');
+    /* the questions are answered and the block is small again: the view comes close to the table (a slow meeting only) */
+    if(!QUICK){close=true;follow();note('close')}
     if(HOLD==='speaking'){await until(()=>[...room.querySelectorAll('.rt-dialogue[data-phase="said"]')].some(d=>seen(d)&&!d.querySelector('#rtQ')&&d.textContent.trim().length>12),40000);E.setSpeed(.0004);await sleep(900);await until(()=>!E.moving,3000);note('held speaking');return}   /* the clock stops on a spoken line; nothing is pushed to its end, or the bubble would be gone */
     /* the Brain closes, and the view steps back to everything that came off the table. The room is still open then and is part of that frame; it folds into its small block
        inside it (the agents' heads stand over the block's top edge, higher than the close frame reaches). Once it has folded, the frame is that of what is left: the group, the
        block, the idea, the hook and the script, which is still being written and is given the room it will take. When every card is written and nothing changes size any more,
        the frame is measured once more against what is really there, and put right if it is off */
-    await until(()=>room.hasAttribute('data-done')||!room.isConnected,90000);note('done');clearInterval(fl);
+    /* run fast, the table may be put away before it is seen to be done: that is the end as well. From there on the canvas writes at its usual pace */
+    await until(()=>room.hasAttribute('data-done')||room.hidden||!room.isConnected,90000,EVERY);if(QUICK){speed(E.speed);pace(1)}note('done');clearInterval(fl);
     note('step back');all=true;{const f=frame();await cam(f.r,1150,f.o)}
     await until(()=>room.hidden||!room.isConnected,9000);
     await until(()=>ids.map(get).filter(Boolean).length>=3,4000);
@@ -11879,7 +11889,7 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
     {const plus=elOf('scr').querySelector(':scope>.plus');if(seen(plus))await tap(plus,360);window.__psHold('scr');await sleep(500)}
     const row=await until(()=>{const r=elOf('scr').querySelector('.psheet.on .dwr[data-k="shotlist"]');return seen(r)&&r},4000);if(!row)return again();
     if(HOLD==='drawer'){await pout();return settle()}
-    await tap(row,400);row.click();pout();
+    await tap(row,400);await reach('shot list');row.click();pout();
     /* the view goes at once to where the shot list will lie: the list lands inside the frame and fills in there */
     go(pair,1050);
     strip=await until(()=>S.items.find(i=>i.type==='strip'&&elOf(i.id)),6000);if(!strip)return again();note('shot list');
