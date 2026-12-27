@@ -1,4 +1,4 @@
-/* Reviews (#testimonials): the heading with its pause button, then two rows of review cards that run sideways. */
+/* Reviews (#testimonials): two continuously scrolling columns with a shared pause control. */
 import { useEffect, useState } from 'react';
 import { Arrow, PauseGlyph } from '../../components/icons';
 import { highlights, type Review } from '../../data/site';
@@ -41,56 +41,52 @@ function ToneSwitch({ first }: { first: string }) {
   );
 }
 
-/* the initials on the four round heads beside the heading */
-const heads = ['M', 'D', 'P', 'J'];
-
-function ReviewCard({ review: [name, role, line] }: { review: Review }) {
+function ReviewCard({ review: [name, role, lead, result, tail] }: { review: Review }) {
   return (
     <article>
+      <p>{lead}<strong>{result}</strong>{tail}</p>
       <div>
-        <b>{name[0]}</b>
+        <b aria-hidden="true">{name[0]}</b>
         <span>
           {name}
           <small>{role}</small>
         </span>
       </div>
-      <p>{line}</p>
     </article>
   );
 }
 
 export default function Praise() {
   return (
-    <section id="testimonials" className="endWidth" data-tone={firstTone && firstTone !== 'now' ? firstTone : undefined}>
+    <section id="testimonials" className="endWidth" aria-labelledby="reviewsTitle" data-tone={firstTone && firstTone !== 'now' ? firstTone : undefined}>
       <div className="praiseIntro">
-        <h2>Why creators choose 2mv</h2>
-        <div className="fanHeads">
-          {heads.map((letter) => (
-            <b key={letter}>{letter}</b>
-          ))}
+        <h2 id="reviewsTitle">Why creators choose 2mv</h2>
+        <p>Trusted by <strong>170+</strong> brands and creators.</p>
+        <div className="reviewControls">
+          <a href="https://www.2mv.ai/#testimonials" target="_blank" rel="noopener noreferrer">
+            Review highlights <Arrow />
+          </a>
+          <button className="pausePraise" aria-label="Pause reviews">
+            <PauseGlyph />
+          </button>
         </div>
-        <p>trusted by 170+ brands &amp; creators</p>{' '}
-        <a href="https://www.2mv.ai/#testimonials" target="_blank" rel="noopener noreferrer">
-          highlights from 2mv reviews <Arrow />
-        </a>{' '}
-        <button className="pausePraise">
-          <PauseGlyph /> pause
-        </button>
         {firstTone && <ToneSwitch first={firstTone} />}
       </div>
-      <div className="reviewWindow">
-        {highlights.map((list, row) => (
-          <div key={row} className="reviewRun">
-            {/* each list is drawn twice, so the row can run without an end; the second copy is hidden from screen readers */}
-            {[0, 1].map((copy) => (
-              <div key={copy} className="reviewSet" aria-hidden={copy ? true : undefined}>
-                {list.map((review, i) => (
-                  <ReviewCard key={i} review={review} />
-                ))}
-              </div>
-            ))}
-          </div>
-        ))}
+      <div className="reviewWindow" role="group" aria-label="Creator reviews">
+        <div className="reviewColumns">
+          {highlights.map((list, row) => (
+            <div key={row} className="reviewRun">
+              {/* On narrow screens the two original lists run together, followed by both copies. */}
+              {[0, 1].map((copy) => (
+                <div key={copy} className="reviewSet" aria-hidden={copy ? true : undefined}>
+                  {list.map((review, i) => (
+                    <ReviewCard key={i} review={review} />
+                  ))}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

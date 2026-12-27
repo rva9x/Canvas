@@ -16,7 +16,7 @@ const STOPS = [
   { no: '01', name: 'Brainstorm', says: 'Your product goes in. One click.', side: 'n', stay: 1.7, crew: [0] },
   { no: '02', name: 'Research', says: 'Starts from hits that are trending now.', side: 'e', stay: 1.7, crew: [2] },
   { no: '03', name: 'Script', says: 'A hook in the first two seconds.', side: 'e', stay: 1.7, crew: [5, 3] },
-  { no: '04', name: 'Film', says: 'Every shot planned and made for you.', side: 's', stay: 1.7, crew: [4, 7] },
+  { no: '04', name: 'Generate', says: 'Every shot planned and made for you.', side: 's', stay: 1.7, crew: [4, 7] },
   { no: '05', name: 'Edit', says: 'Cut, captioned and checked.', side: 'w', stay: 1.7, crew: [1, 6] },
   { no: '06', name: 'Post', says: 'The numbers come back. The next one starts sharper.', side: 'w', stay: 2.6, crew: [] as number[] }
 ];

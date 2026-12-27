@@ -9,6 +9,7 @@ import { runToks, tableNow, Toks } from './toks';
 import { POST, rim, runSystem, stopOf, System } from './system';
 import { LINES, nameOf, ORDER, Who } from './intros';
 import { back, brake, knock, smooth, track } from './timeline';
+import { ON_TABLE, RING_OPEN, runNames, TableNames } from './tablenames';
 
 /* a figure: h how tall, sink how far its feet are below the rim, dir the way the frame has it face.
    a clip: which picture. at: its angle in the frame. */
@@ -100,13 +101,14 @@ export default function Roundtable() {
     const still = calm(), ac = new AbortController(), on = { signal: ac.signal }, seeds = all('rtSeed');   /* one for each piece, as they stand; then the post's */
     const parts = nodes.map((n, i) => {
       const p = RING[i];
-      return { n, p, pic: n.querySelector<HTMLImageElement>('.rtFig'), pill: n.querySelector<HTMLElement>('.rtViews'), tag: isClip(p) ? null : el.querySelector<HTMLElement>(`.rtWho[data-who="${p.who}"]`), seed: seeds[i] as HTMLElement | undefined, vis: 1, landed: -9, wide: 0, girth: 1, spot: [0, 0, 1, 0], lean: 0, leanV: 0, swing: 0, swingV: 0, dir: isClip(p) ? 0 : p.dir, hop: -9 };
+      return { n, p, pic: n.querySelector<HTMLImageElement>('.rtFig'), pill: n.querySelector<HTMLElement>('.rtViews'), tag: isClip(p) ? null : el.querySelector<HTMLElement>(`.rtWho[data-who="${p.who}"]`), seed: seeds[i] as HTMLElement | undefined, vis: 1, landed: -9, wide: 0, girth: 1, spot: [0, 0, 1, 0], lean: 0, leanV: 0, swing: 0, swingV: 0, dir: isClip(p) ? 0 : p.dir, hop: -9, said: 0 };
     });
     parts.forEach(q => {                                        /* how wide somebody is for their height, whichever way they face */
       const pic = q.pic, size = () => { if (pic?.naturalHeight) q.girth = pic.naturalWidth / pic.naturalHeight; };
       pic?.addEventListener('load', size, on); size();
     });
     const posts = el.querySelector<HTMLElement>('.rtToks')!, toks = runToks(posts);
+    const names = ON_TABLE ? runNames(el.querySelector<SVGSVGElement>('.rtNames')!) : null;
     const map = el.querySelector<HTMLElement>('.sy'), sys = map && runSystem(map), mail = el.querySelector<HTMLElement>('.rtSeed.post'), copy = hero.querySelector<HTMLElement>('.copy');
     let ran = 0, long = 1, lineH = 0, seenAt = 0;                                    /* how far the clips have run; how long the first screen is */
     let pinH = 1, label = 48, noteH = 26, stageW = 1, winW = innerWidth, first = true, lastY = scrollY, sy = scrollY, wasRound = false;   /* the held window; what a stop's name and the map's caption take */
@@ -156,7 +158,7 @@ export default function Roundtable() {
       const ga = clamp(g / .94), spun = smooth(ga), round = g >= 1;   /* round: everybody sits round the whole table, in the order of their rooms */
       const cam = smooth(clamp(ga / .84));   /* 0: seen from low down, as the first screen has it; 1: from above */
       const grow = smooth(clamp((c - .03) / .27));
-      const wide = W > 760;
+      const wide = W > 760, onTable = ON_TABLE && wide;   /* a phone's table is too small to read names on: it keeps the plates */
       const fit = Math.min(1, W / u / 1080);
       /* round the table: the headline and the table as one group in the middle of the window. From the table's middle: how far up
          the headline stands: over the tallest head, a plate open over it, a hop, and some air; and how far down it all reaches:
@@ -176,7 +178,9 @@ export default function Roundtable() {
       const top0 = (seen - lineH - noteH - 2 * (label + lry) - air * 1.75) / 2;
       /* the loop on the stage, in the frame's pixels: as the map has it, and from there the whole table's rim */
       const loop = [mix((top0 + lineH + label + air + lry - pinH) / u + 442, y1, grow), mix(lrx / u, rx1 * fit, grow), mix(lry / u, ry1 * fit, grow)];
-      line.style.bottom = `${mix(pinH - top0 - lineH, (mid + over) * u, grow)}px`;
+      // Names on the rim leave one less line above the crew. Keep the table anchored.
+      const headlineDrop = onTable ? 27 : 0;
+      line.style.bottom = `${mix(pinH - top0 - lineH, (mid + over - headlineDrop) * u, grow)}px`;
       let [cy, rx, ry] = loop.map((to, j) => mix([558, 690, 233][j], to, cam));   /* the camera rises: the arc at the foot of the window is that loop */
       let turn = round ? (TURN - 360) * (1 - grow) : TURN * spun;
       if (round !== wasRound) { wasRound = round; was = turn; }   /* the same place, a turn apart: nobody swings from that */
@@ -196,13 +200,14 @@ export default function Roundtable() {
       side.style.transform = `translate(${cx * u}px,${(cy + 26 * cam * (round ? grow : 1)) * u}px) scale(${rx / 695},${ry / 235})`;
       ticks.style.transform = `${at} scale(${rx / 690},${rx / 690 * tilt}) rotate(${turn}deg)`;
       veil.style.clipPath = `ellipse(${rx * u}px ${ry * u}px at ${cx * u}px ${cy * u}px)`;
+      names?.place(cx * u, cy * u, rx * u, ry * u);
 
       /* the table's top goes as it turns into the loop, and comes again inside the loop as the loop grows */
       const here = round ? smooth(clamp((c - .06) / .2)) : 1 - smooth(clamp((ga - .1) / .38));
       [top, side, ticks, veil].forEach(e => { e.style.visibility = here ? 'visible' : 'hidden'; });
       top.style.opacity = side.style.opacity = ticks.style.opacity = String(here);
       /* the posts open up from the middle, and leave the table's edge free */
-      const open = 620 * smooth(clamp((c - .2) / .26)), at3 = sy / kept * 3;
+      const open = (onTable ? RING_OPEN : 620) * smooth(clamp((c - .2) / .26)), at3 = sy / kept * 3;   /* names on the table: the ring inside the rim is theirs */
       ran += still ? 0 : dt * (1 + clamp(Math.abs(at3 - seenAt) / Math.max(dt, .001) * 9, 0, 7)); seenAt = at3;   /* the page's scrolling hurries them on */
       toks(still ? c * 9 : ran, open / 690, cx * u, cy * u, rx * u, ry * u, u);
       Object.assign(tableNow, { stage, posts, run: still ? c * 9 : ran, open: open / 690, cx: cx * u, cy: cy * u, rx: rx * u, ry: ry * u });
@@ -304,13 +309,18 @@ export default function Roundtable() {
              A phone shows only the speaker's, and the heads stand close: there it is over the tallest head, whoever speaks */
           const f = !round || left(piece.who) ? 0 : clamp((c - .47 - rank * .01) / .06) * (1 - away), turn = Math.cos(a * rad), side = wide && turn < -.6 ? Math.sign(a) : 0;   /* they go as the page moves on */
           const at = side ? (side < 0 ? 'left' : 'right') : 'over';
-          q.tag.style.visibility = f ? 'visible' : 'hidden';
+          /* the names on the table: the plate is only what the speaker says, and comes and goes with their turn */
+          names?.set(piece.who, onTable ? f : 0, piece.who === speaks);
+          if (onTable) q.said = still || leap ? +(piece.who === speaks) : clamp(q.said + dt / (piece.who === speaks ? .2 : -.14));
+          else q.said = 0;                                  /* a narrow window made wide again: nobody's old turn shows */
+          const lit = onTable ? f * q.said : f, big = (.8 + .2 * back(f)) * (onTable ? .86 + .14 * back(q.said) : 1);
+          q.tag.style.visibility = lit ? 'visible' : 'hidden';
           q.tag.classList.toggle('on', piece.who === speaks);
           if (q.tag.dataset.at !== at) q.tag.dataset.at = at;
-          if (f) {
-            q.tag.style.opacity = String(clamp(f * 2));
-            q.spot = side ? [(x - 720 + side * (piece.h * s * q.girth / 2 + 8)) * u, (y + (sink - piece.h * .42) * s - up) * u, .8 + .2 * back(f), side]
-              : [(x - 720 + (wide && turn < .2 ? Math.sign(a) * 30 : 0)) * u, ((wide ? y + (sink - piece.h) * s : cy - crown) - up - 7) * u, .8 + .2 * back(f), 0];
+          if (lit) {
+            q.tag.style.opacity = String(clamp(f * 2) * (onTable ? q.said : 1));
+            q.spot = side ? [(x - 720 + side * (piece.h * s * q.girth / 2 + 8)) * u, (y + (sink - piece.h * .42) * s - up) * u, big, side]
+              : [(x - 720 + (wide && turn < .2 ? Math.sign(a) * 30 : 0)) * u, ((wide ? y + (sink - piece.h) * s : cy - crown) - up - 7) * u, big, 0];
             hang(q);
           }
         }
@@ -346,14 +356,14 @@ export default function Roundtable() {
     FIGS.forEach(p => [0, 1, 2].forEach(d => { new Image().src = face(p.who, d); }));
     draw(.016);
     id = requestAnimationFrame(frame);
-    return () => { cancelAnimationFrame(id); ac.abort(); ro.disconnect(); plates.disconnect(); io.disconnect(); sys?.stop(); hero.classList.remove('rtHere'); if (copy) copy.style.transform = copy.style.opacity = copy.style.visibility = ''; if (tableNow.stage === stage) tableNow.stage = tableNow.posts = null; };
+    return () => { cancelAnimationFrame(id); ac.abort(); ro.disconnect(); plates.disconnect(); io.disconnect(); sys?.stop(); names?.stop(); hero.classList.remove('rtHere'); if (copy) copy.style.transform = copy.style.opacity = copy.style.visibility = ''; if (tableNow.stage === stage) tableNow.stage = tableNow.posts = null; };
   }, []);
 
   return (
     <div className="rtPin" ref={root}>
       <ul className="rtCrew" aria-label="The crew">{ORDER.map(who => <li key={who}>{nameOf(who)[1]}: {LINES[who]}</li>)}</ul>
       <p className="rtLine"><span>Going viral was luck.</span> <span>Now it’s a system.</span></p>
-      <div className="rtStage">
+      <div className="rtStage" data-names={ON_TABLE ? 'table' : undefined}>
         {RING.map((p, i) => (
           <span key={i} className={'rtPiece' + (isClip(p) ? ' clip' : '')} data-who={isClip(p) ? undefined : p.who} aria-hidden="true">
             {isClip(p) ? <ClipCard of={p.clip} /> : <img className="rtFig" src={face(p.who, p.dir)} alt="" draggable={false} style={{ '--h': p.h } as Vars} />}
@@ -362,6 +372,7 @@ export default function Roundtable() {
         <i className="rtSide" />
         <i className="rtTop" />
         <svg className="rtTicks" viewBox="-690 -690 1380 1380" aria-hidden="true"><circle r="676" pathLength="360" /><circle r="672" pathLength="360" className="long" /></svg>
+        {ON_TABLE && <TableNames seats={SEAT} />}
         <Toks />
         <span className="rtShadows">{RING.map((_, i) => <i key={i} className="rtShadow" />)}</span>
         {ORDER.map(who => <Who key={who} who={who} />)}

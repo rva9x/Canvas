@@ -44,7 +44,7 @@ html[data-theme=light] #testimonials[data-tone=d] .reviewRun+div article:nth-chi
 }
 
 /* the switch: plainly a tool, not part of the page */
-.toneSwitch{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:1.6em;padding:8px 10px;border:1px dashed #9a9ca3;border-radius:14px;font:500 12px/1.2 system-ui,sans-serif;letter-spacing:0;color:#5c5f66}
+.toneSwitch{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:1.6em;padding:8px 10px;border:1px dashed #9a9ca3;border-radius:14px;font:500 12px/1.2 var(--studio-font);letter-spacing:0;color:#5c5f66}
 .toneSwitch button{padding:6px 11px;border-radius:20px;background:#f2f3f4;color:#2a2c30}
 .toneSwitch button[aria-pressed=true]{background:#141513;color:#fff}
 .toneSwitch span{flex-basis:100%}

@@ -57,7 +57,7 @@
 .tkAct b{font-size:3.5em;font-weight:600;line-height:1}
 .tkText{position:absolute;left:4em;right:21em;bottom:4.8em}
 .tkText b{display:block;font-size:4.7em;font-weight:700}
-.tkText p{margin:.45em 0 0;font-size:4.1em;font-weight:450;line-height:1.3;text-wrap:pretty}
+.tkText .tkCaption{display:block;margin:.45em 0 0;font-size:4.1em;font-weight:450;line-height:1.3;text-wrap:pretty}
 .tkText strong{font-weight:650}
 /* on the wall a post is small: the three buttons, who, and one line */
 .tk.mini .tkRail{right:3.4em;bottom:4.6em;gap:4.6em;filter:none}
@@ -65,15 +65,15 @@
 .tk.mini .tkAct b{font-size:4.4em}
 .tk.mini .tkText{right:19em;bottom:4.6em}
 .tk.mini .tkText b{font-size:5.6em}
-.tk.mini .tkText p{font-size:4.9em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.tkLane{display:flex;flex-direction:column;gap:calc(var(--v)*10);transform-origin:50% 0}
+.tk.mini .tkText .tkCaption{font-size:4.9em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tkLane{display:flex;flex-direction:column;gap:calc(var(--v)*10);transform-origin:0 0}   /* toks.tsx turns all the lanes about one point: the table's middle */
 /* who is who (intros.tsx). A small capsule on everybody's outer side, so the table stays free: over the head, or beside the
    two in front (data-at, from Roundtable.tsx); the speaker's opens into a card with what they do, away from the table.
-   In Apple's manner: frosted glass (what is behind shows through, blurred), a hairline, a soft shadow, the system's own type */
+   In Apple's manner: frosted glass (what is behind shows through, blurred), a hairline, a soft shadow */
 .rtStage>.rtWho{--glass:#ffffffb8;--name:#3c3c43b3;--word:#1d1d1f;--hair:#00000014;--shine:#ffffffa6;--cast:0 1px 2px #0000000d,0 6px 16px -6px #00000033;--lift:0 2px 6px #0000000f,0 18px 40px -12px #00000052;
   z-index:130;width:max-content;visibility:hidden;padding:0 calc(var(--s)*.9);--s:max(12px,calc(var(--u)*14.5));border-radius:calc(var(--s)*1.05);
   background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:inset 0 0 0 .5px var(--shine),0 0 0 .5px var(--hair),var(--cast);
-  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','SF Pro Display','Helvetica Neue',Arial,sans-serif;text-align:left;letter-spacing:-.01em;word-spacing:0;white-space:nowrap;pointer-events:none;transform-origin:50% 0;will-change:transform;
+  font-family:var(--studio-font);text-align:left;letter-spacing:-.01em;word-spacing:0;white-space:nowrap;pointer-events:none;transform-origin:50% 0;will-change:transform;
   transition:box-shadow .35s,padding .42s cubic-bezier(.22,1,.36,1),border-radius .42s cubic-bezier(.22,1,.36,1),background-color .3s}
 .rtStage>.rtWho[data-at=over]{top:auto;bottom:100%;transform-origin:50% 100%}   /* it stands on its spot, and opens upward */
 .rtStage>.rtWho:is([data-at=left],[data-at=right]){translate:0 -50%;transform-origin:0 50%}   /* its middle is level with its spot, and it opens outward */
@@ -102,6 +102,22 @@
 .rtTicks .long{opacity:.6;stroke-width:17;stroke-dasharray:.2 9.8}
 .rtShadows{z-index:5;width:100%;height:100%;pointer-events:none}
 .rtShadow{position:absolute;left:0;top:0;width:calc(var(--u)*150);height:calc(var(--u)*30);margin:calc(var(--u)*-15) 0 0 calc(var(--u)*-75);background:radial-gradient(closest-side,#000,#0008 45%,#0000)}
+/* desktop names (tablenames.tsx): who is who is written on the table's top, along its rim, in flat ink like the
+   ticks; the speaker's is the page's full ink. Roundtable.tsx gives the picture the table's size and place.
+   Its units are the table's own (radius 690). The plate is then only what the speaker says. A phone keeps the plates */
+.rtStage>.rtNames{z-index:4;overflow:visible;visibility:hidden;pointer-events:none}
+.rtNames g{opacity:0}
+.rtNames path{fill:none}
+.rtNames text{fill:color-mix(in srgb,var(--ink) 44%,transparent);font-size:47px;font-weight:600;letter-spacing:.012em;word-spacing:0;transition:fill .3s}
+.rtNames .on text{fill:var(--ink)}
+.rtNames circle{fill:var(--tone)}
+@media (min-width:761px){
+  .rtStage[data-names=table]>.rtWho{padding:calc(var(--s)*.56) calc(var(--s)*1.05) calc(var(--s)*.64);border-radius:calc(var(--s)*1.2);transition:box-shadow .35s,background-color .3s}
+  .rtStage[data-names=table]>.rtWho b{display:none}
+  .rtStage[data-names=table]>.rtWho em{grid-template:1fr/1fr;opacity:1;transition:none}
+}
+@media (max-width:760px){.rtStage>.rtNames{display:none}}
+@media (prefers-reduced-motion:reduce){.rtNames text{transition:none}}
 /* the two headlines ride the scroll: on layers of their own they are moved, not painted again */
 .journey .hero[data-show='6'] .copy,.journey .hero[data-spin=d] .rtLine{will-change:transform}
 .journey .hero[data-spin=d] .rtLine{display:block;position:absolute;z-index:200;left:0;right:0;max-width:22em;margin:0 auto;text-align:center;font-size:calc(var(--u)*30);line-height:1.25;font-weight:600;letter-spacing:-.045em;color:var(--ink);opacity:0;text-wrap:balance}

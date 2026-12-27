@@ -17,7 +17,7 @@ export type Facts = { proof: [figure: string, label: string][]; note: string; pl
 export type Audience = [label: string, headline: string, pain: string, solution: string, clip: number, action: string];
 export type Question = [question: string, answer: string];
 export type Folder = [stock: string, job: string, first: string, second: string, third: string, mascot: number];
-export type Review = [name: string, role: string, line: string];
+export type Review = [name: string, role: string, lead: string, result: string, tail?: string];
 export type Reel = [id: number, label: string, note: string, shift?: string];
 
 export const roles: string[] = ['the brain','material sorter','researcher','reviewer','shoot coach','scriptwriter','fact checker','tool picker']
@@ -91,7 +91,7 @@ export const glyphs: string[] = [
 export const facts: Facts = {
  "proof":[["150M+","organic views"],["100K+","followers*"],["$0","ad spend"]],
  "note":"* 2mv grew its accounts past 100K followers. Individual posts reached tens of millions of views.",
- "plans":[["kick-off","$29","600"],["pro","$79","1,650"],["scale","$199","4,200"],["enterprise","custom","custom"]],
+ "plans":[["Kick-off","$29","600"],["Pro","$79","1,650"],["Scale","$199","4,200"],["Enterprise","custom","custom"]],
  "annualDiscount":20,
  "contact":"hi@2mv.ai"
 }
@@ -141,33 +141,33 @@ export const painNotes: Record<string, [first: string, second: string, note: str
  edit:['','','2mv plans each cut to keep viewers watching.']
 }
 export const workflows: string[][] = [
- ['Let 2mv create your first product video.','get references from your niche','get a hook and a timed script','preview the shots in Canvas','download a finished cut'],
- ['Build a series and find an opening that sticks.','compare trending formats','try different opening lines','edit individual shots in Canvas','compare results after posting'],
- ['Run more creative tests across products and teams.','plan a series for each product','adapt a format for new audiences','test several cuts side by side','track what to make again'],
- ['Plan a workflow around your brands, volume and team.','map out your production needs','discuss brand and team workflows','plan a custom credit volume','request a tailored quote']
+ ['Let 2mv create your first product video.','Get references from your niche','Get a hook and a timed script','Preview the shots in Canvas','Download a finished cut'],
+ ['Build a series and find an opening that sticks.','Compare trending formats','Try different opening lines','Edit individual shots in Canvas','Compare results after posting'],
+ ['Run more creative tests across products and teams.','Plan a series for each product','Adapt a format for new audiences','Test several cuts side by side','Track what to make again'],
+ ['Plan a workflow around your brands, volume and team.','Map out your production needs','Discuss brand and team workflows','Plan a custom credit volume','Request a tailored quote']
 ]
 export const highlights: Review[][] = [
- [['Mia','Skincare founder','Frame-by-frame notes helped Mia see why particular moments held attention on Reels and TikTok.'],
- ['Priya','SaaS founder','Short videos became a leading source of signups after Priya used patterns from successful clips to plan her posts.'],
- ['Sam','Social media lead','Sam finished a month’s worth of research in an afternoon.'],
- ['Kai','AI founder','A shoot planned with 2mv reached 6.2 million views, Kai’s best result that quarter.'],
- ['Taylor','Tech creator','Taylor spotted a recurring pattern in her own clips that she’d overlooked.']],
- [['Derek','Retail marketing director','Derek coordinated a publishing calendar across more than 40 stores.'],
- ['Jordan','Mobile app growth lead','Research that took Jordan a day now takes about 20 minutes.'],
- ['Casey','Media growth lead','Casey saw more posts take off in the first month across a portfolio of over 30 brands.'],
- ['Alex','Gaming founder','After months of testing, Alex’s first video using the playbook passed a million views.'],
- ['Riley','Fashion creator','Riley turned a single report into a video that reached 8.2 million views in a week.']]
+ [['Mia','Skincare founder','Frame-by-frame notes helped Mia see why particular moments ','held attention on Reels and TikTok','.'],
+ ['Priya','SaaS founder','Short videos became ','a leading source of signups',' after Priya used patterns from successful clips to plan her posts.'],
+ ['Sam','Social media lead','Sam finished ','a month’s worth of research in an afternoon','.'],
+ ['Kai','AI founder','A shoot planned with 2mv reached ','6.2 million views',', Kai’s best result that quarter.'],
+ ['Taylor','Tech creator','Taylor spotted ','a recurring pattern',' in her own clips that she’d overlooked.']],
+ [['Derek','Retail marketing director','Derek coordinated a publishing calendar across ','more than 40 stores','.'],
+ ['Jordan','Mobile app growth lead','Research that took Jordan a day now takes ','about 20 minutes','.'],
+ ['Casey','Media growth lead','Casey saw more posts take off in the first month across a portfolio of ','over 30 brands','.'],
+ ['Alex','Gaming founder','After months of testing, Alex’s first video using the playbook ','passed a million views','.'],
+ ['Riley','Fashion creator','Riley turned a single report into a video that reached ','8.2 million views in a week','.']]
 ]
 export const faqRows: Question[] = [
- ['what is 2mv studio?','2mv is your viral video team. Share your product link and eight AI agents take it from trend research to a finished video, ready to post.'],
- ['how is 2mv different from a video generator?','Give 2mv a product link and its AI agents work together to find an idea, write a script, plan each shot and edit your video. You don’t have to prompt each step or move files between tools.'],
- ['do I need prompts, footage or editing skills?','Start with a product link, photo or clip. Some templates need a few extra product angles. 2mv handles the prompts, script and edit. You can still change individual shots in Canvas.'],
- ['how does 2mv choose a reference?','2mv looks for videos in your niche on TikTok, Reels and Shorts. Its agents compare opening shots, pacing and endings to find a format that fits your product.</p><p class="inspo">Inspiration for the 2mv demo</p><p class="inspo"><a target="_blank" rel="noopener noreferrer" href="https://www.gatewayengineers.com/story/duck-wars/">Duck Wars</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@kendallkiper/video/7085079611427736878">Kendall Kiper’s vacation clip</a>'],
- ['does 2mv copy the original video?','2mv adapts the storytelling technique and writes a new script for your product. For example, the camera move that reveals a city in one clip reveals a bathtub in the demo.'],
- ['can I manage multiple brands?','Yes. 2mv keeps each brand’s references, videos and results in a separate project.'],
- ['who publishes my video?','2mv delivers a finished MP4. You choose when to post it on TikTok, Instagram Reels or YouTube Shorts. Account management and posting are separate services.'],
- ['will every video go viral?','No one can guarantee that. 2mv helps you test different hooks and compare how long viewers watch. Use those results to decide what to try next.'],
- ['how do credits work?','2mv gives you free credits to start. Scripts and video generation use credits. The amount depends on the production options you choose.']
+ ['What is 2mv Studio?','2mv is your viral video team. Share your product link and eight AI agents take it from trend research to a finished video, ready to post.'],
+ ['How is 2mv different from a video generator?','Give 2mv a product link and its AI agents work together to find an idea, write a script, plan each shot and edit your video. You don’t have to prompt each step or move files between tools.'],
+ ['Do I need prompts, footage or editing skills?','Start with a product link, photo or clip. Some templates need a few extra product angles. 2mv handles the prompts, script and edit. You can still change individual shots in Canvas.'],
+ ['How does 2mv choose a reference?','2mv looks for videos in your niche on TikTok, Reels and Shorts. Its agents compare opening shots, pacing and endings to find a format that fits your product.</p><p class="inspo">Inspiration for the 2mv demo</p><p class="inspo"><a target="_blank" rel="noopener noreferrer" href="https://www.gatewayengineers.com/story/duck-wars/">Duck Wars</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.tiktok.com/@kendallkiper/video/7085079611427736878">Kendall Kiper’s vacation clip</a>'],
+ ['Does 2mv copy the original video?','2mv adapts the storytelling technique and writes a new script for your product. For example, the camera move that reveals a city in one clip reveals a bathtub in the demo.'],
+ ['Can I manage multiple brands?','Yes. 2mv keeps each brand’s references, videos and results in a separate project.'],
+ ['Who publishes my video?','2mv delivers a finished MP4. You choose when to post it on TikTok, Instagram Reels or YouTube Shorts. Account management and posting are separate services.'],
+ ['Will every video go viral?','No one can guarantee that. 2mv helps you test different hooks and compare how long viewers watch. Use those results to decide what to try next.'],
+ ['How do credits work?','2mv gives you free credits to start. Scripts and video generation use credits. The amount depends on the production options you choose.']
 ]
 export const reels: Reel[] = [
  [2,"the zoom","Start close enough to hide the setting. Then pull back until the whole scene changes.","-4"],

@@ -1,6 +1,6 @@
 /* Questions (#faq): the heading with the mail link, then one fold-out row per question. The first row starts open;
    the engine closes the others when one opens (src/engine/site.js). */
-import { Arrow } from '../../components/icons';
+import { Arrow, Chevron } from '../../components/icons';
 import { facts, faqRows } from '../../data/site';
 
 type Paragraph = { className?: string; body: string };
@@ -29,11 +29,11 @@ function Answer({ text }: { text: string }) {
 
 export default function Faq() {
   return (
-    <section id="faq" className="endWidth">
+    <section id="faq" className="endWidth" aria-labelledby="faqTitle">
       <div className="ask">
-        <h2>frequently asked questions</h2>
+        <h2 id="faqTitle">Frequently asked questions</h2>
         <div>
-          still have a question?
+          Still have a question?
           <a href={'mailto:' + facts.contact}>
             {facts.contact} <Arrow />
           </a>
@@ -44,9 +44,11 @@ export default function Faq() {
           <details key={i} name="studio-faq" open={!i}>
             <summary>
               {question}
-              <i />
+              <i aria-hidden="true"><Chevron /></i>
             </summary>
-            <Answer text={answer} />
+            <div className="faqAnswer">
+              <Answer text={answer} />
+            </div>
           </details>
         ))}
       </div>

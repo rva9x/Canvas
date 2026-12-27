@@ -18,16 +18,16 @@ export default function PlanCard({ plan: [label, fee, credits], workflow: [line,
     <article className={'planCard' + (featured ? ' featured' : '')}>
       <h3>
         {label}
-        {featured && <span>best value</span>}
+        {featured && <span>Best value</span>}
       </h3>
       <p>{line}</p>
       <div className="planFee">
         {/* data-fee keeps the monthly price: the monthly / yearly switch rewrites the text from it */}
-        <strong data-fee={fee}>{fee}</strong>
+        <strong data-fee={fee}>{custom ? 'Custom' : fee}</strong>
         <small>{custom ? 'tailored quote' : 'per month'}</small>
-      </div>{' '}
-      <span className="creditPill">{custom ? 'custom credit volume' : credits + ' credits / mo'}</span>{' '}
-      <h4>{custom ? 'talk to 2mv about' : 'ways to use your credits'}</h4>
+      </div>
+      <span className="creditPill">{custom ? 'Custom credit volume' : credits + ' credits / mo'}</span>
+      <h4>{custom ? 'Talk to 2mv about' : 'Ways to use your credits'}</h4>
       <ul>
         {each.map((item, i) => (
           <li key={i}>
@@ -35,16 +35,16 @@ export default function PlanCard({ plan: [label, fee, credits], workflow: [line,
             {item}
           </li>
         ))}
-      </ul>{' '}
+      </ul>
       {custom ? (
         <a className="go" href={'mailto:' + facts.contact + '?subject=Enterprise%20plan'}>
-          contact 2mv
+          Contact 2mv
           <i>
             <Arrow />
           </i>
         </a>
       ) : (
-        <Action>start for free</Action>
+        <Action>Start for free</Action>
       )}
     </article>
   );

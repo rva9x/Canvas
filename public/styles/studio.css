@@ -1,7 +1,5 @@
 /* The studio tour and its sheets. The rooms stay in daylight in either theme. */
 #tour, #lightbox.studioSheet {
-  /* site.css registers the local Plus Jakarta Sans variable font as Jakarta. */
-  --studio-font:Jakarta,-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
   --studio-ink:#1d1d1f;
   --studio-muted:#606168;
   --studio-line:rgb(40 45 57 / .12);
@@ -152,25 +150,29 @@
 }
 #tour .draft .draftHead {
   padding:0 .86cqw 1cqw;height:auto;gap:1cqw;border-color:var(--studio-line);
-  font-size:3.35cqw;line-height:1.16;letter-spacing:-.031em;
+  font-size:3.08cqw;line-height:1.16;letter-spacing:-.031em;
 }
 #tour .draftHead b {font-weight:630}
 #tour .draftHead svg {width:1em;height:1em}
-#tour .draft .draftStatus {font-size:2.12cqw;font-weight:490;letter-spacing:0;color:var(--studio-muted)}
+#tour .draft .draftStatus {font-size:1.95cqw;font-weight:490;letter-spacing:0;color:var(--studio-muted)}
 #tour .complete .draftStatus {color:#15663b}
+#tour .complete .draftStatus::before {
+  content:"";display:inline-block;width:.65em;height:.33em;vertical-align:.22em;
+  margin-right:.34em;border:solid currentColor;border-width:0 0 .11em .11em;transform:rotate(-45deg);
+}
 #tour .draft :is(.firstTake,.scriptCue) {
   min-width:0;height:auto;padding:0 1.6cqw;text-align:left;line-height:1.18;
   font-weight:450;letter-spacing:-.015em;border-radius:1.7cqw;
   color:var(--studio-ink);transition:background-color .2s,transform .2s;
 }
 #tour .draft .firstTake {padding-left:10cqw;gap:1.25cqw;color:var(--studio-muted)}
-#tour .draft .firstTake span {font-size:2.55cqw;opacity:1}
+#tour .draft .firstTake span {font-size:2.35cqw;opacity:1}
 #tour .firstTake span:after {height:1.4px;rotate:0deg;background:currentColor}
 #tour .firstTake svg {height:2.6cqw;width:2.6cqw}
-#tour .draft .scriptCue {font-size:2.78cqw;--cue:2.78cqw}
+#tour .draft .scriptCue {font-size:2.56cqw;--cue:2.56cqw}
 #tour .scriptCue span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tour .scriptCue time {
-  width:8.4cqw;padding:0;font:460 2.29cqw/1.2 var(--studio-font);
+  width:8.4cqw;padding:0;font:460 2.1cqw/1.2 var(--studio-font);
   font-variant-numeric:tabular-nums;letter-spacing:.005em;color:var(--studio-muted);
 }
 #tour .draft .scriptCue[aria-pressed=true] {
@@ -184,7 +186,7 @@
 #tour .draft button:focus-visible {outline:2px solid #147ce5;outline-offset:-1px}
 #tour .draft .scriptPreview {border-radius:2.85cqw;box-shadow:0 1px 4px #1820311a}
 #tour .scriptPreview:after {background:linear-gradient(#0004,transparent 24% 67%,#0007);box-shadow:inset 0 0 0 1px #0001}
-#tour .scriptPreview .previewTime {color:white;letter-spacing:.015em;font:540 2.2cqw/1 var(--studio-font);left:2cqw;bottom:2cqw}
+#tour .scriptPreview .previewTime {color:white;letter-spacing:.015em;font:540 2.02cqw/1 var(--studio-font);left:2cqw;bottom:2cqw}
 #tour .cueTicks {z-index:1;gap:.55cqw;inset:2cqw 1.7cqw auto}
 #tour .cueTicks i {height:max(2px,.48cqw)}
 #tour .draft .draftBar {border:0;gap:.55cqw;padding:.5cqw 0 0}
@@ -198,7 +200,7 @@
 #tour .draftBar button:after {content:"";position:absolute;inset:0 -.22cqw -7px}
 #tour .draftBar .scriptProgress {height:max(2px,.53cqw);margin:0 1.6cqw;background:#17181a1a}
 #tour .draftBar .scriptProgress i {background:#292a2c;border-radius:inherit}
-#tour .draft .cueCount {font:530 2.22cqw var(--studio-font);color:#515258;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+#tour .draft .cueCount {font:530 2.04cqw var(--studio-font);color:#515258;letter-spacing:.01em;font-variant-numeric:tabular-nums}
 @media(max-width:620px) and (max-aspect-ratio:4/5) {
   #tour .writingDesk .draft {
     top:2.3cqw;height:48.6cqw;padding:1.44cqw 1.65cqw 1.55cqw 1.9cqw;border-radius:4.45cqw;

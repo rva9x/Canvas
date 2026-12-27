@@ -6,6 +6,10 @@ import { files } from '../../media';
     the table on its stage (pixels). The next screen takes the wall over from here (story/Story.tsx). */
 export const tableNow = { stage: null as HTMLElement | null, posts: null as HTMLElement | null, run: 0, open: 0, cx: 0, cy: 0, rx: 1, ry: 1 };
 export const WIDE = 97, HIGH = 186;                            /* the wall: how wide a post is where the table's half height is HIGH */
+/* the wall lies back on the table a little: turned by LEAN degrees about the table's level middle line and seen from DEPTH
+   of its units away, so its lanes close in toward the far rim. ?lean=0 shows it upright, as it was */
+const asked = new URLSearchParams(location.search).get('lean');
+export const LEAN = asked === null || isNaN(+asked) ? 34 : Math.min(60, Math.max(0, +asked)), DEPTH = 620;
 
 const POSTS = ([
   [2, 'maya.frames', 'wait for the pull back', '#reveal #fyp', 0],
@@ -35,20 +39,35 @@ const ICONS = {
 };
 const Icon = ({ d }: { d: string }) => <svg viewBox="2.9 1.4 22 21" aria-hidden="true"><path d={d} fillRule="evenodd" /></svg>;
 
-function Tok({ post }: { post: Post }) {
-  const cover = files['cover' + post.id], [likes, comments, shares] = counts(post);
+/** The wall and the research screen show the same post for a given clip. */
+function PostDetails({ post, avatar = false }: { post: Post; avatar?: boolean }) {
+  const [likes, comments, shares] = counts(post);
   return (
-    <div className="tk mini">
-      <img src={cover} alt="" draggable={false} />
-      <div className="tkRail">
+    <>
+      <span className="tkRail">
+        {avatar && <span className="postAvatar" style={{ backgroundImage: 'url(' + files['cover' + post.id] + ')' }} />}
         <span className={'tkAct' + (post.id % 3 === 2 ? ' liked' : '')}><Icon d={ICONS.like} /><b>{likes}</b></span>
         <span className="tkAct"><Icon d={ICONS.comment} /><b>{comments}</b></span>
         <span className="tkAct"><Icon d={ICONS.share} /><b>{shares}</b></span>
-      </div>
-      <div className="tkText">
+      </span>
+      <span className="tkText">
         <b>@{post.by}</b>
-        <p>{post.says} <strong>{post.tags}</strong></p>
-      </div>
+        <span className="tkCaption">{post.says} <strong>{post.tags}</strong></span>
+      </span>
+    </>
+  );
+}
+
+export function PostOverlay({ id }: { id: number }) {
+  const post = POSTS.find(p => p.id === id);
+  return post ? <span className="postOverlay" aria-hidden="true"><PostDetails post={post} avatar /></span> : null;
+}
+
+function Tok({ post }: { post: Post }) {
+  return (
+    <div className="tk mini">
+      <img src={files['cover' + post.id]} alt="" draggable={false} />
+      <PostDetails post={post} />
     </div>
   );
 }
@@ -68,20 +87,23 @@ export function Toks() {
 const mod = (v: number, n: number) => ((v % n) + n) % n;
 const WALL_GAP = 10;
 
-/** Scale each lane to the table and alternate its direction. Both sections use the same clock. */
+/** Scale each lane to the table and alternate its direction. Both sections use the same clock.
+    lean: how far the wall lies back (degrees); Story stands it up again as it leaves the table. */
 export function runToks(root: HTMLElement) {
   const lanes = [...root.querySelectorAll<HTMLElement>('.tkLane')];
   let shown = true;
-  return (run: number, open: number, cx: number, cy: number, rx: number, ry: number, u: number) => {
+  return (run: number, open: number, cx: number, cy: number, rx: number, ry: number, u: number, lean = LEAN) => {
     const open2 = open > .004;
     if (open2 !== shown) { shown = open2; root.style.visibility = shown ? 'visible' : 'hidden'; }
     if (!shown) return;
     root.style.clipPath = `ellipse(${rx * open}px ${ry * open}px at ${cx}px ${cy}px)`;
     const one = ry / HIGH, s = one / (2 * u);                 /* one: a unit of the layout, on the screen */
     const pitch = (WIDE + WALL_GAP) * one, long = (WIDE * 16 / 9 + WALL_GAP) * 4 * one;
+    /* all nine lanes are on one plane through the table's middle: every lane's own place comes after the plane's turn */
+    const plane = `translate(${cx}px,${cy}px)` + (lean > .01 ? ` perspective(${DEPTH * one}px) rotateX(${lean}deg)` : '');
     lanes.forEach((l, i) => {
       const y = mod(run * (34 + (i * 37) % 30) * one * (i % 2 ? -1 : 1) + i * 131 * one, long);
-      l.style.transform = `translate(${cx + (i - (lanes.length - 1) / 2) * pitch}px,${cy - long * 1.5 + y}px) translate(-50%,0) scale(${s})`;
+      l.style.transform = `${plane} translate(${(i - (lanes.length - 1) / 2) * pitch}px,${y - long * 1.5}px) scale(${s}) translate(-50%,0)`;
     });
   };
 }

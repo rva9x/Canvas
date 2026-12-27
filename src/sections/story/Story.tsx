@@ -17,7 +17,7 @@ import { comparison, proofQuestion, studioTeam, templateLibrary } from '../../da
 import { files, M } from '../../media';
 import { calm } from '../hero/clock';
 import { knock, smooth, track } from '../hero/timeline';
-import { HIGH, runToks, tableNow, Toks, WIDE } from '../hero/toks';
+import { HIGH, LEAN, runToks, tableNow, Toks, WIDE } from '../hero/toks';
 import Decode, { BIRD, HIT, play, TIMES } from './Decode';
 import { CREW_LINES, ROOM_WORDS } from './rooms';
 import Holo from './Holo';
@@ -344,7 +344,7 @@ function useStory() {
           const cx0 = sr.left + tb.cx - box.left, cy0 = sr.top + tb.cy - box.top, a0 = tb.rx * tb.open, b0 = tb.ry * tb.open, w0 = WIDE * tb.ry / HIGH;
           const l1 = (cut ? card.getBoundingClientRect().left : wr.left) - box.left, r1 = (cut ? innerWidth : wr.right) - box.left, t1 = wr.top - box.top, b1 = wr.bottom - box.top;
           const w = w0 * (col.width / w0) ** e, cx = mix(cx0, col.left + col.width / 2 - box.left, e), cy = mix(cy0, (t1 + b1) / 2, e);
-          pour(tb.run, 1, cx, cy, 1, HIGH * w / WIDE, (lanes.firstElementChild as HTMLElement).offsetWidth / (WIDE * 2));
+          pour(tb.run, 1, cx, cy, 1, HIGH * w / WIDE, (lanes.firstElementChild as HTMLElement).offsetWidth / (WIDE * 2), LEAN * (1 - smooth(clamp(sk / .5))));   /* it lies back as on the table, and stands up as it leaves */
           /* its left edge is in place early: the words of this screen come up beside it, not over it */
           const l = mix(cx0 - a0, l1, smooth(clamp(sk / .46))), r = mix(cx0 + a0, r1, e), tp = mix(cy0 - b0, t1, e), bt = mix(cy0 + b0, b1, e), round = Math.min(24, col.width * .06);
           lanes.style.clipPath = `inset(${tp.toFixed(1)}px ${(box.width - r).toFixed(1)}px ${(box.height - bt).toFixed(1)}px ${l.toFixed(1)}px round ${mix(a0, round, e).toFixed(1)}px / ${mix(b0, round, e).toFixed(1)}px)`;

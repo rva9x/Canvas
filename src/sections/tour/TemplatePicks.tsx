@@ -1,8 +1,8 @@
 /* The research room presents three playable covers when the scan finishes.
    Preview and Use are independent actions handled by the tour engine. */
 import { Play } from '../../components/icons';
-import { Img } from '../../components/parts';
 import { comparison, originalViews, templateLibrary } from '../../data/site';
+import ResearchPost from './ResearchPost';
 
 /** The views shown for template `id`. A count entered in `originalViews` (the original post's) is used as it is;
     without one the figure is the sample from `templateLibrary`, and `demo` says so. */
@@ -29,7 +29,7 @@ function TemplateCard({ id }: { id: number }) {
         aria-label={`Play ${title}, ${value} ${demo ? 'sample' : 'original'} views`}
         aria-haspopup="dialog"
       >
-        <Img name={'cover' + id} />
+        <ResearchPost poster={'cover' + id} id={id} preview />
         <span className="pickCount">
           <Play />
           {value}

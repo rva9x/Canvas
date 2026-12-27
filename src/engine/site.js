@@ -323,7 +323,7 @@ function install(root){
 
  const guideBtn=q('.guide'),subtitle=q('.subtitle')
  let guiding=false,guideStart=0,chapter=-1,utterance,wallStart=0
- // One upward pass. The final ten tiles stay put for inspection and changes.
+ // One upward pass, followed by two selectable rows.
  const study=q('.study'),roll=q('.refRoll'),ray=q('.scanRay'),tiles=qa('button.refTile')
  const defaults=comparison.map(c=>c.id),selected=new Set()
  const sourceIndex=id=>reels.findIndex(r=>r[0]===id)
@@ -344,6 +344,7 @@ function install(root){
  }
  function restartStudy(reset=false){
    showPicks(false)
+   roll.classList.remove('showLastRow')
    if(reset)customRefs=false
    if(!customRefs)selected.clear()
    lastScan=-1;settled=false;wallStart=(performance.now()-start)/1000
@@ -383,10 +384,15 @@ function install(root){
    }
    crew[1].forEach((a,l)=>pose(a,l?1:2,t,(l?-4:4)*Math.cos(t*1.75)))
  }
- tiles.forEach(el=>{
-   listen(el,'focus',()=>{endScan();showPicks(false)})
+ tiles.forEach((el,index)=>{
+   // Let pointer clicks finish before moving the card beneath the pointer.
+   const revealRow=()=>roll.classList.toggle('showLastRow',index>=tiles.length/2)
+   listen(el,'focus',()=>{
+     endScan();showPicks(false)
+     if(el.matches(':focus-visible'))revealRow()
+   })
    listen(el,'click',()=>{
-     stopGuide();endScan();showPicks(false)
+     stopGuide();endScan();showPicks(false);revealRow()
      const id=+el.dataset.source
      if(selected.has(id))selected.delete(id)
      else selected.add(id)
@@ -437,7 +443,7 @@ function install(root){
    const timer=penTime(),done=timer>=writingDuration
    const writingPosition=(timer-writingLead)/writingStep
    const cue=chosenLine>=0?chosenLine:clamp(Math.floor(writingPosition),0,scriptCues.length-1)
-   const paused=done||freezeAt!==null,stage=done?'✓ Ready to shoot':timer<1?'First draft':timer<2.3?'No reason to stay':cue===0?'Rewriting the hook':'Writing scene '+(cue+1)
+   const paused=done||freezeAt!==null,stage=done?'Ready to shoot':timer<1?'First draft':timer<2.3?'No reason to stay':cue===0?'Rewriting the hook':'Writing scene '+(cue+1)
    const next=[stage,cue,paused,variant,done].join('-')
    if(penState!==next){
      penState=next
@@ -569,6 +575,7 @@ function install(root){
    $('input',box).focus()
  }
  qa('[data-cycle]').forEach(b=>listen(b,'click',()=>{
+   if(b.getAttribute('aria-pressed')==='true')return
    const yearly=b.dataset.cycle==='1'
    qa('[data-cycle]').forEach(el=>el.setAttribute('aria-pressed',el===b))
    q('.period').classList.toggle('annual',yearly)
@@ -578,18 +585,33 @@ function install(root){
      const amount=Number(fee.slice(1))*(100-facts.annualDiscount)/100
      const price=sitePlans?Math.round(amount):amount
      el.textContent=yearly?'$'+price.toFixed(sitePlans?0:2):fee
-     el.nextElementSibling.textContent=yearly?'per month · yearly billing':'per month'
-     if(!reduce.matches)el.animate([{opacity:.32,translate:'0 5px'},{opacity:1,translate:'none'}],{duration:250})
+     el.nextElementSibling.textContent=yearly?'per month\nbilled yearly':'per month'
+     if(!reduce.matches)el.animate([{opacity:.45},{opacity:1}],{duration:180,easing:'ease-out'})
    })
  }))
- const praiseButton=q('.pausePraise')
+ const praiseButton=q('.pausePraise'),reviewWindow=q('.reviewWindow'),reviewColumns=q('.reviewColumns')
  function pauseReviews(value){
-   q('.reviewWindow').classList.toggle('still',value)
-   praiseButton.innerHTML=value?play+' play':pauseGlyph+' pause'
+   // A phone uses one continuous list. Hand its current position to native
+   // scrolling when paused, and back to the animation when playback resumes.
+   const single=getComputedStyle(reviewColumns).flexDirection==='column'
+   const offset=single?reviewWindow.getBoundingClientRect().top-reviewColumns.getBoundingClientRect().top:0
+   // If the loop has wrapped, keep just the portion of the next copy already visible.
+   const tail=single&&value&&!reduce.matches?offset+reviewWindow.clientHeight-reviewColumns.offsetHeight/2:0
+   if(tail>0)reviewWindow.style.setProperty('--reviewTail',Math.ceil(tail)+'px')
+   else reviewWindow.style.removeProperty('--reviewTail')
+   reviewWindow.toggleAttribute('data-paused',value)
+   reviewWindow.tabIndex=value&&(single||reduce.matches)?0:-1
+   reviewWindow.scrollTop=value?offset:0
+   if(single&&!value&&offset>0){
+     const slide=reviewColumns.getAnimations()[0]
+     if(slide)slide.currentTime=slide.effect.getTiming().duration*offset/(reviewColumns.offsetHeight/2)
+   }
+   praiseButton.innerHTML=value?play:pauseGlyph
    praiseButton.setAttribute('aria-label',value?'Play reviews':'Pause reviews')
  }
  pauseReviews(reduce.matches)
- listen(praiseButton,'click',()=>pauseReviews(!q('.reviewWindow').classList.contains('still')))
+ listen(reduce,'change',()=>{if(reduce.matches)pauseReviews(true)})
+ listen(praiseButton,'click',()=>pauseReviews(!reviewWindow.hasAttribute('data-paused')))
  listen(q('.faqStack'),'toggle',e=>{
    if(e.target.open)qa('.faqStack details').forEach(row=>{if(row!==e.target)row.open=false})
  },{capture:true})
@@ -1028,10 +1050,17 @@ function install(root){
    const r=rail.getBoundingClientRect(),n=Math.floor(travelStep),a=places[n],b=places[(n+1)%places.length],f=travelStep-n
    const mid=Math.sin(Math.PI*f),point=a.map((v,i)=>lerp(v,b[i],f))
    if(n===0)point[2]*=lerp(tableScale(),1,f)
-   // The reference screen also sits beside the clip in phone landscape.
+   // Fit the clip between the researcher and the wide screen, including phone landscape.
    if(vistaPreview && !portraitStudio.matches){
-     point[0]-=.028*clamp(1-Math.abs(travelStep-1))
-     if(r.width>=620)point[0]+=.112*clamp(1-Math.abs(travelStep-2))
+     const research=clamp(1-Math.abs(travelStep-1))
+     point[0]-=.117*research
+     point[2]-=.033*research
+     // The clip stands between the script sheet and the fact checker.
+     if(r.width>=620){
+       const script=clamp(1-Math.abs(travelStep-2))
+       point[0]+=.19*script
+       point[2]-=.039*script
+     }
    }else if(small)point[0]+=.008*clamp(1-Math.abs(travelStep-1))
    let X=r.left+point[0]*r.width,Y=r.top+point[1]*r.height-mid*r.height*.3,W=point[2]*r.width,rot=point[3]
    const age=reduce.matches?4:Math.max(0,t-entered)

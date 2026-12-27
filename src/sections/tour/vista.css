@@ -1,23 +1,61 @@
-/* Grow the Research and Script panels upward from their fixed desk edges. */
+/* The script sheet keeps its own frame. */
+#tour .room.r3 {
+  --ref-inset:19%;
+  --ref-top:6.45cqw;
+  --ref-base:36.3cqw;
+}
 #tour .room.r4 {
-  --ref-inset:26%;
-  --ref-top:1.6cqw;
-  --ref-base:38.15cqw;
+  --ref-base:36.7cqw;
+  --ref-width:63.02cqw;
+  --ref-height:31.93cqw;
+  --ref-column-gap:.226cqw;
+  --ref-row-gap:.21cqw;
+  --ref-edge:.4cqw;
+  --ref-radius:.75cqw;
+}
+/* The scan and the three results sit on the same desk but size independently. */
+#tour .room.r4 :is(.refGlass,.shortList) {
+  inset:auto 0 calc(100% - var(--ref-base));
+  margin-inline:auto;
 }
 #tour .room.r4 .refGlass {
-  top:var(--ref-top);
-  height:calc(var(--ref-base) - var(--ref-top));
-  left:var(--ref-inset);
-  width:calc(100% - 2 * var(--ref-inset));
+  width:var(--ref-width);
+  height:var(--ref-height);
+  padding:calc(var(--ref-edge) - var(--ref-row-gap) / 2) var(--ref-edge);
+  border-radius:calc(var(--ref-radius) + var(--ref-edge));
+  transition:opacity .2s,visibility .2s;
 }
+#tour .room.r4 .showPicks .refGlass {opacity:0; visibility:hidden}
+#tour .room.r4 .refWindow {border-radius:var(--ref-radius)}
+/* Keep the speakers outside both editors, even when the phone crops the room. */
+.editDesk,.editFurniture {position:absolute; inset:0; width:100%; height:100%}
+.editDesk {isolation:isolate}
+.editFurniture {z-index:1}
+.daylightShell + .editDesk {filter:url(#studio-daylight)}
+.editSpeaker {position:absolute; width:8.6%; height:auto; bottom:21.6%}
+.editSpeaker.left {left:6.45%}
+.editSpeaker.right {right:6.45%}
 @media (min-width:621px), (aspect-ratio > 4/5) {
-  #tour .room.r4 .worker {width:calc(var(--w) * .84)}
-  #tour .room.r4 .refGlass {
-    padding:.57cqw;
-    border-radius:1.95cqw;
+  #tour .room.r4 .worker {width:calc(var(--w) * .66); left:8.25%; bottom:19%}
+  #tour .room.r4 .worker:last-child {left:91.75%}
+  #tour .room.r4 .worker.talking .bubble {
+    max-width:14cqw;
+    white-space:normal;
+    font-size:clamp(10px,1.38cqw,18px);
   }
-  #tour .room.r4 .refWindow {border-radius:1.42cqw}
-  #tour .room.r4 .refTile {margin:.25cqw; border-radius:.86cqw}
+  #tour .room.r2 .worker {left:20.7%; width:11%}
+  #tour .room.r2 .worker:nth-child(2) {left:79.3%}
+  #tour .room.r2 .worker.talking .bubble {
+    bottom:103%;
+    max-width:15cqw;
+    padding-inline:min(1em,1.6cqw);
+    white-space:normal;
+    font-size:clamp(10px,1.38cqw,18px);
+  }
+  #tour .room.r2 .worker .bubble {left:31%}
+  #tour .room.r2 .worker:nth-child(2) .bubble {left:69%}
+  #tour .room.r2 .worker .bubble:after {left:63%}
+  #tour .room.r2 .worker:nth-child(2) .bubble:after {left:37%}
   #tour .room.r3 .draft {
     --draft-top:1.6cqw;
     --draft-base:30.4cqw;
@@ -26,36 +64,201 @@
   }
 }
 @container (min-width: 620px) {
-  #tour .room:is(.r1,.r3) .worker { width:calc(var(--w) * .84) }
+  #tour .room.r1 .worker { width:calc(var(--w) * .84) }
+  /* Keep the writers clear of the sheet. */
   #tour .room.r3 .draft {
-    --draft-top:2.25cqw;
-    --draft-base:37.85cqw;
-    left:27.3%;
-    width:45.4%;
-    padding:.85cqw .85cqw .85cqw 1.15cqw;
-    border-radius:1.94cqw;
-    grid-template-columns:minmax(0,1fr) 43.4%;
-    grid-template-rows:minmax(0,1fr) 11.5%;
-    column-gap:2.25%;
+    --draft-top:var(--ref-top);
+    --draft-base:var(--ref-base);
+    left:var(--ref-inset);
+    width:calc(100% - 2 * var(--ref-inset));
+    padding:.57cqw .57cqw .57cqw 1cqw;
+    border-radius:1.95cqw;
   }
-  #tour .room.r3 .worker:first-child {left:17%}
-  #tour .room.r3 .worker:nth-child(2) {left:84.5%}
+  #tour .room.r3 .draft .scriptPreview {border-radius:2.29cqw}
+  #tour .room.r3 .worker {width:calc(var(--w) * .66); left:10%; bottom:19%}
+  #tour .room.r3 .worker:nth-child(2) {left:90.75%}
+  #tour .room.r3 .worker.talking .bubble {
+    max-width:16cqw;
+    white-space:normal;
+    font-size:clamp(10px,1.38cqw,18px);
+  }
   #tour .room.r1 .onSet {top:33%; height:53%; width:15%; left:42.5%; --frame-inset:-16%}
   #tour .room.r1 .worker:nth-child(2) {left:77%}
 }
-@container script (min-width: 405px) {
-  #tour .draft .scriptCue {font-size:3.02cqw; --cue:3.02cqw}
-  #tour .draft :is(.draftStatus,.previewTime,.cueCount,.scriptCue time) {font-size:2.52cqw}
+/* A phone held upright keeps the larger type; the wide sheet uses the sizes it was drawn with. */
+@media (max-width:620px) {
+  @container script (min-width: 405px) {
+    #tour .draft .scriptCue {font-size:3.02cqw; --cue:3.02cqw}
+    #tour .draft :is(.draftStatus,.previewTime,.cueCount,.scriptCue time) {font-size:2.52cqw}
+  }
+}
+/* The window clips the moving roll. Each post scales from its column width. */
+#tour .room.r4 .refRoll {
+  height:auto;
+  grid-template-rows:none;
+  gap:var(--ref-row-gap) var(--ref-column-gap);
+  padding-block:calc(var(--ref-row-gap) / 2);
+  transition:translate .26s var(--studio-ease);
+}
+/* The scan leaves two of six rows below the top edge. Reveal the last one on selection. */
+#tour .room.r4 .refRoll.showLastRow {
+  translate:0 calc(var(--ref-height) - 2 * var(--ref-edge) + var(--ref-row-gap) - 100% / 3);
+}
+#tour .room.r4 .refTile {
+  margin:0;
+  align-self:start;
+  width:100%;
+  aspect-ratio:9/16;
+  border-radius:var(--ref-radius);
+}
+#tour .room.r4 .refTile[aria-pressed=true] {box-shadow:0 0 0 min(1px,.1cqw) white,0 2px 7px #28364a54}
+#tour .room.r4 .refTile i {top:5%; right:7%; width:19%; pointer-events:none}
+#tour .room.r4 .picked span.refTile {opacity:.55}
+#tour .room.r4 .shortList {
+  width:51.5cqw;
+  grid-template-rows:auto auto;
+  gap:1cqw;
+  padding:1cqw .6cqw .6cqw;
+  border-radius:1.72cqw;
+  background:var(--studio-glass);
+  box-shadow:var(--studio-depth);
+  -webkit-backdrop-filter:blur(1.65cqw) saturate(155%);
+  backdrop-filter:blur(1.65cqw) saturate(155%);
+  transform-origin:bottom center;
+}
+#tour .room.r4 .shortHeader {padding:0 1.45cqw; white-space:nowrap}
+#tour .room.r4 .shortHeader b {font-size:clamp(13px,3.3cqw,24px)}
+#tour .room.r4 .shortHeader small {font-size:clamp(10px,2.15cqw,16px)}
+@container shortlist (max-width:210px) {
+  #tour .room.r4 .shortHeader {justify-content:space-between}
+  #tour .room.r4 .shortHeader b {position:static; clip-path:none; font-size:6cqw}
+  #tour .room.r4 .shortHeader small {font-size:4.9cqw}
+}
+#tour .room.r4 .threePicks {gap:.86cqw}
+#tour .room.r4 .pickCover {
+  --control:clamp(24px,9.5%,42px);
+  width:100%;
+  aspect-ratio:9/16;
+  border-radius:2.1cqw;
+}
+#tour .room.r4 .pickUse {
+  inset:auto 5% 3%;
+  min-width:0;
+  font-size:clamp(11px,2.3cqw,17px);
+  font-weight:600;
+  color:var(--studio-ink);
+  background:#ffffffe8;
+  box-shadow:0 1px 4px #0001,inset 0 0 0 1px #ffffff80;
+}
+#tour .room.r4 .pickUse:is(:hover,:focus-visible) {color:white; background:var(--studio-ink)}
+#tour .room.r4 .pickPreview .pickCount {
+  pointer-events:none;
+  inset:4% auto auto 6%;
+  height:auto;
+  font-size:clamp(9px,7cqw,17px);
+  font-weight:620;
+  text-shadow:0 1px 4px #000a;
+}
+#tour .room.r4 .pickPreview:after {background:linear-gradient(#0005,transparent 20%); pointer-events:none}
+#tour .room.r4 :is(.refTile,.pickPreview) {container-type:inline-size}
+.researchPost,.researchPost video {position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+/* Size the overlay in hundredths of the post, including during the scan. */
+.postOverlay {
+  position:absolute;
+  inset:0;
+  color:white;
+  font-size:1cqw;
+  line-height:1.2;
+  letter-spacing:normal;
+  text-align:left;
+  text-shadow:0 .5em 2em #000a;
+  pointer-events:none;
+  background:linear-gradient(transparent 52%,#0001 66%,#000a);
+}
+.postOverlay .tkAct svg {width:11em; height:10.5em}
+.postOverlay .tkAct b {font-size:5.5em}
+.postOverlay .tkText b {font-size:7.3em}
+.postOverlay .tkCaption {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  margin-top:.35em;
+  font-size:6.1em;
+  line-height:1.25;
+}
+.postAvatar {
+  position:relative;
+  width:14em;
+  aspect-ratio:1;
+  margin-bottom:3.2em;
+  border-radius:50%;
+  box-shadow:inset 0 0 0 1px #fff;
+  background:center/cover;
+}
+.postAvatar:after {
+  content:'+';
+  position:absolute;
+  left:50%;
+  bottom:-25%;
+  transform:translateX(-50%);
+  width:1.2em;
+  text-align:center;
+  background:#fe2c55;
+  border-radius:50%;
+  font:bold 6em/1.2 var(--studio-font);
+  text-shadow:none;
+}
+/* Keep the cover clear until the viewer previews a post. */
+.pickPreview .postOverlay {background:linear-gradient(transparent 50%,#0001 58%,#0009 86%)}
+.pickPreview .postOverlay :is(.tkText,.tkRail) {bottom:calc(var(--control) + 7%)}
+.pickPreview .tkText {left:5em; right:5em}
+.pickPreview .postOverlay .tkText b {font-size:min(11em,clamp(9px,7em,16px)); font-weight:600}
+.pickPreview .tkRail {opacity:0; transition:opacity .18s}
+.pickPreview .tkCaption {
+  opacity:0;
+  margin:0;
+  max-height:0;
+  transition:max-height .2s var(--studio-ease),opacity .18s;
+}
+@container shortlist (min-width:390px) {
+  .pickPreview .tkText {right:20em}
+  .pickPreview .tkRail {right:4em; gap:3.6em}
+  .pickPreview .tkAct svg {width:9em; height:9em}
+  .pickPreview .tkAct b {font-size:5em}
+  .pickPreview .postAvatar {width:12em}
+  .pickPreview:is(:hover,:focus-visible) .tkRail {opacity:1}
+  .pickPreview:is(:hover,:focus-visible) .tkCaption {opacity:1; max-height:2.5em}
+}
+@container (max-width:74px) {
+  .postOverlay .tkAct b,.postOverlay .tkCaption {display:none}
+  .postOverlay .tkText b {font-size:8em}
 }
 /* Portrait keeps both panels above the characters. */
 @media (max-width:620px) and (min-aspect-ratio:1/3) and (max-aspect-ratio:4/5) {
+  .editSpeaker {bottom:15.5%}
+  .editSpeaker.left {left:3%}
+  .editSpeaker.right {right:3%}
+  #tour .room.r2 .worker {left:22%}
+  #tour .room.r2 .worker:nth-child(2) {left:78%}
   #tour .room:is(.r3,.r4) .inside {top:-19%; height:119%}
   #tour .room:is(.r3,.r4) .layer {top:auto; bottom:0; height:calc(100% / 1.19)}
   #tour .room.r4 {
-    --ref-inset:7.5%;
-    --ref-top:3cqw;
     --ref-base:53cqw;
+    --ref-width:79.67cqw;
+    --ref-height:47.42cqw;
+    --ref-column-gap:.264cqw;
+    --ref-row-gap:.325cqw;
+    --ref-edge:.8cqw;
+    --ref-radius:2.05cqw;
   }
+  #tour .room.r4 .shortList {
+    width:73cqw;
+    padding:1.6cqw 1.2cqw 1.2cqw;
+    gap:1.4cqw;
+    border-radius:3.25cqw;
+  }
+  #tour .room.r4 .pickCover {border-radius:2.85cqw}
   #tour .room.r3 .draft {
     top:3cqw;
     height:48.8cqw;

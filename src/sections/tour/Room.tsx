@@ -24,6 +24,8 @@ type Props = {
   order: number;
   /** which photograph is behind it: room0 … room4 */
   art: number;
+  /** Use a bare room and position its equipment separately, behind the cast. */
+  backdrop?: { art: number; equipment: ReactNode };
   /** a second, mirrored copy of the photograph that fills the left wall; it gets its file from the engine (data-art) */
   wing?: boolean;
   /** the number in the corner of the glass */
@@ -34,15 +36,17 @@ type Props = {
   children: ReactNode;
 };
 
-export default function Room({ order, art, wing = false, numbered = true, onGlass, children }: Props) {
+export default function Room({ order, art, backdrop, wing = false, numbered = true, onGlass, children }: Props) {
   const [name] = rooms[order];
+  const photo = backdrop?.art ?? art;
   return (
     <article className={'room r' + art} aria-label={name}>
       <div className="inside">
-        <Surface name={'room' + art} />
-        <CanyonWindow art={art} />
-        {wing && <img className="scene-img wing" data-art={'room' + art} alt="" draggable={false} />}
-        <CabinLight art={art} />
+        <Surface name={'room' + photo} />
+        <CanyonWindow art={photo} />
+        {wing && <img className="scene-img wing" data-art={'room' + photo} alt="" draggable={false} />}
+        <CabinLight art={photo} />
+        {backdrop?.equipment}
         <div className="layer">{children}</div>
       </div>
       <div className="pane" />

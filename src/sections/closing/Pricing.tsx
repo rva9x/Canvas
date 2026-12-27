@@ -10,18 +10,15 @@ const columns: Vars = { '--columns': plans.length };
 
 export default function Pricing() {
   return (
-    <section id="pricing" className="endWidth">
+    <section id="pricing" className="endWidth" aria-labelledby="pricingTitle">
       <div className="pricingHead">
-        <div>
-          <span className="tagPricing">pricing</span>
-          <h2>Start with free 2mv credits.</h2>
-        </div>
+        <h2 id="pricingTitle">Start with free 2mv credits.</h2>
         <div className="period" role="group" aria-label="Billing cycle">
           <button data-cycle="0" aria-pressed="true">
-            monthly
+            Monthly
           </button>
           <button data-cycle="1" aria-pressed="false">
-            yearly <b>{facts.annualDiscount}% off</b>
+            Yearly <b>{facts.annualDiscount}% off</b>
           </button>
         </div>
       </div>
@@ -29,7 +26,7 @@ export default function Pricing() {
         {plans.map((plan, i) => (
           <PlanCard key={i} plan={plan} workflow={workflows[i]} featured={i === 1} />
         ))}
-      </div>{' '}
+      </div>
       <button className="hire managed">
         need help running your accounts? <Arrow />
       </button>
