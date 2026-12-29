@@ -11691,7 +11691,9 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
   const mid=el=>{const b=el.getBoundingClientRect();return{x:b.left+b.width/2,y:b.top+b.height/2}};
   const tap=async(el,ms)=>{await pmove(mid(el),ms);ptr.classList.add('dn');await sleep(150);ptr.classList.remove('dn');await sleep(80)};
   /* the same, for a press a visitor may have made first: if the thing is gone by the time the pointer would set off or arrive, nothing is pressed. Says whether it was */
-  const press=async(el,ms,down=150,rest=80)=>{if(!el.isConnected||!seen(el))return false;await pmove(mid(el),ms);if(!el.isConnected||!seen(el))return false;ptr.classList.add('dn');await sleep(down);ptr.classList.remove('dn');if(!el.isConnected)return false;el.click();await sleep(rest);return true};
+  const press=async(el,ms)=>{if(!el.isConnected||!seen(el))return false;await pmove(mid(el),ms);if(!el.isConnected||!seen(el))return false;ptr.classList.add('dn');await sleep(150);ptr.classList.remove('dn');if(!el.isConnected)return false;el.click();await sleep(80);return true};
+  /* a press with no way to it: the pointer is put on the thing (it comes up there if it was away), is down for ms, and the thing is pressed. For a meeting run fast */
+  const jab=async(el,ms)=>{if(!el.isConnected||!seen(el))return false;if(ptr.hidden)pin(mid(el));else pset(mid(el),ms);ptr.classList.add('dn');await sleep(ms);ptr.classList.remove('dn');if(!el.isConnected)return false;el.click();return true};
   const pout=async()=>{ptr.classList.add('off');await sleep(240);ptr.hidden=true;ptr.classList.remove('off')};
 
   const show=()=>{if(skip)return;root.classList.add('embed-on');try{if(parent!==window)parent.postMessage({twomvEmbed:'on',scene:E.scene},'*')}catch(_){}};
@@ -11767,9 +11769,10 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
     /* the meeting is shown in under two seconds, from the table's rise to the last word (Yiru, 2026-12-27: "这里加速到2s内完成"; it used to take seventeen). It is the same
        meeting, run fast, and nothing of it is left out. The table rises at RISE times its pace, the canvas's clock and its animations alike, so the rise ends as it is drawn
        (seat after seat) and is not cut off. Then the turns, the questions and the wrap-up go by at TALK times the clock, with the animations at a third of that, which is
-       how the two stood to each other before (3 and 1). The questions are answered by quick presses, and the view stays in its wide frame: there is no time to come close.
-       About 2.6 s of canvas time for the rise and 46 s for the rest: 0.45 s and 1.2 s here. A held state (hold=…) is for a screenshot and keeps the slow meeting */
-    const QUICK=!HOLD,RISE=6,TALK=40,EVERY=QUICK?16:60;
+       how the two stood to each other before (3 and 1). The questions are answered by quick presses (JAB each: the crew talks on meanwhile, and only its wrap-up waits for
+       the answers, so they are in long before they are needed), and the view stays in its wide frame: there is no time to come close.
+       About 2.6 s of canvas time for the rise and 46 s for the rest: 0.45 s and 1 s here. A held state (hold=…) is for a screenshot and keeps the slow meeting */
+    const QUICK=!HOLD,RISE=6,TALK=48,JAB=80,EVERY=QUICK?16:60;
     {const go=elOf(plan.id).querySelector('.pgo');await tap(go,480);await reach('meeting');if(QUICK){speed(RISE);pace(RISE)}go.click();stand()}
     pout();
     const room=await until(()=>{const r=document.getElementById('rtRoom');return r&&!r.hidden&&r.offsetWidth>0&&(S.cmts||[]).some(c=>c.roundtable&&c.canvas)&&r},8000,EVERY);born.disconnect();if(!room)return again();
@@ -11831,10 +11834,11 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
       if(first){first=false;note('question');if(HOLD==='question'){await until(()=>!E.moving,3000);return settle()}await sleep(QUICK?0:800)}else await sleep(QUICK?0:260);
       const e=qNow();if(!e)continue;
       const ok=e.querySelector('[data-rtq-ok]');
-      if(ok){await sleep(QUICK?0:260);if(await press(ok,QUICK?50:400,QUICK?30:150,QUICK?0:80)){note('start writing');break}continue}
+      if(ok){await sleep(QUICK?0:260);if(await(QUICK?jab(ok,JAB):press(ok,400))){note('start writing');break}continue}
       const i=e.dataset.i,b=e.querySelector('[data-rtq-pick="'+(picks[+i]||0)+'"]')||e.querySelector('[data-rtq-pick]');
-      if(ptr.hidden){const s=stageSize();pin({x:s.w*.5,y:s.h+30})}
-      await press(b,QUICK?(n?50:140):n?320:560,QUICK?30:150,QUICK?0:80);
+      if(QUICK)await jab(b,JAB);else{
+        if(ptr.hidden){const s=stageSize();pin({x:s.w*.5,y:s.h+30})}
+        await press(b,n?320:560)}
       await until(()=>{const e=document.getElementById('rtQ');return asked()||!e||!seen(e)||e.dataset.i!==i||e.querySelector('[data-rtq-ok]')},4000,EVERY)}
     pout();
     /* the questions are answered and the block is small again: the view comes close to the table (a slow meeting only) */

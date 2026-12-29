@@ -150,7 +150,7 @@ function useRing() {
 
     /* two fingers sideways: the row follows them and what the trackpad adds after they lift; when that has almost
        run out, it settles on the nearest card. A push up or down is the page's. */
-    let axis = '', wheelAt = -1e9, tail = false, before = 0, rest = 0, pace = 0;
+    let axis = '', wheelAt = -1e9, tail = false, before = 0, peak = 0, falls = 0, rest = 0, pace = 0;
     const settle = () => {
       tail = true;
       vel = clamp(pace, -5, 5);
@@ -159,19 +159,21 @@ function useRing() {
     const wheel = (e: WheelEvent) => {
       const gap = e.timeStamp - wheelAt, ax = Math.abs(e.deltaX), ay = Math.abs(e.deltaY);
       wheelAt = e.timeStamp;
-      if (gap > 160) { axis = ''; tail = false; before = 0; pace = 0; }
+      if (gap > 160) { axis = ''; tail = false; before = peak = falls = pace = 0; }
       if (!axis) { if (!ax && !ay) return; axis = ax > ay ? 'x' : 'y'; }
       if (axis !== 'x' || e.ctrlKey) return;
       if (e.cancelable) e.preventDefault();
       const was = before;
       before = ax;
+      peak = Math.max(peak, ax);
+      falls = ax <= was ? falls + 1 : 0;
       if (tail) { if (ax < 6 && ax < was + 1.2) return; tail = false; }      /* still the last push dying away */
       const by = e.deltaX * (e.deltaMode === 1 ? 18 : 1) / pitch;
       aim = glide = null;
       pos += by;
       pace = gap > 0 && gap < 60 ? pace * .5 + by / gap * 500 : 0;
       clearTimeout(rest);
-      if (ax < 2 && ax <= was) settle();
+      if (peak >= 8 && falls >= 3 && ax < 2) settle();          /* a slow hand never had that speed: it is left to stop */
       else { rest = window.setTimeout(settle, 80); run(); }
     };
 

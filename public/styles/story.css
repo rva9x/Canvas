@@ -408,9 +408,14 @@ body:has(.journey.stServed) .dcWays{opacity:0;pointer-events:none}
 .stWhoArt.brand i{left:50%;top:15%;width:16%}
 @keyframes stWhoHop{40%{transform:translateY(-7%)}}
 [aria-checked=true] .stWhoArt img{animation:stWhoHop .5s var(--out)}
-/* the five templates: the views at the top right, "use this template" at the foot */
-.stTpl ul{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(10px,1.3vw,24px);width:100%;margin:clamp(28px,3.4vw,56px) 0 clamp(24px,2.6vw,44px);padding:0}
-.stTpl li{position:relative;aspect-ratio:9/16;border-radius:clamp(14px,1.4vw,24px);overflow:hidden;background:#f6f7f8}
+/* the templates: a ring that turns, from one side of the window to the other (TemplateRow.tsx sets each card's place
+   and size). The views at the top right, "use this template" at the foot. --tplH is the middle card; a low window
+   gets a lower row, so that the headline, the row and the buttons stay on one screen. */
+.journey:has(.hero[data-spin=d] ~ .story) .stTpl{width:100%;--tplH:clamp(250px,min(30.3vw,100svh - 390px),620px)}
+.stTpl h2{max-width:var(--mvCol)}
+.stTplTrack{position:relative;list-style:none;width:100%;height:var(--tplH);margin:clamp(28px,3.4vw,56px) 0 0;padding:0;overflow:hidden;overflow:clip;column-gap:clamp(10px,1.3vw,24px);touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;cursor:grab}
+.stTpl li{position:absolute;left:50%;top:0;width:calc(var(--tplH)*.5625);height:100%;margin-left:calc(var(--tplH)*-.28125);border-radius:clamp(14px,1.4vw,24px);overflow:hidden;background:#f6f7f8;will-change:transform}
+.stTpl.drag,.stTpl.drag *{cursor:grabbing}
 .stTplCover{position:absolute;inset:0;width:100%;height:100%}
 .stTplCover:focus-visible{outline-offset:-5px}
 .stTplCover img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--out)}
@@ -428,8 +433,24 @@ body:has(.journey.stServed) .dcWays{opacity:0;pointer-events:none}
   .stTpl li:hover .stTplPlay{opacity:1;transform:none}
 }
 .stTplCover:focus-visible .stTplPlay{opacity:1;transform:none}
-/* a low window: the row narrows so that the screen still fits */
-@media (min-width:761px){.stTpl ul{width:min(100%,max(720px,(100svh - 380px)*3.1))}}
+/* under the row: a dot for each template (the one in the middle is a bar that fills while the row waits) and stop / go */
+.stTplNav{display:flex;align-items:center;gap:10px;margin:clamp(16px,1.6vw,24px) 0 clamp(20px,2vw,32px)}
+.stTplDots{display:flex;align-items:center;height:40px;padding:0 11px;border-radius:99px;background:#eff0f2}
+.stTplDots button{display:grid;place-items:center;height:100%;padding:0 5px}
+.stTplDots span{position:relative;display:block;width:8px;height:8px;border-radius:99px;overflow:hidden;background:#1011143d;transition:width .45s var(--out),background-color .25s}
+.stTplDots [aria-current] span{width:36px;background:#141513}
+.stTplDots i{position:absolute;inset:0;border-radius:inherit;background:var(--lime);animation:stTplFill 4s linear both paused}
+.stTpl[data-play=true][data-live="1"] .stTplDots i{animation-play-state:running}
+body:has(dialog[open]) .stTplDots i{animation-play-state:paused}
+@keyframes stTplFill{from{transform:translateX(-101%)}}
+.stTplPause{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#eff0f2;color:var(--ink);transition:background-color .2s,transform .2s var(--out)}
+.stTplPause svg{width:14px;height:14px}
+.stTplPause:active{transform:scale(.94)}
+.stTplDots button:focus-visible,.stTplPause:focus-visible{outline-offset:-3px}
+@media (hover:hover){
+  .stTplDots button:not([aria-current]):hover span{background:#10111480}
+  .stTplPause:hover{background:#e4e6e9}
+}
 html[data-theme=dark] .stWhoCard{background:#151617;box-shadow:inset 0 0 0 2px #ffffff14}
 html[data-theme=dark] .stWhoCard[aria-checked=true]{background:#1c1d1f;box-shadow:inset 0 0 0 2px var(--lime)}
 html[data-theme=dark] .stWhoDot{box-shadow:inset 0 0 0 2px #ffffff38}
@@ -439,19 +460,22 @@ html[data-theme=dark] [aria-checked=true] .stWhoArt i{background:var(--lime);box
 html[data-theme=dark] .stWhoWires{stroke:#ffffff66}
 html[data-theme=dark] .stWhoArt:before{background:#000;opacity:.6}
 html[data-theme=dark] .stTpl li{background:#151617}
+html[data-theme=dark] :is(.stTplDots,.stTplPause){background:#1c1d1f}
+html[data-theme=dark] .stTplDots span{background:#ffffff3d}
+html[data-theme=dark] .stTplDots [aria-current] span{background:#ffffff2e}
+html[data-theme=dark] .stTplDots button:not([aria-current]):hover span{background:#ffffff80}
+html[data-theme=dark] .stTplPause:hover{background:#27292b}
 @media (max-width:760px){
   .stWhoRow{grid-template-columns:1fr}
   .stWhoCard{display:grid;grid-template-columns:44% 1fr;column-gap:14px;align-items:center;padding:14px 46px 14px 12px;text-align:left}
   .stWhoArt{grid-row:span 2}
   .stWhoCard b{align-self:end;margin:0}
   .stWhoLine{align-self:start}
-  /* the row runs from edge to edge and is pushed sideways */
-  .journey:has(.hero[data-spin=d] ~ .story) .stTpl{width:100%}
-  .stTpl h2{width:88vw}
-  .stTpl ul{display:flex;gap:12px;overflow-x:auto;padding:0 6vw;scroll-snap-type:x mandatory;scroll-padding:0 6vw;scrollbar-width:none}
-  .stTpl li{flex:0 0 58vw;scroll-snap-align:start}
+  /* a phone: the middle card takes most of the width, its neighbours look in from both sides */
+  .journey:has(.hero[data-spin=d] ~ .story) .stTpl{--tplH:clamp(250px,min(110vw,100svh - 330px),620px)}
+  .stTplTrack{column-gap:12px}
 }
-@media (prefers-reduced-motion:reduce){.stWhoCard,.stTplCover img,.stTplPlay{transition:none}[aria-checked=true] .stWhoArt img{animation:none}}
+@media (prefers-reduced-motion:reduce){.stWhoCard,.stTplCover img,.stTplPlay,.stTplDots span{transition:none}[aria-checked=true] .stWhoArt img{animation:none}}
 @media (max-width:959px){
   .stFlow .mvFrame{height:auto;aspect-ratio:5/4}
   .stFlow .reelHeader h2{font-size:clamp(27px,7.6vw,52px);white-space:normal;text-wrap:balance}
