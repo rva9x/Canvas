@@ -9,9 +9,11 @@
       whether the page is opened by itself, framed on its own origin, or framed in a sandbox (where real storage throws).
    2. The scene comes from the address: canvas-embed.html#meeting (default) or #board. More can follow with "&":
       hold=<state> stops the scene at one state (for screenshots), speed=<n> sets how fast the canvas writes once the meeting is over
-      (default 3), from=<note> begins the play at a later step of the scene: "plan card" or "meeting" in #meeting, "shot list" in #board.
+      (default 3), from=<note> begins the play at a later step of the scene: "plan card" or "meeting" in #meeting, "shot list" in #board,
+      right=<share> keeps that share of the frame's width, on its right, clear of the scene (0 to .6; the site stands the finished cut there, over the board).
    3. The canvas's clock can be run faster: a real meeting takes about a minute, the site shows it in under two seconds (see meeting()).
-      Only the canvas's timers and Date.now are scaled; the demo script itself keeps the real clock (window.__EMBED.real).
+      Only the canvas's timers, Date.now, performance.now and the time its frames are given are scaled; the demo script itself keeps the real clock
+      (window.__EMBED.real).
    4. A visitor's own pointer reaches a few things, and only once the scene says so (window.__EMBED.touch, see meeting()):
       the two rounds of the group (the canvas leans their piles to the pointer, a press opens the little canvas under one),
       the cards floating beside them (pressed, a copy goes in), and the answers of a question the crew asks. Every other
@@ -33,7 +35,10 @@
   try{performance.now=function(){sync();return pv}}catch(e){}
   window.setTimeout=function(f,t){var a=Array.prototype.slice.call(arguments,2);return R.st.apply(null,[f,(+t||0)/SP].concat(a))};
   window.setInterval=function(f,t){var a=Array.prototype.slice.call(arguments,2);return R.si.apply(null,[f,(+t||0)/SP].concat(a))};
-  window.__EMBED={scene:get('scene')==='board'?'board':'meeting',hold:get('hold'),from:get('from'),speed:+get('speed')||3,real:R,setSpeed:function(s){sync();SP=s>0?s:1}};
+  /* a frame is told the same clock: the canvas eases things by the time a frame is given, counted from a performance.now() it read when it began. With the real time
+     there, anything begun after the clock had run fast stood still at its start (the two clocks are apart by then) until its own safety timer ended it */
+  var RAF=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=function(f){return RAF(function(){sync();f(pv)})};
+  window.__EMBED={scene:get('scene')==='board'?'board':'meeting',hold:get('hold'),from:get('from'),speed:+get('speed')||3,right:+get('right')||0,real:R,setSpeed:function(s){sync();SP=s>0?s:1}};
   /* the fence. It is put up here, before any script of the canvas, so on the window it is heard first.
      PRESS: what a visitor may press. ZONE: where the pointer counts as "at it" (the script waits). A press that began on a round or a floating card is a press only:
      its moves are dropped, so the group is not dragged away and the card is not carried. V is what is known of the visitor's pointer */
@@ -11633,6 +11638,9 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
    What the board shows is the product's; the texts the agents say and the cards they make are the prototype's stand-ins. */
 {const E=window.__EMBED;if(E){
   const R=E.real,HOLD=E.hold,FROM=E.hold?'':E.from,root=document.documentElement,stageEl=document.getElementById('stage'),ptr=document.getElementById('demoPtr'),chip=ptr.querySelector('span');
+  /* the page can keep the right part of the frame for itself (right=<share of its width>, see the head). The script then aims, places and measures everything as if the
+     stage ended there: this stageSize stands in for the canvas's own in all of the script. The board itself still fills the frame, so its dots run on under that part */
+  const KEEP=E.right>0&&E.right<=.6?E.right:0,stageSize=()=>({w:Math.round(stageEl.clientWidth*(1-KEEP)),h:stageEl.clientHeight});
   const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,T0=R.now(),nap=ms=>new Promise(r=>R.st(r,ms));
   /* a visitor at it (see the fence in the head): the pointer is in the frame, on one of the things it may press or with a group's little canvas open, and has moved in the
      last IDLE. While that holds, the script does not go on: every pause of it ends only once the visitor has let go. A pointer left lying there counts for IDLE and no longer,
@@ -11702,7 +11710,7 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
   const settle=async()=>{await sleep(700);try{document.getAnimations().forEach(a=>{try{a.finish()}catch(_){}})}catch(_){}note('held '+HOLD)};
   let going=false;
   const again=async(wait)=>{if(HOLD||going)return;going=true;await sleep(wait||0);touch(false);root.classList.remove('embed-on');await nap(520);
-    if(E.from)try{history.replaceState(null,'',location.href.replace(/&from=[^&]*/,''))}catch(_){}   /* a play that began at a later step starts over at the scene's beginning */
+    if(E.from)try{window.history.replaceState(null,'',location.href.replace(/&from=[^&]*/,''))}catch(_){}   /* a play that began at a later step starts over at the scene's beginning (window.history: the canvas has a `history` of its own, its undo list) */
     location.reload()};
   /* a page left in the background has its timers slowed and its frames stopped: the scene would be found half played, waiting on a press that came too late. Back in view, it starts over */
   if(!HOLD){let away=document.hidden?R.now():0;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!away)away=R.now()}else{const was=away;away=0;if(was&&R.now()-was>1500){going=false;again(0)}}})}
@@ -11747,6 +11755,7 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
     /* the table's outline (#pdFuse, z-index 30) is meant to lie under the cards, but on a board with only a card or two the cards' own place in the pile is under 30, and the outline
        hides what the docked plan block says. Here the plan card is given a place over it, as it has on a board in use */
     plan.z=Math.max(plan.z|0,40);applyZ();
+    if(skip)await until(()=>!document.querySelector('#pkMorph path'),800,8);   /* a play that begins here or later: the row's outline has melted into the group before the cover lifts */
     await reach('plan card');
     await sleep(900);
     if(HOLD==='plan'){await pout();return settle()}

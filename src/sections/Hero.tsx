@@ -3,6 +3,7 @@ import { Arrow } from '../components/icons';
 import { guests } from '../data/site';
 import { engine } from '../engine/handle';
 import Roundtable from './hero/Roundtable';
+import { INTRO } from './hero/roles';
 
 /** The link field. A product link opens the canvas demo with it; an empty field opens "what are we making?". */
 function LinkField() {
@@ -34,7 +35,7 @@ function LinkField() {
 
 export default function Hero() {
   return (
-    <section className="hero" id="home" data-show="6" data-spin="d">
+    <section className="hero" id="home" data-show="6" data-spin="d" data-intro={INTRO === 'off' ? undefined : INTRO}>
       <div className="copy">
         <h1>
           Your AI content team,

@@ -2,6 +2,7 @@
    --u is one pixel of that frame. Roundtable.tsx moves every piece; here is only its size and look. */
 .journey .hero[data-show='6']{--u:max(min(100vw/1440,max(680px,100svh)/820),.58px);display:block;padding:0}
 .journey .hero[data-show='6'][data-spin=d]{height:390svh;overflow:visible;overflow-x:clip}   /* held for 290: GO, MAP and CREW in Roundtable.tsx; then it leaves */
+@media (min-width:761px){.journey .hero[data-show='6'][data-spin=d][data-intro]{height:520svh}}   /* and for 130 more, the introduction beside the table: SIDE in hero/roles.tsx */
 .journey .hero[data-show='6'] .pos{display:none}
 .journey .hero[data-show='6'] .copy{position:absolute;z-index:3;left:0;right:0;top:calc(var(--u)*105);width:auto;max-width:none;margin:0;text-align:center;pointer-events:none}
 .journey .hero[data-show='6'] .copy h1{font-size:calc(var(--u)*100);line-height:1;letter-spacing:-.07em;font-weight:600}
@@ -174,3 +175,45 @@
   .syNote{max-width:300px;font-size:13.5px}
 }
 @media (prefers-reduced-motion:reduce){.syStop span,.syPulse{transition:none}}
+
+/* the introduction beside the table (hero/roles.tsx): the table has moved to the left (Roundtable.tsx) and one role at a
+   time stands on the right; Roundtable.tsx puts the block there. data-kind=line: the words in the clear, joined to their
+   owner by a thin line (.rtLead); data-kind=says: one large line in their own voice, in a glass bubble. The others at the
+   table stand back a little meanwhile (.dim). A phone has no room beside its table */
+.rtFig{transition:filter .3s}
+.rtPiece.dim .rtFig{filter:opacity(.5) saturate(.75)}
+.rtLead{position:absolute;z-index:205;left:0;top:0;width:100%;height:100%;overflow:visible;visibility:hidden;pointer-events:none}
+.rtLead path{fill:none;stroke:color-mix(in srgb,var(--ink) 32%,transparent);stroke-width:1.2;stroke-dasharray:1}
+.rtLead circle{fill:var(--ink)}
+.rtIntro{position:absolute;z-index:210;left:0;top:0;box-sizing:border-box;width:calc(var(--u)*374);visibility:hidden;font-family:var(--studio-font);text-align:left;color:var(--ink);word-spacing:0;will-change:transform,opacity}
+.rtIntro p,.rtIntro ul{margin:0;padding:0;list-style:none}
+.rtIntro button{margin:0;border:0;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rtIntro button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.rtIntro svg{flex:none;display:block;width:max(14px,calc(var(--u)*17));height:max(14px,calc(var(--u)*17));fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rtIntroCount{display:block;font-size:max(12px,calc(var(--u)*15));line-height:1.2;font-weight:600;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--ink) 50%,transparent)}
+.rtIntro[data-kind=line] .rtIntroName{margin-top:calc(var(--u)*9);font-size:max(28px,calc(var(--u)*55));line-height:1.02;font-weight:600;letter-spacing:-.058em;text-wrap:balance}
+.rtIntro[data-kind=line] .rtIntroName.long{font-size:max(24px,calc(var(--u)*43));line-height:1.04}
+.rtIntro .rtIntroDoes{margin-top:calc(var(--u)*15);font-size:max(15px,calc(var(--u)*24));line-height:1.24;font-weight:500;letter-spacing:-.032em;color:color-mix(in srgb,var(--ink) 85%,transparent);text-wrap:balance}
+.rtIntro .rtIntroTags{display:flex;flex-wrap:wrap;gap:max(6px,calc(var(--u)*8));margin-top:calc(var(--u)*23)}
+.rtIntroTags li{display:flex;align-items:center;height:max(30px,calc(var(--u)*38));padding:0 max(12px,calc(var(--u)*15));border-radius:99px;background:color-mix(in srgb,var(--ink) 7%,var(--paper));font-size:max(12px,calc(var(--u)*15));font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.rtIntro .rtIntroNext{display:inline-flex;align-items:center;gap:max(8px,calc(var(--u)*11));height:max(40px,calc(var(--u)*50));margin-top:calc(var(--u)*28);padding:0 max(16px,calc(var(--u)*19)) 0 max(18px,calc(var(--u)*23));border-radius:99px;background:#111113;color:#fff;font-size:max(13px,calc(var(--u)*16));font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.rtIntroNext svg{stroke:#d6fd70}
+[data-theme=dark] .rtIntro .rtIntroNext{background:var(--lime);color:#111113}
+[data-theme=dark] .rtIntroNext svg{stroke:#111113}
+/* in their own voice: frosted glass, as the plates at the table (.rtWho); its tail points at the table */
+.rtIntroSays{--glass:#ffffffd9;--tail:#fff;--hair:#00000014;--shine:#ffffffa6;position:relative;box-sizing:border-box;display:flex;align-items:center;padding:calc(var(--u)*29) calc(var(--u)*30) calc(var(--u)*32);border-radius:calc(var(--u)*32);
+  background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:inset 0 0 0 .5px var(--shine),0 0 0 .5px var(--hair),0 2px 6px #0000000f,0 26px 50px -18px #00000047}
+.rtIntroSays:before{content:'';position:absolute;left:calc(var(--u)*-12);top:calc(var(--u)*53);width:calc(var(--u)*27);height:calc(var(--u)*27);border-radius:calc(var(--u)*7);background:var(--tail);rotate:45deg;box-shadow:-.5px .5px 0 0 var(--hair)}
+[data-theme=dark] .rtIntroSays{--glass:#3a3a3cb8;--tail:#2b2b2c;--hair:#00000059;--shine:#ffffff24}
+.rtIntro .rtIntroSays p{position:relative;font-size:max(20px,calc(var(--u)*36));line-height:1.1;font-weight:600;letter-spacing:-.05em;text-wrap:balance}
+.rtIntroRow{display:flex;align-items:center;gap:max(8px,calc(var(--u)*11));margin:calc(var(--u)*17) 0 0 calc(var(--u)*6)}
+.rtIntroRow img{flex:none;display:block;width:auto;max-width:none;height:max(40px,calc(var(--u)*59))}
+.rtIntroRow>div{flex:1;min-width:0}
+.rtIntro[data-kind=says] .rtIntroName{font-size:max(15px,calc(var(--u)*21));line-height:1.2;font-weight:600;letter-spacing:-.035em;white-space:nowrap}
+.rtIntro[data-kind=says] .rtIntroName.long{font-size:max(12.5px,calc(var(--u)*17.5));letter-spacing:-.04em}   /* on one line beside the keys, like the others */
+.rtIntroKeys{flex:none;display:flex;gap:max(6px,calc(var(--u)*8))}
+.rtIntroKeys button{display:grid;place-items:center;width:max(34px,calc(var(--u)*38));height:max(34px,calc(var(--u)*38));padding:0;border-radius:50%;background:color-mix(in srgb,var(--ink) 7%,var(--paper));color:var(--ink)}
+.rtIntroKeys button.go{background:#111113;color:#d6fd70}
+[data-theme=dark] .rtIntroKeys button.go{background:var(--lime);color:#111113}
+@media (max-width:760px){.rtIntro,.rtLead{display:none}}
+@media (prefers-reduced-motion:reduce){.rtFig{transition:none}}

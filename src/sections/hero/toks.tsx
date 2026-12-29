@@ -23,7 +23,8 @@ const POSTS = ([
   [8, 'slowmornings', 'do not disturb', '#sundayreset', 2100000],
   [5, 'paper.cuts', 'we have something to tell you', '#announcement', 960000]
 ] as const).map(([id, by, says, tags, views]) => ({ id, by, says, tags, views: templateLibrary.find(([t]) => t === id)?.[2] ?? views }));
-type Post = (typeof POSTS)[number];
+/* a library post, or one that is given to PostOverlay with its own picture */
+type Post = { id: number; by: string; says: string; tags: string; views: number; img?: string };
 const N = POSTS.length;
 /* the wall: nine lanes of four posts each */
 const LANES = Array.from({ length: 9 }, (_, i) => [0, 7, 4, 1].map(j => (i * 3 + j) % N));
@@ -45,7 +46,7 @@ function PostDetails({ post, avatar = false }: { post: Post; avatar?: boolean })
   return (
     <>
       <span className="tkRail">
-        {avatar && <span className="postAvatar" style={{ backgroundImage: 'url(' + files['cover' + post.id] + ')' }} />}
+        {avatar && <span className="postAvatar" style={{ backgroundImage: 'url(' + (post.img ?? files['cover' + post.id]) + ')' }} />}
         <span className={'tkAct' + (post.id % 3 === 2 ? ' liked' : '')}><Icon d={ICONS.like} /><b>{likes}</b></span>
         <span className="tkAct"><Icon d={ICONS.comment} /><b>{comments}</b></span>
         <span className="tkAct"><Icon d={ICONS.share} /><b>{shares}</b></span>
@@ -58,8 +59,11 @@ function PostDetails({ post, avatar = false }: { post: Post; avatar?: boolean })
   );
 }
 
-export function PostOverlay({ id }: { id: number }) {
-  const post = POSTS.find(p => p.id === id);
+/** The overlay of the library post for clip `id`, or of a post that is `given` instead of looked up (the research wall's
+    posts about what is promoted): its own picture is the avatar, and `id` is then only its number, which makes its
+    counts and its heart a little different from the next one's. */
+export function PostOverlay({ id, given }: { id: number; given?: Required<Omit<Post, 'id'>> }) {
+  const post: Post | undefined = given ? { ...given, id } : POSTS.find(p => p.id === id);
   return post ? <span className="postOverlay" aria-hidden="true"><PostDetails post={post} avatar /></span> : null;
 }
 

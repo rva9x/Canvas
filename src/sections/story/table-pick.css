@@ -1,24 +1,28 @@
-/* The two questions at the meeting table (TablePick.tsx): one of the crew asks in a speech bubble, the lamp in the
-   middle of the table shows three answers as a hologram, three keys of light over the wood. Afterwards what was chosen
-   stands on the table as things of silver wire, and both answers are shown again in the sheet.
-   Nothing here may stand in front of one of the crew: the bubble keeps to the band over the heads, the keys are low and
-   keep to the table top (between its far rim and the lamp), the table carries thin wire.
-   The lamp, its beam and its spill are the hologram's own (.hoPad, .hoBeam, .hoSpill in story.css), and so are the way
-   a pane of light opens (hoOpen) and the edge it has. */
+/* What is promoted, at the meeting table (TablePick.tsx): one of the crew asks in a speech bubble, and the three
+   stand on the table as on a turntable: the headphones, the phone and Blue. One is in the middle, large, held by the
+   lamp's light; the two others stand left and right of it, smaller and paler. Until the visitor has chosen the ring
+   turns by itself; a press on one of them takes it. The thing is shown again in the sheet.
+   Nobody's face may be covered: the bubble keeps to the band over the heads, the one in the middle stands in the gap
+   between the two who sit behind the lamp, and the two at the sides are low enough to stay on the table.
+   The lamp, its beam and its spill are the hologram's own (.hoPad, .hoBeam, .hoSpill in story.css). */
 
-/* the engine's own button is put away while the crew asks in its place */
+/* the engine's own button is put away while the thing stands in its place */
 #tour .r0 .tableLink.whoOff {display:none}
-/* the crew's own lines wait while a question is up: the one who asks would speak over its own question */
-#tour .room.whoAsking .member .bubble {visibility:hidden}
+/* the crew's own lines wait while the question is up: the one who asks would speak over its own question */
+#tour .room.whoAsking:not(.whoHeard) .member .bubble {visibility:hidden}
+/* not a line the visitor asked for (a press on one of the crew, or a knock on the glass): for that long the question makes way, it stands in the same band */
+#tour .room.whoHeard .whoSay {visibility:hidden}
+/* (only the line that is being said: one the engine was saying unseen must not be seen going out) */
+#tour .room.whoAsking .member:not(.talking) .bubble {visibility:hidden}
 /* and when they come back, a line that is half said already comes in softly */
 #tour .room.whoBack .member .bubble {animation:whoShine .3s}
+@keyframes whoShine {from {opacity:0}}
 
 /* ---- in the room ---- */
 #tour .whoTalk {
   position:absolute;inset:0;z-index:6;pointer-events:none;
   font:510 clamp(11.5px,1.31cqw,21px)/1.35 var(--studio-font);letter-spacing:-.012em;color:#202125;
 }
-#tour .whoTalk[inert] :is(.whoKey,.whoChip,.whoKept,.whoLit,.whoObj) {pointer-events:none}
 
 /* the question: a bubble in the crew's own bubble look (#tour .room .puppet.talking .bubble, studio.css), just over
    whoever puts it, a little larger than their small talk. --x: where the speaker sits; --t: how far the bubble leans
@@ -34,343 +38,113 @@
   border:.42em solid transparent;border-top-color:#fff;border-bottom:0;
 }
 
-/* the lamp, a little this side of the middle of the table: the keys float between it and the far rim */
+/* the lamp, a little this side of the middle of the table */
 #tour .whoStage {
   position:absolute;z-index:1;left:50%;top:70.6%;translate:-50% -100%;width:15em;height:6em;
   font:clamp(9.5px,1.42cqw,30px)/1 var(--studio-font);
 }
 #tour .whoStage > i {pointer-events:none;transition:opacity .3s,box-shadow .3s}
+/* its light goes up round the thing */
 #tour .whoStage .hoBeam {
   width:15em;height:4.3em;clip-path:polygon(4% 0,96% 0,54.4% 100%,45.6% 100%);
   background:radial-gradient(ellipse 52% 118% at 50% 100%,#ffffffc9,#ffffff5c 46%,#fff0);
 }
-/* while it shows the keys its light goes to them (.whoFan), not straight up. (The beam's own animation, hoLight in
-   story.css, is on its opacity and wins over a plain rule: it is taken off here, and the rule made to hold) */
-#tour .whoTalk.asking .hoBeam,.journey:not(.stServed) #tour .whoStage .hoBeam {opacity:0!important;animation:none}
+.journey:not(.stServed) #tour .whoStage .hoBeam {opacity:0!important;animation:none}
 /* and the lamp itself is alight */
-.stServed #tour .whoTalk.asking .hoPad {box-shadow:0 .1em 0 #9aa1ac,0 .34em .45em -.08em #2a1e145c,0 -.06em .8em .12em #fff}
+.stServed #tour .whoStage .hoPad {box-shadow:0 .1em 0 #9aa1ac,0 .34em .45em -.08em #2a1e145c,0 -.06em .8em .12em #fff}
 
-/* ---- the hologram: three keys of light over the table ----
-   --lift: how high the row floats over the lamp's place. --edge: the line of light round a key. --fall, --fall-on: the
-   light a key throws down on the wood, at rest and under the pointer; --drop: the shadow of the one that turned solid */
-#tour .whoHolo {
-  --lift:1.72em;--edge:1.5px;--fall:0 .55em 1em -.2em #ffffffb3;--fall-on:0 .7em 1.3em -.2em #ffffffe6;--drop:0 .7em 1.1em -.45em #1f2c4a85;
-  position:absolute;left:50%;bottom:var(--lift);translate:-50% 0;width:max-content;perspective:46em;perspective-origin:50% 100%;
+/* ---- the three on the table ----
+   Each is a button without a face: its picture is a square with the thing standing 86% down it (kind.ts), and that
+   point is put on the middle of the lamp. From there the ring carries it (TablePick.tsx writes the numbers, on every
+   frame of a turn): --x, --y: where it stands, in hundredths of the room's width; --s: how large; --o: how much of it
+   is seen; --lit: how far it is in the lamp's light (1: in the middle, floating; 0: standing on the table).
+   --side: the square, in the room's width; the thing itself is about seven tenths of it. Only the thing answers to
+   the pointer, not the empty corners of its square: those reach over the crew, who are buttons themselves. */
+#tour .whoLit {
+  --side:13.4cqw;
+  position:absolute;left:50%;bottom:calc(.62em - var(--side) * .14);width:var(--side);height:var(--side);margin-left:calc(var(--side) / -2);
+  padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;pointer-events:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  transform-origin:50% 86%;transform:translate(calc(var(--x,0) * 1cqw),calc(var(--y,0) * 1cqw)) scale(var(--s,1));
+  opacity:var(--o,1);transition:opacity .2s;will-change:transform,opacity;
 }
-/* the light on the wood under them */
-#tour .whoHolo:before {
-  content:"";position:absolute;left:-4%;right:-4%;top:46%;height:3.1em;border-radius:50%;
-  background:radial-gradient(closest-side,#ffffffb8,#ffffff3d 62%,#fff0);
+/* one at the side, under the pointer: it is seen whole, it can be taken */
+@media (hover:hover) {#tour .whoLit:hover {opacity:1}}
+#tour .whoLit:focus-visible {opacity:1}
+#tour .whoLit:before {content:"";position:absolute;inset:15% 15% 13%;border-radius:1em;pointer-events:auto}
+#tour .whoLit[data-thing=app]:before {inset:15% 31% 13%}
+/* Blue is smaller in his square than the other two (he is as wide as he is tall, and the rooms he travels through are narrow): on the lamp he is as large as they are */
+#tour .whoLit[data-thing=person] {--side:14.6cqw}
+#tour .whoLit[data-thing=person]:before {inset:21% 19% 13%}
+#tour .whoTalk[inert] .whoLit:before {pointer-events:none}
+/* what the jump moves (TablePick.tsx): from the thing's foot. Out of the lamp's light a thing is paler: less colour,
+   a little lighter and flatter, but solid (seen through, the wood would show in it); under the pointer it is as it is */
+#tour .whoJump {
+  display:block;width:100%;height:100%;transform-origin:50% 86%;pointer-events:none;transition:scale .3s var(--swing);
+  filter:saturate(calc(.56 + .44 * var(--lit,1))) brightness(calc(1.09 - .09 * var(--lit,1))) contrast(calc(.87 + .13 * var(--lit,1)));
 }
-/* the light from the lamp up to them: a fan that begins behind the glass, so that it is seen through the keys, wide
-   and faint there and brightest at the lamp, where it ends (.62em: the middle of the lamp) */
-#tour .whoFan {
-  position:absolute;left:8%;right:8%;top:38%;bottom:calc(.62em - var(--lift));
-  clip-path:polygon(0 0,100% 0,calc(50% + .9em) 100%,calc(50% - .9em) 100%);
-  background:linear-gradient(#fff0,#ffffff3d 34%,#ffffff94 72%,#fffffff5);
-  -webkit-mask-image:linear-gradient(90deg,#0000,#000 26%,#000 74%,#0000);mask-image:linear-gradient(90deg,#0000,#000 26%,#000 74%,#0000);
+#tour .whoLit:focus-visible .whoJump {filter:none}
+@media (hover:hover) {#tour .whoLit:hover .whoJump {filter:none}}
+/* the picture: in the light it floats, a slow breath that begins and ends where the thing is; on the table it stands */
+#tour .whoLit img {
+  display:block;width:100%;height:100%;max-width:none;pointer-events:none;transform-origin:50% 86%;
+  filter:drop-shadow(0 .5cqw .45cqw #2f271933);animation:whoHover 6.4s infinite ease-in-out;
 }
-/* the row leans back a little, as a thing that floats over a table does; under a mouse it turns towards it (--px, --py) */
-#tour .whoKeys {
-  position:relative;display:flex;align-items:center;gap:.46em;
-  font:600 clamp(11px,1.34cqw,22px)/1 var(--studio-font);letter-spacing:-.02em;word-spacing:.16em;color:#16171a;
-  transform:rotateX(calc(7deg - var(--py,0) * 4deg)) rotateY(calc(var(--px,0) * 5deg));transform-origin:50% 100%;transform-style:preserve-3d;
-  transition:transform .7s cubic-bezier(.2,.75,.25,1);
-  animation:whoBob 5.2s infinite alternate ease-in-out;
-}
-/* a wide room: the middle key stands over the lamp, whatever the widths of the other two (the row would be centred as
-   a whole, and the light's point a little beside the key it lights) */
-@container (min-width:887px) {
-  #tour .whoKeys {display:grid;grid-template-columns:1fr auto 1fr}
-  #tour .whoKeys > .whoKey:nth-last-child(3) {justify-self:end}
-  #tour .whoKeys > .whoKey:last-child {justify-self:start}
-}
-/* it floats: up and down a little, and turning slowly from side to side, as the hologram's own pane does (hoFloat);
-   it holds still under the pointer */
-@keyframes whoBob {from {translate:0 .05em;rotate:y -3deg} to {translate:0 -.07em;rotate:y 3deg}}
-@media (hover:hover) {#tour .whoKeys:hover {animation-play-state:paused}}
-/* a key: a pane of light with a picture and a word. It has to read as a button: a shape of its own, an edge, its light
-   on the wood; it comes up under the pointer and gives when pressed */
-#tour .whoKey {
-  position:relative;flex:none;display:flex;align-items:center;gap:.44em;height:2.35em;padding:0 1em 0 .8em;border:0;border-radius:.9em;
-  background:none;color:inherit;font:inherit;letter-spacing:inherit;word-spacing:inherit;white-space:nowrap;cursor:pointer;pointer-events:auto;
-  touch-action:manipulation;-webkit-tap-highlight-color:transparent;transform-style:preserve-3d;
-  transition:scale .3s var(--swing),translate .3s var(--swing),opacity .2s,color .14s;
-}
-/* the pane: glass that is seen through, the table and the lamp's light behind it blurred (a frosted surface, so it may
-   shade). Its edge is a line of light, and what it throws on the wood is light too: only solid things cast a shadow.
-   (Every state lists the same four shadows, two inside and two outside, so that one fades into the other; and a state
-   changes the colour under the glass's shading, not the shading, for the same reason) */
-#tour .whoKey:before {
-  content:"";position:absolute;inset:0;border-radius:inherit;
-  background:linear-gradient(#f8fbff99,#f3f7ff4d 55%,#eaf2ff8c);
-  box-shadow:inset 0 0 0 var(--edge) #ffffffd1,inset 0 -.18em .36em #ffffffe6,0 0 .28em #ffffffbf,var(--fall);
-  backdrop-filter:blur(12px) brightness(1.1) saturate(1.2);-webkit-backdrop-filter:blur(12px) brightness(1.1) saturate(1.2);
-  transition:box-shadow .2s,background-color .2s;
-}
-/* a finger gets 44 px of height on a key that is lower than that */
-#tour .whoKey:after {content:"";position:absolute;inset:min(0px,calc((100% - 44px) / 2)) -2px}
-/* its picture and its word stand a little off the glass */
-#tour .whoKey > * {position:relative;transform:translateZ(.5em)}
-#tour .whoIco {flex:none;width:1.12em;height:1.12em}
-#tour .whoIco svg {position:absolute;inset:0;width:100%;height:100%;transition:opacity .14s,scale .26s var(--swing)}
-#tour .whoIco svg + svg {opacity:0;scale:.3}
-#tour .whoKey b {font-weight:inherit}
-@media (hover:hover) {
-  #tour .whoKey:hover {scale:1.04;translate:0 -.05em}
-  #tour .whoKey:hover:before {background-color:#ffffffeb;box-shadow:inset 0 0 0 var(--edge) #fff,inset 0 -.18em .36em #fff0,0 0 .4em #ffffffe6,var(--fall-on)}
-}
-#tour :is(.whoKey,.whoChip):focus-visible {outline:2px solid #0071e3;outline-offset:3px}
-#tour .whoKey:active {scale:.96;translate:0 .05em;transition-duration:.07s}
-/* the one that was pressed turns solid: black, its word in lime and a tick for its picture, and now it has a shadow.
-   Then it sinks back into the lamp (the last .16 s of HOLD in TablePick.tsx). The other two go out like a line of light */
-#tour .whoKey.yes {color:#d6fd70;scale:1.05}
-#tour .whoKey.yes:before {background:#151517;box-shadow:inset 0 0 0 var(--edge) #fff0,inset 0 -.18em .36em #fff0,0 0 .28em #fff0,var(--drop);backdrop-filter:none;-webkit-backdrop-filter:none}
-#tour .whoKey.yes .whoIco svg {opacity:0;scale:.3}
-#tour .whoKey.yes .whoIco svg + svg {opacity:1;scale:1}
-@keyframes whoSink {to {opacity:0;transform:translate(calc((1 - var(--i)) * 3.2em),1.5em) scale(.3,.05)}}
-#tour .whoKey.no {scale:1 .04;opacity:0;pointer-events:none;transition:scale .17s cubic-bezier(.3,.7,.3,1),opacity .16s .12s}
-#tour .whoKey.no:before {background-color:#fff}
-#tour .whoKey.no > * {opacity:0}
-/* the first answer, kept beside the second question's keys: solid, as it was when pressed, and small, off the end of
-   the row (the row stays over the lamp). It asks the first again */
-#tour .whoChip {
-  position:absolute;right:calc(100% + .5em);top:50%;margin-top:-.95em;display:grid;place-items:center;width:1.9em;height:1.9em;padding:0;border:0;border-radius:50%;
-  background:#151517;color:#d6fd70;font:inherit;cursor:pointer;pointer-events:auto;touch-action:manipulation;
-  box-shadow:0 .6em 1em -.45em #1f2c4a85;transition:scale .3s var(--swing);
-}
-#tour .whoChip:after {content:"";position:absolute;inset:min(0px,calc((100% - 44px) / 2))}
-#tour .whoChip svg {width:1em;height:1em}
-@media (hover:hover) {#tour .whoChip:hover {scale:1.08}}
-#tour .whoChip:active {scale:.94;transition-duration:.07s}
+@keyframes whoHover {25% {translate:0 calc(var(--lit,1) * -.2cqw);rotate:calc(var(--lit,1) * 1.1deg)} 75% {translate:0 calc(var(--lit,1) * .12cqw);rotate:calc(var(--lit,1) * -1.1deg)}}
+@media (hover:hover) {#tour .whoLit:hover .whoJump {scale:1.05}}
+#tour .whoLit:active .whoJump {scale:.97;transition-duration:.08s}
+#tour .whoLit:focus-visible {outline:none}
+#tour .whoLit:focus-visible:before {outline:2px solid #0071e3;outline-offset:2px}
 
-/* switched on with the lamp (.stServed), and again with each new question: the question is said, the fan of light
-   comes on, and the keys open out of it one after the other, each from a line of light (hoOpen, story.css) */
-.journey:not(.stServed) #tour :is(.whoSay,.whoHolo) {opacity:0}
+/* what the one in the middle is: one word on the table, under the lamp, black with the word in lime. It comes in
+   again with each one, a moment after the ring has begun to turn */
+#tour .whoName {
+  position:absolute;left:50%;top:calc(100% + .42em);z-index:40;translate:-50% 0;
+  padding:.3em .86em .34em;border-radius:99px;background:#151517;color:#d6fd70;
+  font:560 clamp(10px,1.06cqw,17px)/1.2 var(--studio-font);letter-spacing:-.008em;white-space:nowrap;pointer-events:none;
+  animation:whoNamed .34s .16s var(--swing) backwards;
+}
+@keyframes whoNamed {from {opacity:0;scale:.6}}
+
+/* switched on with the lamp (.stServed): the question is said, and the three jump up, the one in the middle first */
+.journey:not(.stServed) #tour :is(.whoSay,.whoLit,.whoName) {opacity:0}
 .stServed #tour .whoSay {animation:whoPop .46s .08s var(--swing) backwards}
 @keyframes whoPop {from {opacity:0;transform:translateY(.8em) scale(.4)}}
-.stServed #tour .whoHolo:before {animation:whoShine .5s .1s backwards}
-/* (the light's slow breathing waits at its first value under the coming on, which ends there: no step between them) */
-.stServed #tour .whoFan {animation:hoLight 3.4s .5s infinite alternate ease-in-out backwards,whoShine .4s .1s backwards}
-@keyframes whoShine {from {opacity:0}}
-/* (backwards, not both: once open, a key's own state decides how it looks) */
-.stServed #tour :is(.whoKey,.whoChip) {animation:hoOpen .62s calc(.16s + var(--i,0) * .08s) backwards}
-.stServed #tour .whoKey.yes {animation:whoSink .16s .3s cubic-bezier(.5,0,.9,.4) forwards}
-/* while it is still a line it is light and nothing else: the glass is white, and its picture and word come when it has opened */
-.stServed #tour .whoKey:before {animation:whoLine .62s calc(.16s + var(--i,0) * .08s) backwards}
-@keyframes whoLine {0%,40% {background-color:#fff}}
-.stServed #tour .whoKey > * {animation:whoInk .62s calc(.16s + var(--i,0) * .08s) backwards}
-@keyframes whoInk {0%,40% {opacity:0}}
+.stServed #tour .whoLit {animation:whoRise .56s .14s var(--swing) backwards}
+.stServed #tour .whoLit[aria-pressed=false] {animation-delay:.3s}
+@keyframes whoRise {from {opacity:0;scale:.12;translate:0 5%}}
 
-/* ---- the second question: three things ----
-   Its answers are things, not words. The lamp holds one of them up, large, in the gap between the two who sit behind
-   it; the other two stand small and faint on the wood either side of the lamp (Yiru drew the four places). A press on
-   one of those two brings it up, and the one that was up takes its place; a press on the one that is up, or on its
-   name under the lamp, chooses it.
-   Everything is measured from the middle of the lamp (.62em over the stage's foot) in hundredths of the room's width,
-   as the crew is. --high: how far over the lamp the foot of the one that is held up floats; --far, --low: where the
-   feet of the other two are, to the side and up the table; --side: how small those two are; --k: all three a little
-   larger in a small room, where the crew is larger against the room too. --w, --h: a thing's own size when it is held
-   up (TablePick.tsx). --x, --y, --s: where a thing is and how large, by its place (data-at: l, m, r) */
-#tour .whoHolo.whoPick {
-  --k:1;--high:6.25cqw;--far:9.85cqw;--low:1.13cqw;--side:.58;--pad:5.2cqw;--glide:cubic-bezier(.3,1.2,.4,1);
-  left:50%;bottom:.62em;width:0;height:0;translate:none;perspective:none;
-}
-#tour .whoHolo.whoPick:before {display:none}
-/* the lamp's light goes up to the one it holds */
-#tour .whoRay {
-  position:absolute;left:calc(var(--far) * -.49);bottom:0;width:calc(var(--far) * .98);height:calc(var(--high) + .25cqw);pointer-events:none;
-  clip-path:polygon(0 0,100% 0,64% 100%,36% 100%);background:linear-gradient(#fff0,#ffffff80 50%,#fffffff5);
-  -webkit-mask-image:linear-gradient(90deg,#0000,#000 20%,#000 80%,#0000);mask-image:linear-gradient(90deg,#0000,#000 20%,#000 80%,#0000);
-}
-/* and a little of it lies on the wood where the other two stand */
-#tour .whoGlow {
-  position:absolute;bottom:calc(var(--low) - var(--pad) * .125);width:var(--pad);height:calc(var(--pad) * .25);margin-left:calc(var(--pad) * -.5);border-radius:50%;pointer-events:none;
-  background:radial-gradient(closest-side,#ffffffd9,#ffffff59 62%,#fff0);
-}
-#tour .whoGlow[data-at=l] {left:calc(var(--far) * -1)}
-#tour .whoGlow[data-at=r] {left:var(--far)}
-/* one is chosen: the two on the wood go out, and their light with them */
-#tour .whoPick.done .whoGlow {opacity:0;transition:opacity .18s}
-/* a thing: a button without a face, its foot on the middle of the lamp and moved from there to its place. Under a
-   mouse the three shift a little against each other (--px, --py), the one that is up the most: it is the nearest.
-   --up: one of the two on the wood comes up a little under the pointer; --press: any of them gives when pressed */
-#tour .whoObj {
-  --x:0cqw;--y:calc(var(--high) * -1);--s:1;--par:.5em;--hh:calc(var(--h) * var(--k) * 1cqw);
-  position:absolute;z-index:1;left:0;bottom:0;width:calc(var(--w) * var(--k) * 1cqw);height:var(--hh);margin-left:calc(var(--w) * var(--k) * -.5cqw);padding:0;border:0;border-radius:.8em;
-  background:none;color:inherit;font:inherit;cursor:pointer;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
-  transform-origin:50% 100%;
-  translate:calc(var(--x) + var(--px,0) * var(--par)) calc(var(--y) + var(--up,0em) + var(--py,0) * var(--par) * .4);scale:calc(var(--s) * var(--press,1));
-  transition:translate .52s var(--glide),scale .52s var(--glide),opacity .3s;
-}
-#tour .whoObj[data-at=m] {z-index:2}
-#tour .whoObj:not([data-at=m]) {--y:calc(var(--low) * -1);--s:var(--side);--par:.18em;opacity:.5}
-#tour .whoObj[data-at=l] {--x:calc(var(--far) * -1)}
-#tour .whoObj[data-at=r] {--x:var(--far)}
-/* a finger gets 44 px each way, also on the two that are drawn small */
-#tour .whoObj:after {content:"";position:absolute;inset:min(0px,calc((100% - 44px / var(--s)) / 2))}
-#tour .whoPic {display:block;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 .28em .34em #2f271930)}
-#tour .whoPic img {display:block;width:100%;height:100%;max-width:none;object-fit:contain}
-/* the one that is held up floats: a slow breath that begins and ends where the thing is, so that one which has just
-   come up does not start with a jerk */
-#tour .whoObj[data-at=m] .whoPic {animation:whoHover 6.4s infinite ease-in-out}
-@keyframes whoHover {25% {translate:0 -.16em;rotate:1.2deg} 75% {translate:0 .1em;rotate:-1.2deg}}
-/* the phone is only its screen: its case is drawn round it, and it is held a little turned, as in the product's own picture of it */
-#tour .whoObj[data-kind=app] .whoPic {
-  box-sizing:border-box;border:calc(var(--hh) * .022) solid #101012;border-radius:19% / 9.3%;background:#151516;
-  box-shadow:0 0 0 calc(var(--hh) * .006) #c1c1c4,calc(var(--hh) * -.016) calc(var(--hh) * .007) 0 calc(var(--hh) * .004) #202022;
-  transform:perspective(calc(var(--hh) * 5)) rotateY(-13deg) rotateX(-7deg) rotateZ(5deg);
-}
-#tour .whoObj[data-kind=app] .whoPic img {object-fit:cover;border-radius:16% / 7.6%}
-@media (hover:hover) {
-  #tour .whoObj:not([data-at=m]):hover {--up:-.3em;opacity:.95}
-  #tour .whoObj[data-at=m]:hover {--s:1.05}
-}
-#tour .whoObj:focus-visible {outline:2px solid #0071e3;outline-offset:3px;opacity:1}
-#tour .whoObj:active {--press:.96;transition-duration:.08s,.08s,.3s}
-/* chosen: the one that is up swells a little and dives into the lamp (the last of HOLD in TablePick.tsx, as a pressed
-   key sinks); the other two go out where they stand */
-#tour .whoObj.yes {--s:1.07}
-#tour .whoObj.no {--s:calc(var(--side) * .6);opacity:0;pointer-events:none;transition:scale .2s,opacity .18s}
-/* the question comes up: the three grow out of the lamp one after the other, each to its place (--n: its number,
-   which it keeps when it changes places: a changed delay would move an animation that is still running) */
-.stServed #tour .whoObj {animation:whoGrow .62s calc(.12s + var(--n,0) * .07s) var(--swing) backwards}
-@keyframes whoGrow {from {opacity:0;translate:0 0;scale:.1}}
-.stServed #tour .whoObj.yes {animation:whoDive .17s .29s cubic-bezier(.5,0,.9,.4) forwards}
-@keyframes whoDive {to {opacity:0;translate:0 0;scale:.08}}
-.stServed #tour .whoRay {animation:hoLight 3.4s .5s infinite alternate ease-in-out backwards,whoShine .4s .1s backwards}
-.stServed #tour .whoGlow {animation:whoShine .5s .3s backwards}
-
-/* under the lamp, on this side of it: the name of the one it holds up, a key of the same glass that chooses it. It is
-   level and still: it lies on the table's edge. The first answer's chip keeps its place beside it. A little smaller
-   than the first question's keys, so that key and chip stay clear of the two who sit in front */
-#tour .whoKeys.whoUnder {
-  position:absolute;left:0;top:1.17cqw;display:flex;width:max-content;translate:-50% 0;transform:none;animation:none;
-  font-size:clamp(10.5px,1.1cqw,18px);
-}
-/* it lies over wood, not over the lamp's light as the first question's keys do: more white under the glass, or it
-   would be a brown key (the pressed one is black, and under the pointer it is whiter still: both rules come before this) */
-#tour .whoName:not(.yes,:hover):before {background-color:#ffffffb8}
-/* its tick comes only when it is pressed, and makes room for itself then */
-#tour .whoName .whoIco {width:0;margin-right:-.44em;transition:width .16s,margin-right .16s}
-#tour .whoName .whoIco svg {left:auto;width:1.12em;opacity:0;scale:.3}
-#tour .whoName.yes .whoIco {width:1.12em;margin-right:0}
-#tour .whoName.yes .whoIco svg {opacity:1;scale:1}
-/* another thing has come up: its name comes with it, quickly, not as a pane that opens out of the lamp again */
-.stServed #tour .whoName.swap {animation:whoSwap .3s backwards}
-.stServed #tour .whoName.swap:before,.stServed #tour .whoName.swap > * {animation:none}
-@keyframes whoSwap {from {opacity:0;transform:translateY(.3em) scale(.94)}}
-/* pressed, it is drawn up into the lamp, which is over it here */
-.stServed #tour .whoName.yes {animation:whoDraw .16s .3s cubic-bezier(.5,0,.9,.4) forwards}
-@keyframes whoDraw {to {opacity:0;transform:translateY(-1.4em) scale(.3,.05)}}
-
-/* what stands on the table once the questions are answered: thin wire. On the lamp what is promoted (also the way to
-   the sheet), left of it who it is for */
-#tour :is(.whoKept,.whoLit) {
-  position:absolute;left:50%;width:4em;height:4.5em;padding:0;border:0;border-radius:.8em;background:none;cursor:pointer;pointer-events:auto;
-  touch-action:manipulation;transition:translate .3s var(--studio-ease);
-}
-#tour .whoLit {--side:6.9em;bottom:.56em;margin-left:-2em}
-/* a little smaller and nearer: it stands clear of the Brain, who sits behind it */
-#tour .whoKept {--side:6em;bottom:-.22em;width:3.6em;height:3.9em;margin-left:-7.2em}
-#tour .whoKept:not(.on) {visibility:hidden}
-/* while the lamp shows the keys the thing on it is not seen. Its picture stays where it is: the traveller jumps from it */
-#tour .whoTalk.asking .whoLit {opacity:0;pointer-events:none}
-#tour :is(.whoKept,.whoLit):is(:hover,:focus-visible) {translate:0 -.24em}
-#tour :is(.whoKept,.whoLit):focus-visible {outline:2px solid #0071e3;outline-offset:2px}
-/* a finger gets 44 px each way where they are smaller than that */
-#tour :is(.whoKept,.whoLit):after {content:"";position:absolute;inset:min(0px,calc((100% - 44px) / 2))}
-/* each picture is a 768 square with its thing in the middle: --foot is how far down the thing stands, and that point is
-   put on the table. Silver on wood: darker than on white glass, with a shadow of its own */
-#tour :is(.whoKept,.whoLit) img {
-  position:absolute;max-width:none;pointer-events:none;
-  filter:contrast(1.25) brightness(.8) drop-shadow(0 .12em .14em #1b25406b);
-  left:50%;bottom:calc((1 - var(--foot)) * var(--side) * -1);width:var(--side);height:var(--side);margin-left:calc(var(--side) / -2);
-  transform-origin:50% calc(var(--foot) * 100%);animation:whoSway 4.8s infinite alternate ease-in-out;
-}
-#tour .whoLit img {animation-delay:-2.1s}
-@keyframes whoSway {from {rotate:-1.5deg} to {rotate:1.5deg}}
-/* where it touches the wood */
-#tour .whoKept:before {
-  content:"";position:absolute;left:50%;bottom:-.22em;width:2.7em;height:.56em;margin-left:-1.35em;border-radius:50%;
-  background:#3a2a1c;opacity:.3;filter:blur(.2em);
-}
-/* the keys have gone back into the lamp: what was chosen comes up out of its light, and the one beside it sets itself
-   down with a tick */
-.journey:not(.stServed) #tour .whoLit {opacity:0}
-.stServed #tour .whoTalk:not(.asking) .whoLit {animation:whoRise .5s .1s var(--swing) backwards}
-.stServed #tour .whoTalk:not(.asking) .hoBeam {animation:hoLight 3.4s .5s infinite alternate ease-in-out backwards,whoShine .4s .1s backwards}
-@keyframes whoRise {from {opacity:0;scale:.2 .2;translate:0 .6em}}
-#tour .whoKept.on img {animation:whoLand .56s .16s backwards,whoSway 4.8s .72s infinite alternate ease-in-out}
-@keyframes whoLand {from {opacity:0;scale:.3 .2} 34% {opacity:1;scale:.94 1.07} 62% {scale:1.04 .97} to {scale:1 1}}
-#tour .whoKept .whoDot {
-  position:absolute;right:.05em;bottom:.05em;display:grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;
-  color:#d6fd70;background:#151517;scale:0;transition:scale .36s var(--swing) .5s;
-}
-#tour .whoKept.on .whoDot {scale:1}
-#tour .whoDot svg {width:.9em;height:.9em}
-
-/* a narrow room: the keys keep a size that can be read, so they carry their word alone, and the first answer's chip
-   is left out (it can still be changed in the sheet, and from the table afterwards) */
-@container (max-width:886px) {
-  #tour .whoIco,#tour .whoChip {display:none}
-  #tour .whoKey {padding:0 .9em}
-  #tour .whoHolo {--lift:1.15em}                               /* larger against the room: a little nearer, clear of the far rim */
-}
-/* a small room (a phone, upright or on its side): the table top is only as high as a key there. The lamp stands where
-   the page's own hologram has it on a phone, the keys are as low as can still be read (a finger still gets 44 px) and
-   float just in front of the lamp, between the table's far rim and the heads of the two who sit in front. Their light
-   stays on the glass and under it, the same under all three: thrown down, it would fall on those two. The row keeps
-   its lean but neither floats nor turns to the pointer: a pixel of that would put a corner on somebody. And the lamp's
-   beam, afterwards, ends at the far rim */
+/* a small room (a phone, upright or on its side): the lamp stands where the page's own hologram has it on a phone,
+   and the thing is a little larger against the room, as the crew is there */
 @container (max-width:560px) {
   #tour .whoStage {top:67.2%}
   #tour .whoStage .hoBeam {width:20cqw;height:4.2cqw}
-  #tour .whoHolo {--lift:.3em;--edge:1px;--fall:0 0 0 #fff0;--fall-on:0 0 0 #fff0;--drop:0 .3em .5em -.25em #1f2c4a85}
-  #tour .whoFan {display:none}
-  #tour .whoHolo:before {left:-3%;right:-3%;top:0;height:100%;background:radial-gradient(closest-side,#ffffff4d 0 68%,#fff0)}
-  #tour .whoKeys {gap:3px;font-size:11px;word-spacing:.1em;transform:rotateX(7deg);animation:none}
-  #tour .whoKey {height:1.8em;padding:0 .5em;border-radius:.75em}
 }
-/* a phone held upright, and a window as narrow: the lamp and its things as small as the hologram was there. The row is
-   on the lamp here too, whatever the room's own width says */
+@container (max-width:620px) {
+  #tour .whoLit {--side:14.6cqw}
+  #tour .whoLit[data-thing=person] {--side:15.8cqw}
+  /* and the three are small things to hit with a finger: the one in the middle answers over most of its square, the
+     two at the sides over theirs and a little more (about 44 px in a room 360 px wide) */
+  #tour .whoLit[aria-pressed=true]:before {inset:8% 8% 6%}
+  #tour .whoLit[aria-pressed=false]:before {inset:-4% -12% -16%}
+  /* the word keeps a size that can be read, which is large against so small a room: as tight as it goes */
+  #tour .whoName {top:calc(100% + .2em);padding:.2em .7em .24em;font-size:9px}
+}
+/* a phone held upright, and a window as narrow: the lamp as small as the hologram was there */
 @media (max-width:660px) {
   #tour .whoStage {font-size:8px;top:67.2%}
   #tour .whoStage .hoBeam {width:20cqw;height:4.2cqw}
   #tour .whoSay {padding:.5em .85em;bottom:68%;font-size:1em}
-  /* (the table is higher in a wider room: the row goes up with it, away from the heads in front) */
-  #tour .whoHolo {--lift:max(2px,1.2cqw - 2.4px);--edge:1px;--fall:0 0 0 #fff0;--fall-on:0 0 0 #fff0;--drop:0 .3em .5em -.25em #1f2c4a85}
-  #tour .whoFan {display:none}
-  #tour .whoHolo:before {left:-3%;right:-3%;top:0;height:100%;background:radial-gradient(closest-side,#ffffff4d 0 68%,#fff0)}
-  #tour .whoKeys {transform:rotateX(7deg);animation:none}
-  #tour .whoKey {height:1.8em}
-  /* the lamp is larger against the room here: its things are not */
-  #tour .whoLit {--side:5.5em}
-  #tour .whoKept {--side:4.7em;width:3em;height:3.2em;margin-left:-6.4em}
-  #tour .whoKept .whoDot {width:1.15em;height:1.15em}
 }
 @media (max-width:620px) and (max-aspect-ratio:4/5) {
   #tour .whoStage {font-size:clamp(8px,2.4vw,11px)}
 }
+/* a phone on its side: the room is small and low at once, and the question's bubble, which keeps a size that can be
+   read, comes down far over the lamp: the thing is smaller there */
 @media (orientation:landscape) and (max-height:540px) {
   [data-room-style="canyon"] #tour .whoStage {font-size:clamp(7.25px,1.94cqw,9.5px)}
   #tour .whoSay {padding:.5em .85em;font-size:1em}
-  /* the smallest phones on their side: the table top is under 20 px high, and the keys have to fit on it */
-  #tour .whoKeys {font-size:clamp(9.5px,2.6cqw,11px)}
-}
-/* the three things in a small room: a little larger against the room, as the crew is there, and the two on the wood
-   less small, so that they can still be told apart. The name stands in two lines: in one it would reach into the two
-   who sit in front */
-@container (max-width:620px) {
-  #tour .whoHolo.whoPick {--k:1.16;--high:5.9cqw;--side:.72;--pad:7cqw}
-  #tour .whoKey.whoName {height:auto;padding:.4em .8em;line-height:1.12}
-  #tour .whoName b {display:grid;justify-items:center}
-}
-/* a phone on its side: the room is small and low at once, and the question's bubble, which keeps a size that can be
-   read, comes down far over the lamp. The one that is held up is smaller and floats nearer the lamp, or its top
-   would be under the bubble */
-@media (orientation:landscape) and (max-height:540px) {
-  #tour .whoHolo.whoPick {--k:.95;--high:4.2cqw;--side:.68;--pad:6cqw}
+  #tour .whoLit {--side:11.6cqw}
+  #tour .whoLit[data-thing=person] {--side:12.6cqw}
 }
 
 /* ---- in the sheet ---- */
@@ -395,15 +169,13 @@
   transition:transform .22s var(--studio-ease),box-shadow .2s,background-color .2s;
 }
 #lightbox.studioSheet .whoCard > * {pointer-events:none}
-/* each kind as a soft rubber toy: a 768 square with the toy in the middle of it (about two thirds of the square), so
+/* each kind as its thing: a 768 square with the thing in the middle of it (about seven tenths of the square), so
    the picture is drawn larger than its place. It leans in a little under the pointer and when it is the one chosen */
 .whoCard .whoThing {position:relative;flex:none;width:76px;height:74px;margin-bottom:6px}
 .whoCard .whoThing img {
   position:absolute;left:50%;top:50%;width:106px;height:106px;margin:-54px 0 0 -53px;max-width:none;
   filter:drop-shadow(0 5px 5px #5a4a3a26);transition:scale .32s var(--swing),rotate .32s var(--swing);
 }
-/* the duck fills more of its square than the other two: a little smaller, so that the three weigh the same */
-.whoCard[data-kind=product] .whoThing img {width:100px;height:100px;margin:-51px 0 0 -50px}
 @media (hover:hover) {#lightbox.studioSheet .whoCard:hover .whoThing img {scale:1.06;rotate:-3deg}}
 #lightbox.studioSheet .whoCard[aria-pressed=true] .whoThing img {scale:1.04}
 .whoCard b {font-weight:inherit;white-space:nowrap}
@@ -425,32 +197,15 @@
 #lightbox.whoSheet[data-who=""] .whoFold {grid-template-rows:0fr;margin-top:0;opacity:0;transition-delay:0s}
 
 @media (prefers-reduced-motion:reduce) {
-  #tour .room.whoBack .member .bubble,#tour .whoSay,#tour .whoHolo:before,#tour .whoFan,#tour .whoKeys,#tour :is(.whoKey,.whoChip),#tour .whoKey:before,#tour .whoKey > *,#tour :is(.whoKept,.whoLit),#tour :is(.whoKept,.whoLit) img,
-  #tour .whoObj,#tour .whoObj .whoPic,#tour .whoRay,#tour .whoGlow {animation:none!important}
+  #tour .room.whoBack .member .bubble,#tour .whoSay,#tour .whoLit,#tour .whoLit img,#tour .whoName {animation:none!important}
   /* each with the selector that declares its transition, or the rule does not win */
-  #tour .whoKeys,#tour .whoKey,#tour .whoKey:active,#tour .whoKey.no,#tour .whoKey:before,#tour .whoIco svg,#tour .whoChip,#tour .whoChip:active,#tour .whoStage > i,#tour :is(.whoKept,.whoLit),#tour .whoKept .whoDot,.whoCard .whoDot,.whoFold,.whoCard .whoThing img,
-  #tour .whoObj,#tour .whoObj:active,#tour .whoObj.no,#tour .whoName .whoIco {transition:none}
-  #tour .whoObj:is(:hover,:active,.yes) {--up:0em;--press:1;--s:1}
-  #tour .whoObj:not([data-at=m]):is(:hover,:active) {--s:var(--side)}
-  #tour .whoKeys {transform:rotateX(7deg)}
-  #tour :is(.whoKey,.whoChip):is(:hover,:active) {scale:1;translate:none}
-  #tour :is(.whoKept,.whoLit):is(:hover,:focus-visible) {translate:none}
+  #tour .whoStage > i,#tour .whoLit,#tour .whoJump,#tour .whoLit:active .whoJump,.whoCard .whoDot,.whoFold,.whoCard .whoThing img {transition:none}
+  #tour .whoLit:is(:hover,:active) .whoJump {scale:1}
   #lightbox.studioSheet .whoCard:is(:hover,[aria-pressed=true]) .whoThing img {scale:1;rotate:none}
 }
-/* less transparency or more contrast asked for: the keys are plain light panes, as the hologram's own pane is then (studio.css) */
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more) {
-  #tour .whoKey:before {background:#fafafa;backdrop-filter:none;-webkit-backdrop-filter:none}
-  /* (not the pressed one: it is black, and this rule comes after its own) */
-  #tour .whoKey:not(.yes):hover:before {background-color:#fff}
-}
-/* a contrast theme paints every button alike, and neither shadows nor light: the keys become plain buttons with an
-   edge, and the chosen answer keeps a fill of its own */
+/* a contrast theme paints every button alike: the chosen answer keeps a fill of its own, and the thing stays a picture */
 @media (forced-colors:active) {
   /* (:root, to hold against the dark theme's rule for it) */
   :root #lightbox.studioSheet .whoFor button[aria-pressed=true] {forced-color-adjust:none;background:Highlight;color:HighlightText}
-  #tour .whoKey:before {display:none}
-  #tour :is(.whoKey,.whoChip) {border:1px solid ButtonText;background:ButtonFace;color:ButtonText}
-  /* a thing stays a picture: no face is painted behind it, and the two on the wood are not faint */
-  #tour .whoObj:not(.no) {forced-color-adjust:none;opacity:1}
-  #tour .whoKey.yes {forced-color-adjust:none;background:Highlight;color:HighlightText}
+  #tour :is(.whoLit,.whoName) {forced-color-adjust:none}
 }

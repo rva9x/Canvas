@@ -8,7 +8,8 @@
    Lines changed for this project are marked "react:". */
 import { files, movieUrls, workspaceUrl, brand } from './files.js';
 import { initialFinish, surfaceSrc, vistaPreview } from '../sections/tour/finish';
-import { createClipTurn } from '../sections/story/clipTurn';
+import { createTakes } from '../sections/story/takes';
+import { KIND_ROOMS, SETS, kindNow } from '../sections/story/kind';
 import { shots, scriptCues, banter, promiseLine, roomHeadings, guests, proofQuestion, trustStyles, studioTeam, originalViews, templateLibrary, comparison, rooms, navTypes, facts, audiences, folders, briefChoices, hookTexts, openingIDs, conceptLines, painNotes, reels, tourLines } from '../data/site';
 
 /* the canvas demo checks the kind of each file it is handed, so the kind is set from the file's ending, whatever the server says */
@@ -404,6 +405,9 @@ function install(root){
  })
  listen(quote,'click',e=>{if(e.target.closest('.replayRefs')){stopGuide();restartStudy(true)}})
  listen(tabButtons[1],'click',()=>{if(currentRoom===1)restartStudy(true)})
+ // Something else is promoted (story/kind.ts): the room on stage starts over with it. What was ticked on the
+ // research wall is forgotten in any room: the same places now hold other posts.
+ listen(document,'2mv-kind',()=>{customRefs=false;selected.clear();if(currentRoom===1)restartStudy(true);else{drawRefs();if(currentRoom===2)resetScript()}})
  function showReferences(){
    stopGuide();endScan()
    const why={2:'A face fills the frame. Pull back to reveal a city.',10:'A rustle in the grass. A tail appears, then a puppy.',11:'The cart fills up. Only the last shot gives away the brand.'}
@@ -687,7 +691,7 @@ function install(root){
  }
  const stage=q('.leader'),copy=q('.hero .copy'),finder=q('.finder'),rush=q('.rush'),meter=q('.running'),prem=q('#premiere')
  const duck=q('.traveler'),duckImg=q('.traveler img'),landing=q('.landingTeam'),anchors=qa('.pos'),pin=q('.tourpin'),rTable=q('.insideRoom')
- const turnClip=import.meta.env.DEV && initialFinish==='canyon' ? createClipTurn(duck) : null
+ const filmTakes=import.meta.env.DEV && initialFinish==='canyon' ? createTakes(duck) : null
  const brief=q('#brief'),briefWrap=q('.briefWrap')
  const portraitStudio=matchMedia('(max-width:620px) and (min-aspect-ratio:1/3) and (max-aspect-ratio:4/5)')
  const tableScale=()=>portraitStudio.matches?1.2:1
@@ -1038,8 +1042,8 @@ function install(root){
      const receiving=scroll<brief.offsetTop-10&&scroll>brief.offsetTop-innerHeight*.57&&!reduce.matches
      pose(a,receiving?2:a.init,t,(receiving?-11:guests[i][3])*(1-give))
    })
-   // Hand the single travelling clip to the portrait cut, in either scroll direction.
-   turnClip?.(now,reduce.matches || p<1 || exit>0 ? 1 : Math.abs(travelStep-3))
+   // On the Film turntable the travelling thing changes its look on the beat; then hand it to the portrait cut, in either scroll direction.
+   filmTakes?.(now,reduce.matches || p<1 || exit>0 ? 1 : Math.abs(travelStep-3))
    const frame=clipCut && travelStep>3 && p===1 && clipCut.getBoundingClientRect()
    const jump=frame?.width ? travelStep-3 : 0
    const reveal=between(jump,.88,1)
@@ -1050,12 +1054,12 @@ function install(root){
    const r=rail.getBoundingClientRect(),n=Math.floor(travelStep),a=places[n],b=places[(n+1)%places.length],f=travelStep-n
    const mid=Math.sin(Math.PI*f),point=a.map((v,i)=>lerp(v,b[i],f))
    if(n===0)point[2]*=lerp(tableScale(),1,f)
-   // Fit the clip between the researcher and the wide screen, including phone landscape.
+   // Fit the travelling thing between the researcher and the wide screen, including phone landscape.
    if(vistaPreview && !portraitStudio.matches){
      const research=clamp(1-Math.abs(travelStep-1))
      point[0]-=.117*research
      point[2]-=.033*research
-     // The clip stands between the script sheet and the fact checker.
+     // It stands between the script sheet and the fact checker.
      if(r.width>=620){
        const script=clamp(1-Math.abs(travelStep-2))
        point[0]+=.19*script
@@ -1101,7 +1105,7 @@ function install(root){
      const startSize=a[2]*r.width,startY=r.top+a[1]*r.height
      X=lerp(r.left+a[0]*r.width,frame.left+frame.width/2,between(k,.12,.9))
      W=lerp(startSize,frame.height*.7,ease(k))
-     // The clip's centre is 34% of its box above the ground anchor.
+     // Its centre is 34% of its box above the ground anchor.
      Y=lerp(startY-startSize*.34,frame.top+frame.height*.52,k)+W*.34
        -4*k*(1-k)*r.height*.21
      shadow=1-between(jump,0,.24)
@@ -1691,6 +1695,15 @@ function install(root){
  // Keep editorial details off the room wall.
  listen(q('.firstTake'),'click',()=>{
    stopGuide()
+   if(KIND_ROOMS){
+     // The sheet speaks of what is promoted (story/kind.ts): its first take, its lines and its storyboard.
+     const set=SETS[kindNow()],panel=i=>'<img alt="" draggable="false" src="'+set.board[i].img+'">'
+     openView('newProject scriptNotes studioSheet',closeIcon+'<h3>why rewrite it?</h3><p>“'+set.first.replace(/\.$/,'')+'” gives the whole idea away. 2mv rewrites the opening to make viewers curious.</p>'+
+       '<div class="newLine">'+panel(0)+'<div><b>'+set.lines[0]+'</b><span>The hook opens a question instead of answering one.</span></div></div>'+
+       '<div class="newLine">'+panel(2)+'<div><b>02–05s · build suspense</b><span>'+set.lines[1]+' '+set.lines[2]+' '+set.lines[3]+'</span></div></div>'+
+       '<div class="newLine">'+panel(4)+'<div><b>06s · pay it off</b><span>'+set.lines[4]+'</span></div></div>')
+     return
+   }
    openView('newProject scriptNotes studioSheet',closeIcon+'<h3>why rewrite it?</h3><p>“Here’s a rubber duck” gives the whole idea away. 2mv rewrites the opening to make viewers curious.</p>'+
      '<div class="newLine">'+image(variant?'alt':'rough2')+'<div><b>“'+hookTexts[variant]+'”</b><span>'+(variant?'The question invites a guess.':'Two dollars for a luxury trip? The price sets up a puzzle.')+'</span></div></div>'+
      '<div class="newLine">'+image('rough11')+'<div><b>02–06s · build suspense</b><span>Shades drop on the beat. The close crop keeps the illusion alive.</span></div></div>'+

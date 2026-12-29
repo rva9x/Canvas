@@ -1,9 +1,11 @@
 /* The edit room, last on the tour: the reviewer and the brain at the screen where the cut plays,
-   with a strip of stills under it to scrub through the first three shots. */
+   with a strip of stills under it to scrub through the first three shots.
+   In the local preview the cut is the film of what is promoted (story/kind.ts), and the strip shows its stills. */
+import { useLayoutEffect, useRef } from 'react';
 import { PauseGlyph } from '../../components/icons';
-import { Img } from '../../components/parts';
-import { M } from '../../media';
-import { initialFinish, surfaceSrc, vistaPreview } from './finish';
+import { Img, type Vars } from '../../components/parts';
+import { KIND_ROOMS, useKindSet, type KindSet } from '../story/kind';
+import { surfaceSrc, vistaPreview } from './finish';
 import './paperclip-cut.css';
 import Room, { Workers, type Figure } from './Room';
 
@@ -65,9 +67,10 @@ function EditDesk() {
   );
 }
 
-/* The strip shows the first three shots. Six stills are kept of each (rough0 … rough17); it shows every other one. */
+/* The strip shows the first three shots. Six stills are kept of each (rough0 … rough17); it shows every other one.
+   With something promoted its three parts stay empty: the stills of its own cut are painted on them (paperclip-cut.css). */
 const SHOTS: number[] = [0, 1, 2];
-const STILLS: number[] = [0, 2, 4];
+const STILLS: number[] = KIND_ROOMS ? [] : [0, 2, 4];
 
 /* The tick in a circle over the file name once the cut is saved */
 const Saved = () => (
@@ -76,6 +79,21 @@ const Saved = () => (
     <path d="m11 18 5 5 9-10" />
   </svg>
 );
+
+/** The finished cut of what is promoted, on the monitor. The engine holds this one <video> (it plays, pauses and
+    scrubs it), so when something else is promoted its film is put on the same node: a cut that was playing goes on
+    from the start of the new one, a paused one waits on the new first picture. */
+function Cut({ film }: { film: KindSet['film'] }) {
+  const video = useRef<HTMLVideoElement>(null);
+  useLayoutEffect(() => {
+    const v = video.current!, playing = !v.paused;
+    /* once a cut has been watched the next one is fetched at once, so that a paused one can still be scrubbed */
+    if (v.readyState) v.preload = 'auto';
+    v.src = film.src;
+    if (playing) v.play().catch(() => {});
+  }, [film]);
+  return <video ref={video} className="paperclipCut" muted playsInline loop preload="none" poster={film.poster} aria-label={film.says} />;
+}
 
 /** Pause, the clock, and the strip with its slider. The {' '} keep the spaces the page has between these parts. */
 function EditTrack() {
@@ -102,21 +120,22 @@ function EditTrack() {
 }
 
 export default function EditRoom({ order }: { order: number }) {
+  const { film } = useKindSet();
+  /* the cut's sheet of stills for the strip, and its first picture for the box behind the film */
+  const cut: Vars | undefined = KIND_ROOMS ? { '--cut-strip': `url(${film.strip})`, '--cut-poster': `url(${film.poster})` } : undefined;
   return (
     <Room order={order} art={2} backdrop={vistaPreview ? { art: 4, equipment: <EditDesk /> } : undefined}>
       <Workers cast={CAST} />
-      <div className="display">
+      <div className="display" style={cut}>
         <Img name="rough0" className="monitor" />
-        {import.meta.env.DEV && initialFinish === 'canyon' && (
+        {KIND_ROOMS && (
           <span className="stYours film">
-            <video className="paperclipCut" muted playsInline loop preload="none"
-              aria-label="Paper clips slide into place to form a daisy. A yellow pushpin lands at its center."
-              poster={M + 'paperclip-bloom-poster.webp'} src={M + 'paperclip-bloom.mp4'} />
+            <Cut film={film} />
           </span>
         )}
         <div className="savedCut">
           <Saved />
-          vacation.mp4
+          {KIND_ROOMS ? film.file : 'vacation.mp4'}
         </div>
         <EditTrack />
       </div>

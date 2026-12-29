@@ -1,8 +1,9 @@
 /* The research room, second on the tour: stills roll past a glass until ten references come to rest,
-   three get ticked, and the matching templates show. */
+   three get ticked, and the matching templates show.
+   In the local preview every post on the roll is about what is promoted (story/kind.ts): the headphones, the app or Blue. */
 import { Arrow, LineIcon } from '../../components/icons';
 import { comparison, reels, scanReel } from '../../data/site';
-import ResearchPost from './ResearchPost';
+import ResearchPost, { useKindWall } from './ResearchPost';
 import Room, { Workers, type Figure } from './Room';
 import TemplatePicks from './TemplatePicks';
 import { vistaPreview } from './finish';
@@ -26,22 +27,25 @@ const roll = [...PASSING, ...scanReel];
 const TICK = '<path stroke-width="3.4" d="m5 12 4 4L19 6"/>';
 
 /** The roll behind the glass. Its last two rows are the references of `scanReel`, which can be ticked;
-    a clip that is in `comparison` shows the first still of its sequence instead of its cover. */
+    a clip that is in `comparison` shows the first still of its sequence instead of its cover.
+    Where the wall is about what is promoted, each of the thirty places shows that kind's post instead. The places and
+    their buttons stay the same ones when the kind changes (the engine holds them): only pictures and texts change. */
 function ReferenceRoll() {
+  const wall = useKindWall();
   return (
     <div className="refRoll" role="group" aria-label="Select your references">
       {roll.map((item, i) => {
         if (typeof item !== 'number') return (
           <span key={'still-' + i} className="refTile" aria-hidden="true">
-            <ResearchPost poster={item[0]} id={item[1]} />
+            <ResearchPost poster={item[0]} id={item[1]} post={wall?.passing[i]} />
           </span>
         );
-        const id = item;
+        const id = item, post = wall?.reel[id];
         /* every clip in `scanReel` is one of the `reels` */
         const entry = comparison.find(c => c.id === id), name = reels.find(r => r[0] === id)![1];
         return (
-          <button key={id} data-source={id} className="refTile" aria-label={'Select ' + name + ' reference'} aria-pressed="false">
-            <ResearchPost poster={entry ? entry.seq[0] : 'cover' + id} id={id} preview />
+          <button key={id} data-source={id} className="refTile" aria-label={'Select ' + (post ? '@' + post.by + ', ' + post.says : name) + ' reference'} aria-pressed="false">
+            <ResearchPost poster={entry ? entry.seq[0] : 'cover' + id} id={id} post={post} preview />
             <i>
               <LineIcon path={TICK} />
             </i>

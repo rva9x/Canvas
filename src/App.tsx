@@ -6,6 +6,7 @@ import Hero from './sections/Hero';
 import LandingTeam from './sections/LandingTeam';
 import Traveler from './sections/Traveler';
 import Story from './sections/story/Story';
+import Stops from './sections/story/Stops';
 import Flow from './sections/story/Flow';
 import Ours from './sections/story/Ours';
 import Audience from './sections/story/Audience';
@@ -42,6 +43,8 @@ export default function App() {
   }, []);
   return (
     <div className="site journey">
+      {/* first of all: its frame callback has to run before those of the screens */}
+      {import.meta.env.DEV && <Stops />}
       <Nav />
       <main>
         <Hero />

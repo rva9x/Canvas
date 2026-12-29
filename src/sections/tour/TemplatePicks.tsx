@@ -1,8 +1,10 @@
 /* The research room presents three playable covers when the scan finishes.
-   Preview and Use are independent actions handled by the tour engine. */
+   Preview and Use are independent actions handled by the tour engine.
+   Where the wall is about what is promoted, each cover is the post that was ticked for its clip. */
 import { Play } from '../../components/icons';
 import { comparison, originalViews, templateLibrary } from '../../data/site';
-import ResearchPost from './ResearchPost';
+import type { Post } from '../story/kind';
+import ResearchPost, { useKindWall } from './ResearchPost';
 
 /** The views shown for template `id`. A count entered in `originalViews` (the original post's) is used as it is;
     without one the figure is the sample from `templateLibrary`, and `demo` says so. */
@@ -16,7 +18,7 @@ export function originalCount(id: number): { demo: boolean; value: string } {
 /** The small print over the list: are these sample figures or the originals' own? */
 const metricNote = (ids: number[]): string => (ids.some(id => originalCount(id).demo) ? 'Sample view counts' : 'Original video views');
 
-function TemplateCard({ id }: { id: number }) {
+function TemplateCard({ id, post }: { id: number; post?: Post }) {
   /* every clip in `comparison` has its row in the library */
   const [, title] = templateLibrary.find(t => t[0] === id)!;
   const { value, demo } = originalCount(id);
@@ -29,7 +31,7 @@ function TemplateCard({ id }: { id: number }) {
         aria-label={`Play ${title}, ${value} ${demo ? 'sample' : 'original'} views`}
         aria-haspopup="dialog"
       >
-        <ResearchPost poster={'cover' + id} id={id} preview />
+        <ResearchPost poster={'cover' + id} id={id} post={post} preview />
         <span className="pickCount">
           <Play />
           {value}
@@ -43,7 +45,7 @@ function TemplateCard({ id }: { id: number }) {
 }
 
 export default function TemplatePicks() {
-  const ids = comparison.map(c => c.id);
+  const ids = comparison.map(c => c.id), wall = useKindWall();
   return (
     <div className="shortList" role="group" aria-labelledby="pickHeading" inert>
       <div className="shortHeader">
@@ -52,7 +54,7 @@ export default function TemplatePicks() {
       </div>
       <div className="threePicks">
         {ids.map(id => (
-          <TemplateCard key={id} id={id} />
+          <TemplateCard key={id} id={id} post={wall?.reel[id]} />
         ))}
       </div>
     </div>

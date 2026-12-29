@@ -1,8 +1,9 @@
 /* The cut uses the existing portrait monitor and native timeline controls.
-   The source sheet contains 3 / 2 / 5 stills. The three movements start at frames 0, 47 and 86. */
-/* Match the first frame while the travelling clip lands in the monitor. */
+   Each film has its own sheet of 3 / 2 / 5 stills. The three takes start at frames 0, 47 and 86.
+   EditRoom.tsx names the sheet and the film's first picture on .display (--cut-strip, --cut-poster). */
+/* Show the first picture while the travelling thing lands in the monitor. */
 #tour .display .stYours.film:has(> .paperclipCut) {
-  background: linear-gradient(155deg, #397cae, #54aff0 45%, #469edc);
+  background: #0b0b0c var(--cut-poster) center / cover no-repeat;
 }
 
 #tour .display .paperclipCut {
@@ -15,7 +16,7 @@
 
 .journey:has(.hero[data-show="6"]:is([data-spin=c],[data-spin=d],[data-spin=f])) #tour .display:has(.paperclipCut) .strip > div {
   flex: 47;
-  background: #53b6fe url('/media/paperclip-bloom-strip.webp') left center / 333.33333% 100% no-repeat;
+  background: #0b0b0c var(--cut-strip) left center / 333.33333% 100% no-repeat;
 }
 .journey:has(.hero[data-show="6"]:is([data-spin=c],[data-spin=d],[data-spin=f])) #tour .display:has(.paperclipCut) .strip > div:nth-of-type(2) {
   flex: 39;

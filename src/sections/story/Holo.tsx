@@ -1,26 +1,32 @@
-/* On the meeting table: a small lamp, and in its light, clear of the table, what the visitor is asked for: a paper clip
-   and the words under it. All of it stands inside the engine's own button (.tableLink), whose text stays there for those
-   who listen; here it is only seen. Styles: story.css, "the hologram".
-   When the page goes on to the next room the clip does not stay behind: it jumps out of the light and lands where the
-   engine has its traveller (.traveler, Yours.tsx) stand; on the way back it jumps in again. One clip, all the way. */
-import { useEffect, useRef } from 'react';
+/* What stands on the meeting table goes with the visitor: when the page goes on to the next room the thing does not
+   stay behind. It jumps off the lamp and lands where the engine has its traveller (.traveler, Yours.tsx) stand; on the
+   way back it jumps on again. One thing, all the way (useJump: give its ref to the picture on the table).
+   Also here: the table's one pane, a small lamp with a pane of light over it that shows the thing and asks for its
+   link, for the addresses where the table does not ask what is promoted (?who=0, ?who=sheet). It stands inside the
+   engine's own button (.tableLink), whose text stays there for those who listen. Styles: story.css, "the hologram". */
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { calm } from '../hero/clock';
 import { knock, smooth } from '../hero/timeline';
-import { CLIP } from './Yours';
+import { useKindSet } from './kind';
 
-const LONG = .82, FOOT = .86;                                  /* seconds in the air; where in its picture the clip touches the ground */
+const LONG = .82, FOOT = .86;                                  /* seconds in the air; where in its picture the thing touches the ground */
 const clamp = (v: number) => Math.min(1, Math.max(0, v)), mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
-/** The clip in the light: give the ref to its picture. Also used by the three panes (TablePick.tsx). */
+/** The thing on the table: give the ref to its picture (TablePick.tsx, and the pane below). Of several pictures, to
+    the one that is the thing just now: the ref is read on every frame. */
 export function useJump() {
   const ref = useRef<HTMLImageElement>(null);
   useEffect(() => {
-    const thing = ref.current!, room = thing.closest<HTMLElement>('.r0')!, rail = document.querySelector('.rail')!;
+    let thing = ref.current!;
+    const room = thing.closest<HTMLElement>('.r0')!, rail = document.querySelector('.rail')!;
     const traveler = document.querySelector<HTMLElement>('.traveler')!, still = calm();
     let id = 0, last = performance.now(), t = 0, k = -1, to = 0, was = 0, landed = -9;
     const tidy = (yours: HTMLElement | null) => { thing.style.visibility = ''; traveler.style.removeProperty('--landed'); if (yours) yours.style.transform = yours.style.visibility = ''; k = -1; };
     const frame = (now: number) => {
       id = requestAnimationFrame(frame);
+      /* the ref may have gone to another picture (the table's three, TablePick.tsx: the one in the middle): the one it left is seen again */
+      const at = ref.current;
+      if (at && at !== thing) { thing.style.visibility = ''; thing = at; }
       const dt = Math.min(.05, (now - last) / 1000), yours = traveler.querySelector<HTMLElement>('.stYours'); last = now; t += dt;
       if (!thing.offsetParent || !yours) { if (k >= 0) tidy(yours); return; }
       const box = rail.getBoundingClientRect();
@@ -53,13 +59,21 @@ export function useJump() {
 }
 
 export default function Holo() {
-  const thing = useJump();
+  const thing = useJump(), set = useKindSet();
+  /* the pane is only seen; the button's name is the engine's own text ("product"). When it is an app or a person the
+     name says what the pane says */
+  useLayoutEffect(() => {
+    const link = thing.current?.closest('.tableLink');
+    if (!link || set.id === 'product') return;
+    link.setAttribute('aria-label', `Paste your ${set.link} here`);
+    return () => link.removeAttribute('aria-label');
+  }, [set]);
   return (
     <span className="stHolo" aria-hidden="true">
       <i className="hoSpill" /><i className="hoPad" /><i className="hoBeam" />
       <span className="hoFloat"><span className="hoPane">
-        <span className="hoThing"><img ref={thing} src={CLIP} alt="" draggable={false} /></span>
-        <b>Paste your<br />product here<i className="stCaret" /></b>
+        <span className="hoThing"><img ref={thing} src={set.obj} alt="" draggable={false} /></span>
+        <b>Paste your<br />{set.link} here<i className="stCaret" /></b>
       </span></span>
     </span>
   );

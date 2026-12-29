@@ -1,0 +1,5 @@
+/* The page stops at every screen (Stops.tsx). The last call and the foot of the page are one screen: the black card
+   leaves the foot (130 px) and the same 22 px of air it always had, so that both are seen whole. */
+@media (min-width:761px){
+  .journey:has(.hero[data-spin=d] ~ .story) #cta{min-height:calc(100svh - 152px)}
+}

@@ -1,23 +1,25 @@
 /* What is being promoted, in the place where the duck stood: on the table and through the rooms (inside .traveler,
-   which the engine moves), and on the screen of the edit room as the finished cut. An ordinary paper clip, whatever
-   it is that gets attached: an app, a product or a person. The pictures are renders in the rooms' own light.
-   On the table it is only a projection (Holo.tsx); from the next room on the real one goes its way. */
-import { M } from '../../media';
-import { initialFinish } from '../tour/finish';
-
-export const CLIP = M + 'thing-clip.webp';
+   which the engine moves), and on the screen of the edit room as the finished cut. It is what the visitor chose at
+   the table: the headphones, the phone or Blue (kind.ts). The pictures are cut-outs that stand in their squares as
+   the engine's traveller does.
+   On the table it is the one of the three in the middle (TablePick.tsx); from the next room on this one goes its way, and in the film
+   room it changes its look on the beat (takes.ts). */
+import { useLayoutEffect, useRef } from 'react';
+import { calm } from '../hero/clock';
+import { KIND_ROOMS, useKindSet } from './kind';
 
 export default function Yours({ film = false }: { film?: boolean }) {
-  // The local canyon version has a live video on the Edit monitor.
-  if (film && import.meta.env.DEV && initialFinish === 'canyon') return null;
+  const set = useKindSet(), pic = useRef<HTMLImageElement>(null), first = useRef(true);
+  /* something else is promoted: the new thing pops into the old one's place */
+  useLayoutEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (!calm()) pic.current?.animate([{ scale: '.45', opacity: 0 }, { scale: '1.1', opacity: 1, offset: .62 }, { scale: '1', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.3,1)' });
+  }, [set]);
+  // With something promoted the edit room's monitor plays its finished cut (EditRoom.tsx).
+  if (film && KIND_ROOMS) return null;
   return (
-    <span className={film ? 'stYours film' : 'stYours'} role="img" aria-label="Your app, your product or you">
-      <img src={CLIP} alt="" draggable={false} />
-      {!film && initialFinish === 'canyon' && (
-        // Each view is the central 224 × 384 crop of the same 448 px square.
-        <canvas hidden width={224} height={384} aria-hidden="true"
-          style={{ position: 'absolute', inset: 0, margin: 'auto', width: '50%', height: 'auto' }} />
-      )}
+    <span className={film ? 'stYours film' : 'stYours'} role="img" aria-label={`What is promoted: ${set.thing}`}>
+      <img ref={pic} src={set.obj} alt="" draggable={false} />
     </span>
   );
 }

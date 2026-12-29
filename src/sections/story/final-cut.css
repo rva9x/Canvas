@@ -1,0 +1,52 @@
+/* The finished cut on the canvas screen (FinalCut.tsx): it stands on the canvas board, in the right part of the
+   frame, as the film stood at the right end of the board in the first version of the page. The live canvas keeps
+   that part clear (--share of the frame's width, cutPlace.ts), so the board's dots run under the cut and nothing of
+   the scene does.
+   .flStage holds the frame and, over it, .flCut: the place, a 9:16 box in the middle of that part, no taller than
+   seven tenths of the frame. The script gives the frame's size (--fw, --fh). b is the file's name over it, in the
+   canvas's own black label; .flFilm the picture, which the script moves on its way; the dashed outline is the place
+   while the cut has not landed. */
+.flStage {position:relative}
+.flCut {
+  --pad:clamp(14px,1.8vw,28px);
+  --zone:calc(var(--fw,0px) * var(--share,.2));
+  --w:min(var(--zone) - 2 * var(--pad),var(--fh,0px) * .7 * 9 / 16);
+  position:absolute;z-index:7;top:50%;right:calc((100% - var(--fw,100%)) / 2 + (var(--zone) - var(--w)) / 2);width:var(--w);aspect-ratio:9/16;translate:0 -50%;
+  border-radius:clamp(10px,1.1vw,16px);pointer-events:none;
+}
+/* before the story is on there is no cut to land */
+.journey:not(:has(.hero[data-spin=d] ~ .story)) .flCut {display:none}
+.flCut:before {content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px dashed color-mix(in srgb,var(--ink) 28%,transparent);transition:opacity .2s}
+.flCut.in:before {opacity:0}
+.flCut > b {
+  position:absolute;left:50%;bottom:calc(100% + 10px);translate:-50% 0;padding:5px 11px 6px;border-radius:99px;background:#f4f4f5;color:#131313;
+  font:600 clamp(11px,.86vw,13px)/1.15 var(--studio-font,inherit);letter-spacing:-.01em;white-space:nowrap;
+}
+/* (the canvas's labels are black on its light board and white on its dark one) */
+[data-theme=light] .flCut > b {background:#131313;color:#fff}
+.flFilm {position:absolute;inset:0;display:block;overflow:hidden;border-radius:inherit;background:#0b0b0c;visibility:hidden;will-change:transform;transform-origin:50% 50%}
+.flFilm video {display:block;width:100%;height:100%;object-fit:cover}
+/* a hair of an edge: the cut's white pictures would run into the light board */
+.flFilm:after {content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #0b0b0c14}
+/* in its place it lies on the board as the canvas's cards do */
+.flCut.in .flFilm {box-shadow:0 1px 2px #0b0b0c14,0 10px 28px -10px #0b0b0c3d}
+
+/* where the frame holds a still of the canvas and not the canvas itself (no motion wanted, or it would not load), the
+   still keeps clear of the cut's part as well */
+@media (min-width:761px) {
+  .flStage:has(.flCut) .mvFrame > img {width:calc(100% * (1 - var(--share,.2)))}
+}
+/* a phone: the frame is a small still, and the cut would hide a third of it. It stands on the frame's top right
+   corner, beside the screen's short lines */
+@media (max-width:760px) {
+  .flCut {--w:calc(var(--fw,0px) * .21);top:auto;bottom:calc(100% + 12px);right:calc((100% - var(--fw,100%)) / 2);translate:none;border-radius:10px}
+  .flCut > b {display:none}
+  /* the headline and the line under it leave that corner free: the headline goes into two lines */
+  .stFlow:has(.flCut) .reelHeader {padding-right:calc(var(--fw,0px) * .21 + 14px)}
+  .stFlow:has(.flCut) .reelHeader p {max-width:none}
+}
+
+/* the monitor once the cut has left it: no film, and the saved file's name with its tick */
+#tour .display[data-cut=out] .stYours.film {visibility:hidden}
+#tour .display[data-cut=out] .savedCut {gap:1.3cqw;font-size:clamp(11px,2.3cqw,17px);letter-spacing:-.01em}
+#tour .display[data-cut=out] .savedCut svg {width:clamp(26px,6.2cqw,44px)}

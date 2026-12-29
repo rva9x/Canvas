@@ -22,7 +22,9 @@ import Decode, { BIRD, HIT, play, TIMES } from './Decode';
 import { CREW_LINES, ROOM_WORDS } from './rooms';
 import Holo from './Holo';
 import TablePick, { WHO } from './TablePick';
-import Yours, { CLIP } from './Yours';
+import Yours from './Yours';
+import KindSwitch, { KIND_SWITCH } from './KindSwitch';
+import { useKindSet } from './kind';
 
 /* the wall: which clips each column repeats. The hit is in the third, which runs behind the card (Decode.tsx). */
 const WALL = [[5, 13, 10], [9, 12, 7], [10, HIT, 13], [11, 8, 3], [12, 5, 9]], HITCOL = 2, MOVING = [9, 11];
@@ -459,11 +461,17 @@ function Tile({ id }: { id: number }) {
   );
 }
 
+/** What is promoted, for the styles that paint it (--thing, story.css: the edit room's strip where no cut is played). */
+function Thing() {
+  const { obj } = useKindSet();
+  useLayoutEffect(() => { document.querySelector<HTMLElement>('.journey')!.style.setProperty('--thing', `url(${obj})`); }, [obj]);
+  return null;
+}
+
 export default function Story() {
   const root = useStory();
   const [spots, setSpots] = useState<Element[]>([]);          /* where the visitor's thing stands: on the table, and on the edit screen */
   useLayoutEffect(() => setSpots(['.traveler', '#tour .display', '.r0 .tableLink'].map(s => document.querySelector(s)!)), []);
-  useLayoutEffect(() => { document.querySelector<HTMLElement>('.journey')!.style.setProperty('--thing', `url(${CLIP})`); }, []);
   return (
     <div className="story" ref={root}>
       <section className="stLuck" aria-label={proofQuestion.join(' ')}>
@@ -489,9 +497,12 @@ export default function Story() {
       <div className="stSheet" aria-hidden="true"><Toks /></div>
       {GOERS.map(who => <div className="stGo" key={who} data-go={who} aria-hidden="true"><i><span><img alt="" /><img alt="" /></span></i></div>)}
       <div className="stBird" aria-hidden="true"><span>{[0, 1, 2].map(d => <img key={d} src={files['a' + BIRD + d]} alt="" />)}</span></div>
-      {/* on the table: one pane, or the three that ask who the visitor is (TablePick.tsx) */}
+      {/* what is promoted: on the table (the crew's question and the three to choose from, TablePick.tsx; or one
+          pane), and through the rooms. The switch over the room only by the address (?switch=1) */}
       {spots.map((n, i) => i > 1 && WHO === 'panes' ? null : createPortal(i > 1 ? <Holo /> : <Yours film={i === 1} />, n, String(i)))}
       {WHO !== 'off' && <TablePick panes={WHO === 'panes'} />}
+      {KIND_SWITCH && <KindSwitch />}
+      <Thing />
     </div>
   );
 }
