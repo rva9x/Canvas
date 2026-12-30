@@ -2,7 +2,6 @@
    --u is one pixel of that frame. Roundtable.tsx moves every piece; here is only its size and look. */
 .journey .hero[data-show='6']{--u:max(min(100vw/1440,max(680px,100svh)/820),.58px);display:block;padding:0}
 .journey .hero[data-show='6'][data-spin=d]{height:390svh;overflow:visible;overflow-x:clip}   /* held for 290: GO, MAP and CREW in Roundtable.tsx; then it leaves */
-@media (min-width:761px){.journey .hero[data-show='6'][data-spin=d][data-intro]{height:520svh}}   /* and for 130 more, the introduction beside the table: SIDE in hero/roles.tsx */
 .journey .hero[data-show='6'] .pos{display:none}
 .journey .hero[data-show='6'] .copy{position:absolute;z-index:3;left:0;right:0;top:calc(var(--u)*105);width:auto;max-width:none;margin:0;text-align:center;pointer-events:none}
 .journey .hero[data-show='6'] .copy h1{font-size:calc(var(--u)*100);line-height:1;letter-spacing:-.07em;font-weight:600}
@@ -11,10 +10,11 @@
 .rtField input{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;outline:none;color:var(--ink);font:inherit;letter-spacing:inherit}
 .rtField input::placeholder{color:var(--muted);opacity:1}
 .rtField:focus-within{outline:2px solid var(--ink)}
-.rtField button{flex:none;border:0;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;height:calc(100% - 16px);padding:0 24px;border-radius:50px;background:#111113;color:#d6ff56;font-size:15px;font-weight:600}
-.rtField svg{width:12px}
-[data-theme=dark] .rtField button{background:var(--lime);color:#111113}
-.journey:has(.hero[data-show='6']) .landingTeam :is(.guest0,.guest1,.guest3,.guest4),.journey:has(.hero.rtHere) .traveler{visibility:hidden}
+/* the bar's own "start free" button (.go.small), grown to the field's height; its word and its arrow's circle are lime (site.css) */
+.journey .hero .rtField .go.small{flex:none;height:calc(100% - 16px);padding:4px 4px 4px 21px;gap:16px;font-size:15px}
+.journey .hero .rtField .go.small i{width:auto;height:100%;aspect-ratio:1}
+.journey .hero .rtField .go.small svg{width:42%;height:42%}
+.journey.journey.journey .landingTeam :is(.guest0,.guest1,.guest3,.guest4),.journey.withStory .landingTeam .puppet,.journey.journey.journey .traveler.atTable{visibility:hidden}
 
 .rtPin{z-index:2;position:sticky;top:0;height:max(680px,100svh);overflow:visible;overflow-x:clip}   /* open below: the table's shadow runs out onto the next screen */
 .rtStage{position:absolute;left:50%;bottom:0;width:calc(var(--u)*1440);height:calc(var(--u)*442);margin-left:calc(var(--u)*-720);outline:none;touch-action:pan-y;user-select:none;-webkit-user-select:none}
@@ -44,32 +44,32 @@
 .rtViews:hover .rtMore{opacity:1;scale:1}
 
 .rtCrew{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-/* the clips as TikTok posts (toks.tsx). They are laid out at twice their size and scaled down, so the small type stays type:
-   --v is one unit of the stage in that layout, --w how wide a post is, and 1em a hundredth of that */
+/* the wall of clips (toks.tsx): the home page's own, whose clips carry TikTok's buttons in the picture. It is laid out at
+   twice its size and scaled down: --v is one unit of the stage in that layout, --w how wide a post is, 1em a hundredth of that */
 .rtStage>.rtToks{z-index:55;width:100%;height:100%;pointer-events:none;--v:calc(var(--u)*2)}
 .rtToks>*{position:absolute;left:0;top:0;will-change:transform}
-.rtToks[data-kind=wall]{--w:97}
-.tk{position:relative;flex:none;box-sizing:border-box;width:calc(var(--v)*var(--w));aspect-ratio:9/16;overflow:hidden;border-radius:7em;background:#1c1d1f;color:#fff;font-size:calc(var(--v)*var(--w)/100);line-height:1.25;letter-spacing:-.005em;word-spacing:0;text-align:left;text-shadow:0 0 .22em #00000080,0 .12em .9em #000000a6}
-.tk>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rtToks[data-kind=wall]{--w:78}
+.tk{position:relative;flex:none;box-sizing:border-box;width:calc(var(--v)*var(--w));aspect-ratio:9/16;overflow:hidden;border-radius:9em;background:#1c1d1f;font-size:calc(var(--v)*var(--w)/100)}
+.tk>:is(img,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tk:is(.scan,.live)>canvas{animation:tkOn .3s}
+@keyframes tkOn{from{opacity:0}}
+/* the one that plays is being read: the lime light goes down it once while it plays, in a lime frame with a live dot */
+.tk.scan:before{content:'';position:absolute;z-index:1;inset:0 0 auto;height:46%;border-bottom:2.6em solid #eaff9b;background:linear-gradient(#d6fd7000,#d6fd701a 52%,#d6fd7052 86%,#d6fd7099);animation:tkBeam var(--long,6s) linear both}
+.tk.scan:after{content:'';position:absolute;z-index:1;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2.2em #d6fd70;animation:tkFrame 2.9s infinite ease-in-out}
+@keyframes tkBeam{0%{opacity:0;transform:translateY(-110%)}10%,90%{opacity:1}to{opacity:0;transform:translateY(225%)}}
+@keyframes tkFrame{0%,to{opacity:.4}50%{opacity:1}}
+/* what TikTok writes over a post of the research wall (PostOverlay in toks.tsx; vista.css) */
 .tkRail{position:absolute;right:3.2em;bottom:5em;display:flex;flex-direction:column;align-items:center;gap:4.2em;filter:drop-shadow(0 .2em .5em #00000059)}
 .tkAct{display:grid;justify-items:center;gap:.5em}
 .tkAct svg{display:block;width:9.4em;height:9em;fill:#fff}
-.tkAct.liked svg{fill:#fe2c55}
 .tkAct b{font-size:3.5em;font-weight:600;line-height:1}
 .tkText{position:absolute;left:4em;right:21em;bottom:4.8em}
 .tkText b{display:block;font-size:4.7em;font-weight:700}
 .tkText .tkCaption{display:block;margin:.45em 0 0;font-size:4.1em;font-weight:450;line-height:1.3;text-wrap:pretty}
 .tkText strong{font-weight:650}
-/* on the wall a post is small: the three buttons, who, and one line */
-.tk.mini .tkRail{right:3.4em;bottom:4.6em;gap:4.6em;filter:none}
-.tk.mini .tkAct svg{width:11em;height:10.5em}
-.tk.mini .tkAct b{font-size:4.4em}
-.tk.mini .tkText{right:19em;bottom:4.6em}
-.tk.mini .tkText b{font-size:5.6em}
-.tk.mini .tkText .tkCaption{font-size:4.9em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.tkLane{display:flex;flex-direction:column;gap:calc(var(--v)*10);transform-origin:0 0}   /* toks.tsx turns all the lanes about one point: the table's middle */
-/* who is who (intros.tsx). A small capsule on everybody's outer side, so the table stays free: over the head, or beside the
-   two in front (data-at, from Roundtable.tsx); the speaker's opens into a card with what they do, away from the table.
+.tkLane{display:flex;flex-direction:column;gap:calc(var(--v)*7);transform-origin:0 0}   /* toks.tsx turns all the lanes about one point: the table's middle */
+/* what the crew says (intros.tsx): only over the one who speaks, over the head (data-at, from Roundtable.tsx), away from the
+   table. A phone also shows the name, a wide window only the words (further down).
    In Apple's manner: frosted glass (what is behind shows through, blurred), a hairline, a soft shadow */
 .rtStage>.rtWho{--glass:#ffffffb8;--name:#3c3c43b3;--word:#1d1d1f;--hair:#00000014;--shine:#ffffffa6;--cast:0 1px 2px #0000000d,0 6px 16px -6px #00000033;--lift:0 2px 6px #0000000f,0 18px 40px -12px #00000052;
   z-index:130;width:max-content;visibility:hidden;padding:0 calc(var(--s)*.9);--s:max(12px,calc(var(--u)*14.5));border-radius:calc(var(--s)*1.05);
@@ -103,38 +103,34 @@
 .rtTicks .long{opacity:.6;stroke-width:17;stroke-dasharray:.2 9.8}
 .rtShadows{z-index:5;width:100%;height:100%;pointer-events:none}
 .rtShadow{position:absolute;left:0;top:0;width:calc(var(--u)*150);height:calc(var(--u)*30);margin:calc(var(--u)*-15) 0 0 calc(var(--u)*-75);background:radial-gradient(closest-side,#000,#0008 45%,#0000)}
-/* desktop names (tablenames.tsx): who is who is written on the table's top, along its rim, in flat ink like the
-   ticks; the speaker's is the page's full ink. Roundtable.tsx gives the picture the table's size and place.
-   Its units are the table's own (radius 690). The plate is then only what the speaker says. A phone keeps the plates */
-.rtStage>.rtNames{z-index:4;overflow:visible;visibility:hidden;pointer-events:none}
-.rtNames g{opacity:0}
-.rtNames path{fill:none}
-.rtNames text{fill:color-mix(in srgb,var(--ink) 44%,transparent);font-size:47px;font-weight:600;letter-spacing:.012em;word-spacing:0;transition:fill .3s}
-.rtNames .on text{fill:var(--ink)}
-.rtNames circle{fill:var(--tone)}
+/* a wide window shows no names, only what the speaker says */
 @media (min-width:761px){
-  .rtStage[data-names=table]>.rtWho{padding:calc(var(--s)*.56) calc(var(--s)*1.05) calc(var(--s)*.64);border-radius:calc(var(--s)*1.2);transition:box-shadow .35s,background-color .3s}
-  .rtStage[data-names=table]>.rtWho b{display:none}
-  .rtStage[data-names=table]>.rtWho em{grid-template:1fr/1fr;opacity:1;transition:none}
+  .rtPin .rtStage>.rtWho{padding:calc(var(--s)*.56) calc(var(--s)*1.05) calc(var(--s)*.64);border-radius:calc(var(--s)*1.2);transition:box-shadow .35s,background-color .3s}
+  .rtPin .rtStage>.rtWho b{display:none}
+  .rtPin .rtStage>.rtWho em{grid-template:1fr/1fr;opacity:1;transition:none}
 }
-@media (max-width:760px){.rtStage>.rtNames{display:none}}
-@media (prefers-reduced-motion:reduce){.rtNames text{transition:none}}
 /* the two headlines ride the scroll: on layers of their own they are moved, not painted again */
-.journey .hero[data-show='6'] .copy,.journey .hero[data-spin=d] .rtLine{will-change:transform}
-.journey .hero[data-spin=d] .rtLine{display:block;position:absolute;z-index:200;left:0;right:0;max-width:22em;margin:0 auto;text-align:center;font-size:calc(var(--u)*30);line-height:1.25;font-weight:600;letter-spacing:-.045em;color:var(--ink);opacity:0;text-wrap:balance}
+.journey .hero[data-show='6'] .copy,.journey :is(.hero[data-spin=d],.stMeet) .rtLine{will-change:transform}
+.journey :is(.hero[data-spin=d],.stMeet) .rtLine{display:block;position:absolute;z-index:200;left:0;right:0;max-width:22em;margin:0 auto;text-align:center;font-size:calc(var(--u)*30);line-height:1.25;font-weight:600;letter-spacing:-.045em;color:var(--ink);opacity:0;text-wrap:balance}
 .rtLine span{display:block;white-space:nowrap}
-@media (min-width:761px){.journey .hero[data-spin=d] .rtLine{font-size:calc(var(--u)*58);line-height:1.06;letter-spacing:-.058em}}   /* Roundtable.tsx sets how high it stands */
+/* the word the page is about: black, its letters lime (Yiru, 2026-12-29: "黑底绿字"), as the word in the last call (#cta). On the black page the other way round.
+   Its box takes no height of the line, so the headline stands as it did */
+.rtLine mark{display:inline-block;position:relative;isolation:isolate;margin-left:.04em;padding:0 .19em 0 .16em;background:none;color:var(--lime)}
+.rtLine mark:before{content:'';position:absolute;z-index:-1;inset:.06em 0 -.2em;border-radius:.22em;background:#101114}
+[data-theme=dark] .rtLine mark{color:#101114}
+[data-theme=dark] .rtLine mark:before{background:var(--lime)}
+@media (min-width:761px){.journey :is(.hero[data-spin=d],.stMeet) .rtLine{font-size:calc(var(--u)*58);line-height:1.06;letter-spacing:-.058em}}   /* Roundtable.tsx sets how high it stands */
 
 @media (max-width:760px){
   .journey .hero[data-show='6'] .copy{top:112px}
   .journey .hero[data-show='6'] .copy h1{font-size:min(10.4vw,52px);line-height:1.06}
   .journey .hero[data-show='6'] .copy .actions{margin-top:30px}
-  .journey .hero[data-spin=d] .rtLine{font-size:min(6vw,32px);line-height:1.12;padding:0}
+  .journey :is(.hero[data-spin=d],.stMeet) .rtLine{font-size:min(6vw,32px);line-height:1.12;padding:0}
   .journey .hero[data-show='6']{--u:.8px}
 }
 
 /* the system map (system.tsx): a loop, about as wide as the headline over it. Flat ink on the page: lines, dots and words */
-.rtStage>.sy{z-index:140;width:100%;height:100%;visibility:hidden;pointer-events:none;cursor:default;color:var(--ink);--gap:24px;--told:1}
+.rtStage>.sy{z-index:140;width:100%;height:100%;visibility:hidden;pointer-events:none;cursor:default;color:var(--ink);--gap:24px}
 .sy>*{position:absolute;left:0;top:0}
 .syLines{width:100%;height:100%;overflow:visible}
 .syLines path,.syOrbit,.syRim{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -153,14 +149,15 @@
 .sy.given .syStop i{visibility:hidden}                         /* a ring: the dots are the crew's (.rtSeed) */
 .syStop:focus-visible{outline:none}
 .syStop:focus-visible i{outline:2px solid var(--ink);outline-offset:5px}
-.syStop span{position:absolute;white-space:nowrap;color:var(--muted);font-size:max(13px,calc(var(--u)*16));font-weight:600;line-height:1.1;letter-spacing:-.025em;opacity:var(--told);transition:color .3s}
+.syStop span{position:absolute;white-space:nowrap;color:var(--muted);font-size:max(13px,calc(var(--u)*16));font-weight:600;line-height:1.1;letter-spacing:-.025em;transition:color .3s}
 .syStop.on span,.syStop:hover span{color:var(--ink)}
 .syStop small{margin-right:.55em;font:500 .72em/1 var(--mono);letter-spacing:0}
 .syStop[data-side=n] span{left:0;bottom:var(--gap);translate:-50% 0}
 .syStop[data-side=e] span{left:calc(var(--gap) + 4px);top:0;translate:0 -50%}
 .syStop[data-side=w] span{right:calc(var(--gap) + 4px);top:0;translate:0 -50%;text-align:right}
 .syStop[data-side=s] span{left:0;top:var(--gap);translate:-50% 0}
-.syRead{margin:0;width:max-content;translate:-50% -50%;text-align:center;opacity:0;font-size:max(15px,calc(var(--u)*22));font-weight:600;line-height:1.2;letter-spacing:-.035em}   /* the middle: what the loop is, and no more */
+.syPlatforms{display:flex;align-items:center;justify-content:space-between;translate:-50% -50%;opacity:0}   /* Roundtable.tsx says how wide */
+.syPlatforms svg{width:25%;height:auto}
 .syNote{margin:0;width:max-content;max-width:88vw;translate:-50% 0;text-align:center;color:var(--muted);font-size:max(14px,calc(var(--u)*19));font-weight:500;line-height:1.35;letter-spacing:-.02em;text-wrap:balance;opacity:0}
 .syNote span{color:var(--ink)}
 /* a dot of the loop that is somebody: --f how much of their colour it has, --o how far it is the open dot of the post */
@@ -171,49 +168,20 @@
   .rtStage>.sy{--gap:22px}
   .syStop span{font-size:13px}
   .syStop:is([data-side=e],[data-side=w]) small{display:block;margin:0 0 3px}
-  .syRead{font-size:15px}
   .syNote{max-width:300px;font-size:13.5px}
 }
 @media (prefers-reduced-motion:reduce){.syStop span,.syPulse{transition:none}}
 
-/* the introduction beside the table (hero/roles.tsx): the table has moved to the left (Roundtable.tsx) and one role at a
-   time stands on the right; Roundtable.tsx puts the block there. data-kind=line: the words in the clear, joined to their
-   owner by a thin line (.rtLead); data-kind=says: one large line in their own voice, in a glass bubble. The others at the
-   table stand back a little meanwhile (.dim). A phone has no room beside its table */
-.rtFig{transition:filter .3s}
-.rtPiece.dim .rtFig{filter:opacity(.5) saturate(.75)}
-.rtLead{position:absolute;z-index:205;left:0;top:0;width:100%;height:100%;overflow:visible;visibility:hidden;pointer-events:none}
-.rtLead path{fill:none;stroke:color-mix(in srgb,var(--ink) 32%,transparent);stroke-width:1.2;stroke-dasharray:1}
-.rtLead circle{fill:var(--ink)}
-.rtIntro{position:absolute;z-index:210;left:0;top:0;box-sizing:border-box;width:calc(var(--u)*374);visibility:hidden;font-family:var(--studio-font);text-align:left;color:var(--ink);word-spacing:0;will-change:transform,opacity}
-.rtIntro p,.rtIntro ul{margin:0;padding:0;list-style:none}
-.rtIntro button{margin:0;border:0;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.rtIntro button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.rtIntro svg{flex:none;display:block;width:max(14px,calc(var(--u)*17));height:max(14px,calc(var(--u)*17));fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.rtIntroCount{display:block;font-size:max(12px,calc(var(--u)*15));line-height:1.2;font-weight:600;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:color-mix(in srgb,var(--ink) 50%,transparent)}
-.rtIntro[data-kind=line] .rtIntroName{margin-top:calc(var(--u)*9);font-size:max(28px,calc(var(--u)*55));line-height:1.02;font-weight:600;letter-spacing:-.058em;text-wrap:balance}
-.rtIntro[data-kind=line] .rtIntroName.long{font-size:max(24px,calc(var(--u)*43));line-height:1.04}
-.rtIntro .rtIntroDoes{margin-top:calc(var(--u)*15);font-size:max(15px,calc(var(--u)*24));line-height:1.24;font-weight:500;letter-spacing:-.032em;color:color-mix(in srgb,var(--ink) 85%,transparent);text-wrap:balance}
-.rtIntro .rtIntroTags{display:flex;flex-wrap:wrap;gap:max(6px,calc(var(--u)*8));margin-top:calc(var(--u)*23)}
-.rtIntroTags li{display:flex;align-items:center;height:max(30px,calc(var(--u)*38));padding:0 max(12px,calc(var(--u)*15));border-radius:99px;background:color-mix(in srgb,var(--ink) 7%,var(--paper));font-size:max(12px,calc(var(--u)*15));font-weight:600;letter-spacing:-.02em;white-space:nowrap}
-.rtIntro .rtIntroNext{display:inline-flex;align-items:center;gap:max(8px,calc(var(--u)*11));height:max(40px,calc(var(--u)*50));margin-top:calc(var(--u)*28);padding:0 max(16px,calc(var(--u)*19)) 0 max(18px,calc(var(--u)*23));border-radius:99px;background:#111113;color:#fff;font-size:max(13px,calc(var(--u)*16));font-weight:600;letter-spacing:-.02em;white-space:nowrap}
-.rtIntroNext svg{stroke:#d6fd70}
-[data-theme=dark] .rtIntro .rtIntroNext{background:var(--lime);color:#111113}
-[data-theme=dark] .rtIntroNext svg{stroke:#111113}
-/* in their own voice: frosted glass, as the plates at the table (.rtWho); its tail points at the table */
-.rtIntroSays{--glass:#ffffffd9;--tail:#fff;--hair:#00000014;--shine:#ffffffa6;position:relative;box-sizing:border-box;display:flex;align-items:center;padding:calc(var(--u)*29) calc(var(--u)*30) calc(var(--u)*32);border-radius:calc(var(--u)*32);
-  background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:inset 0 0 0 .5px var(--shine),0 0 0 .5px var(--hair),0 2px 6px #0000000f,0 26px 50px -18px #00000047}
-.rtIntroSays:before{content:'';position:absolute;left:calc(var(--u)*-12);top:calc(var(--u)*53);width:calc(var(--u)*27);height:calc(var(--u)*27);border-radius:calc(var(--u)*7);background:var(--tail);rotate:45deg;box-shadow:-.5px .5px 0 0 var(--hair)}
-[data-theme=dark] .rtIntroSays{--glass:#3a3a3cb8;--tail:#2b2b2c;--hair:#00000059;--shine:#ffffff24}
-.rtIntro .rtIntroSays p{position:relative;font-size:max(20px,calc(var(--u)*36));line-height:1.1;font-weight:600;letter-spacing:-.05em;text-wrap:balance}
-.rtIntroRow{display:flex;align-items:center;gap:max(8px,calc(var(--u)*11));margin:calc(var(--u)*17) 0 0 calc(var(--u)*6)}
-.rtIntroRow img{flex:none;display:block;width:auto;max-width:none;height:max(40px,calc(var(--u)*59))}
-.rtIntroRow>div{flex:1;min-width:0}
-.rtIntro[data-kind=says] .rtIntroName{font-size:max(15px,calc(var(--u)*21));line-height:1.2;font-weight:600;letter-spacing:-.035em;white-space:nowrap}
-.rtIntro[data-kind=says] .rtIntroName.long{font-size:max(12.5px,calc(var(--u)*17.5));letter-spacing:-.04em}   /* on one line beside the keys, like the others */
-.rtIntroKeys{flex:none;display:flex;gap:max(6px,calc(var(--u)*8))}
-.rtIntroKeys button{display:grid;place-items:center;width:max(34px,calc(var(--u)*38));height:max(34px,calc(var(--u)*38));padding:0;border-radius:50%;background:color-mix(in srgb,var(--ink) 7%,var(--paper));color:var(--ink)}
-.rtIntroKeys button.go{background:#111113;color:#d6fd70}
-[data-theme=dark] .rtIntroKeys button.go{background:var(--lime);color:#111113}
-@media (max-width:760px){.rtIntro,.rtLead{display:none}}
-@media (prefers-reduced-motion:reduce){.rtFig{transition:none}}
+/* the introduction of the crew, after the canvas (story/Meet.tsx, CrewRing.tsx). It fills the window and is held for 70svh of
+   scrolling, like the screens around it. A phone has no room for the words beside the ring: it does not have this screen */
+.stMeet{display:none}
+@media (min-width:761px){
+  .stMeet{display:block;position:relative;height:calc(max(680px,100svh) + 70svh);--u:max(min(100vw/1440,max(680px,100svh)/820),.58px)}
+  .journey .stMeet .rtLine.rtLine{max-width:none;font-size:clamp(38px,min(5.04vw,8.6svh),96px);font-weight:565;letter-spacing:-.068em}   /* larger than the screens around it, as the headline of the board (merge.css): "字号大一点" */
+}
+@media (min-width:761px) and (max-height:679px){
+  .stMeet{height:170svh;--u:max(min(100vw/1440,100svh/820),.4px)}
+  .stMeet .rtPin{height:100svh}
+}
+/* nothing moves by itself: the scroll turns to the next of them, and needs longer */
+@media (min-width:761px) and (prefers-reduced-motion:reduce){.stMeet{height:calc(max(680px,100svh) + 130svh)}}

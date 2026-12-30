@@ -23,7 +23,6 @@ export default function Team() {
             <p className="flowIntro">
               Give 2mv your product link. Eight AI agents turn it into a video you can post. No prompts or editing needed.
             </p>
-            <p className="altIntro">2mv’s eight AI agents turn your product link into a video you can post.</p>
           </div>
           <CrewPath chosen={opening} />
           <div id="crewDetail" aria-live="polite" aria-atomic="true">

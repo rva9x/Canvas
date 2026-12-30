@@ -1,13 +1,11 @@
-#tour .storyboard {display:none}
-
 /* The storyboard of what is promoted shares the original preview with the duck demo. */
-.journey:has(.hero[data-show="6"]:is([data-spin=c],[data-spin=d],[data-spin=f])) #tour .scriptPreview:has(.storyboard) {
+#tour .draft .scriptPreview:has(.storyboard) {
   background:#fcfbf7;
   box-shadow:0 1px 3px #26334212;
   /* The panels reach the edge, so the hairline is drawn over them. */
   &::after {background:none;box-shadow:inset 0 0 0 1px #33394124}
   /* Paper under the panels too: the duck still behind them must not show through a fade. */
-  & .storyboard {display:block;position:absolute;inset:0;background:inherit}
+  & .storyboard {position:absolute;inset:0;background:inherit}
   /* The five panels lie on one another and the one for the line being written fades in, so the board does not blink
      when the line changes. A panel that is not shown is not read out either. */
   & .boardShot {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;visibility:hidden;transition:opacity .28s,visibility 0s .28s}

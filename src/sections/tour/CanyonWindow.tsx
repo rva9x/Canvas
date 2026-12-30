@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { M } from '../../media';
-import { initialFinish } from './finish';
 import './canyon-window.css';
 
 // The silver frame is the same in all five 2304 × 1080 photographs. Only
@@ -58,11 +57,13 @@ export function useCanyonView() {
   const gallery = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = gallery.current;
-    if (!root || initialFinish !== 'canyon') return;
+    if (!root) return;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     const urls: string[] = [];
     let visible = false, started = false, disposed = false;
     const prepare = async () => {
+      if (started) return;
+      started = true;
       const view = new Image();
       view.src = M + 'canyon-view.png';
       await view.decode();
@@ -83,12 +84,12 @@ export function useCanyonView() {
     const update = () => {
       const play = visible && !reduce.matches && !document.hidden;
       root.classList.toggle('canyonMoving', play);
-      if (play && !started) {
-        started = true;
-        // The original complete photograph stays in place if decoding fails.
-        prepare().catch(() => {});
-      }
+      // The original complete photograph stays in place if decoding fails.
+      if (play) prepare().catch(() => {});
     };
+    /* It is made ready in a quiet moment on the first screen: at the first sight of the rooms the page is on its way to them. */
+    const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 60));
+    const early = window.setTimeout(idle, 2500, () => { if (!reduce.matches) prepare().catch(() => {}); });
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       update();
@@ -98,6 +99,7 @@ export function useCanyonView() {
     document.addEventListener('visibilitychange', update);
     return () => {
       disposed = true;
+      clearTimeout(early);
       observer.disconnect();
       reduce.removeEventListener('change', update);
       document.removeEventListener('visibilitychange', update);
@@ -111,7 +113,6 @@ export function useCanyonView() {
 }
 
 export function CanyonWindow({ art }: { art: number }) {
-  if (initialFinish !== 'canyon') return null;
   const cut = obstructions[art];
   const id = 'canyon-glass-' + art;
   return (

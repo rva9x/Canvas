@@ -1,0 +1,69 @@
+/* What is promoted, changed in any room: a small Dock in the corner of the room's frame (KindDock.tsx).
+   One material and one mark: a shelf of glass that lets the ceiling through and catches the light on its edge, and a
+   dot under the one that is chosen. No rings, no fills of colour: the three things are the colour.
+   --k: a thing's height at rest; --step: from one to the next. From the
+   pointer (KindDock.tsx) --m: how large a thing is, --dx: how far it has moved aside, --l and --r: how far the ends of
+   the shelf have. It hangs on the bare ceiling, over nobody's head and clear of the wall, the sheet and the screen
+   below; right of it is room for the shelf to grow. */
+#tour .kindDock {position:absolute;inset:0;z-index:8;container-type:inline-size;pointer-events:none}
+#tour .kdRow {
+  --k:clamp(32px,3.15cqw,46px);--step:calc(var(--k) * 1.24);--side:clamp(6px,.62cqw,9px);--foot:clamp(7px,.76cqw,11px);--top:clamp(4px,.44cqw,7px);
+  position:absolute;top:1.35cqw;right:1.95cqw;display:flex;padding:var(--top) var(--side) var(--foot);
+  font:560 clamp(11px,.98cqw,14.5px)/1 var(--studio-font);letter-spacing:-.018em;color:#1d1d1f;
+  /* it comes with the second room, out of its corner, and goes back into it at the table */
+  opacity:0;scale:.5;transform-origin:100% 0;transition:opacity .16s,scale .22s;
+}
+#tour .kdRow[data-open] {opacity:1;scale:1;pointer-events:auto;transition:opacity .24s .32s,scale .56s .32s var(--swing)}
+/* the glass */
+#tour .kdRow:before,#tour .kdTip {
+  background:#eceff399;-webkit-backdrop-filter:blur(22px) saturate(1.9);backdrop-filter:blur(22px) saturate(1.9);
+  box-shadow:inset 0 0 0 .5px #ffffffe0,inset 0 1px 1px #fff,inset 0 -1px 1px #ffffffa8,0 0 0 .5px #1b2a3c24,0 1px 3px #1b2a3c14,0 12px 28px -12px #1b2a3c57;
+}
+#tour .kdRow:before {content:"";position:absolute;inset:0 var(--r,0px) 0 var(--l,0px);border-radius:calc(var(--k) * .42);transition:inset .1s linear}
+#tour .kdKey {
+  position:relative;display:block;width:var(--step);height:var(--k);padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;
+  cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+/* the whole height of the shelf answers */
+#tour .kdKey:after {content:"";position:absolute;inset:calc(var(--top) * -1) 0 calc(var(--foot) * -1)}
+/* it follows the pointer at once, and settles back slowly when the pointer has gone */
+#tour .kdPic {display:block;height:100%;pointer-events:none;transform-origin:50% 100%;translate:var(--dx,0px) 0;scale:var(--m,1);transition:translate .1s linear,scale .1s linear}
+#tour .kdPic img {display:block;width:100%;height:100%;max-width:none;object-fit:contain;transform-origin:50% 100%;filter:drop-shadow(0 1.5px 1.5px #1b2a3c2e);transition:scale .2s var(--out)}
+#tour .kdRow:not(:hover)  .kdPic {transition:translate .32s var(--out),scale .32s var(--out)}
+#tour .kdRow:not(:hover):before {transition:inset .32s var(--out)}
+#tour .kdKey:active img {scale:.93;transition-duration:.06s}
+#tour .kdKey:focus-visible {outline:none}
+#tour .kdKey:focus-visible .kdPic {outline:2px solid #0071e3;outline-offset:1px;border-radius:calc(var(--k) * .24)}
+/* the dot under the one that is chosen */
+#tour .kdKey:before {
+  content:"";position:absolute;left:calc(50% - 2px);top:calc(100% + var(--foot) / 2 - 1.5px);width:4px;height:4px;border-radius:50%;background:#1d1d1f;pointer-events:none;
+  translate:var(--dx,0px) 0;scale:0;transition:scale .3s var(--swing),translate .1s linear;
+}
+#tour .kdKey[aria-checked=true]:before {scale:1}
+/* the name, in a drop of the same glass under the shelf */
+#tour .kdTip {
+  position:absolute;left:50%;top:calc(100% + var(--foot) + .5em);padding:.42em .74em .48em;border-radius:99px;white-space:nowrap;pointer-events:none;translate:calc(-50% + var(--dx,0px)) 0;
+  animation:kdTip .26s var(--swing);
+}
+@keyframes kdTip {from {opacity:0;scale:.7;transform:translateY(-.5em)}}
+
+/* a small room (a phone): there is no bare ceiling beside the wall, so it lies below, on the front of the cupboards */
+@container (max-width:620px) {
+  #tour .kdRow {--k:23px;--step:31px;--side:5px;--foot:6px;--top:2px;top:auto;bottom:3.5px;right:5px;transform-origin:100% 100%}
+  /* a finger gets more than is seen. The name comes out at the shelf's left end: over it stands one of the crew */
+  #tour .kdKey:after {inset:-10px 0 -10px}
+  #tour .kdTip {left:auto;top:50%;right:calc(100% + var(--i) * var(--step) + var(--side) + .5em);translate:0 -40%}
+}
+
+/* a thing on its way into the room, coloured as the one that stands there (site.css: .journey .traveler img) */
+#tour .kdFly {position:absolute;left:0;top:0;max-width:none;object-fit:contain;pointer-events:none;will-change:transform;filter:saturate(1.15) brightness(1.06)}
+
+@media (prefers-reduced-motion:reduce) {
+  #tour .kdRow,#tour .kdRow[data-open],#tour .kdRow:before,#tour .kdRow :is(.kdPic,.kdPic img),#tour .kdKey:before {transition:none!important}
+  #tour .kdTip {animation:none}
+}
+@media (prefers-reduced-transparency:reduce) {#tour .kdRow:before,#tour .kdTip {background:#eef0f3}}
+@media (forced-colors:active) {
+  #tour .kdRow:before,#tour .kdTip {border:1px solid ButtonText}
+  #tour .kdKey:before {forced-color-adjust:none;background:Highlight}
+}

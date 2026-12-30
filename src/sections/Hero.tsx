@@ -3,7 +3,6 @@ import { Arrow } from '../components/icons';
 import { guests } from '../data/site';
 import { engine } from '../engine/handle';
 import Roundtable from './hero/Roundtable';
-import { INTRO } from './hero/roles';
 
 /** The link field. A product link opens the canvas demo with it; an empty field opens "what are we making?". */
 function LinkField() {
@@ -26,8 +25,12 @@ function LinkField() {
   return (
     <form className="rtField" noValidate onSubmit={submit}>
       <input ref={field} type="text" placeholder={innerWidth > 760 ? 'Paste your link, or a hit you love' : 'Your link, or a hit'} aria-label="Product link" maxLength={1000} autoComplete="url" inputMode="url" onInput={e => e.currentTarget.setCustomValidity('')} />
-      <button aria-label="Start free with your product link">
-        Start free <Arrow />
+      {/* the button of the bar at the top; what is white there is lime here (Yiru, 2026-12-29: "白色部分全变成绿的") */}
+      <button className="go small" aria-label="Start free with your product link">
+        start free
+        <i>
+          <Arrow />
+        </i>
       </button>
     </form>
   );
@@ -35,7 +38,7 @@ function LinkField() {
 
 export default function Hero() {
   return (
-    <section className="hero" id="home" data-show="6" data-spin="d" data-intro={INTRO === 'off' ? undefined : INTRO}>
+    <section className="hero" id="home" data-show="6" data-spin="d">
       <div className="copy">
         <h1>
           Your AI content team,

@@ -88,7 +88,7 @@
 /* A phone held upright keeps the larger type; the wide sheet uses the sizes it was drawn with. */
 @media (max-width:620px) {
   @container script (min-width: 405px) {
-    #tour .draft .scriptCue {font-size:3.02cqw; --cue:3.02cqw}
+    #tour .draft .scriptCue {font-size:3.02cqw}
     #tour .draft :is(.draftStatus,.previewTime,.cueCount,.scriptCue time) {font-size:2.52cqw}
   }
 }
@@ -161,7 +161,7 @@
 }
 #tour .room.r4 .pickPreview:after {background:linear-gradient(#0005,transparent 20%); pointer-events:none}
 #tour .room.r4 :is(.refTile,.pickPreview) {container-type:inline-size}
-.researchPost,.researchPost video {position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+.researchPost,.researchPost :is(img,canvas) {position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
 /* Size the overlay in hundredths of the post, including during the scan. */
 .postOverlay {
   position:absolute;

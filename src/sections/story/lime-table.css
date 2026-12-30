@@ -1,0 +1,110 @@
+/* Lime. Draw three projections on the same plane as the table.
+   Keep Canvas in charge of the orbit, pointer targets, focus and room hand-off. */
+#tour .whoStage {
+  --pitch:calc(var(--spacing)*1cqw);
+  --base: 1.98cqw;
+}
+#tour .whoStage .whoLit {
+  --quiet:clamp(0,(var(--o,1) - .72) * 4.5,1);
+  bottom:calc(var(--base) + .38cqw - var(--side) * .14);
+}
+#tour .whoStage .whoLit[data-thing=app]:before {inset:15% 14% 13%}
+#tour .whoStage .whoLit .whoJump {
+  position:relative;
+  filter:saturate(calc(.97 + .03 * var(--lit,1))) brightness(calc(1.035 - .035 * var(--lit,1)));
+}
+/* the shadow under it: laid out as it is for the one in the middle and drawn smaller and higher for the others, so that a
+   turn of the ring moves nothing on the page. --here: it goes with the thing when that jumps off the table (jump.ts) */
+#tour .whoStage .whoLit::after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  z-index:-1;
+  top:96.9%;
+  left:51%;
+  width:74%;
+  height:16%;
+  translate:-50% -50%;
+  transform:translateY(calc((var(--lit,0) - 1) * 28.125%)) scale(calc((66 + 8 * var(--lit,0)) / 74),calc((12 + 4 * var(--lit,0)) / 16));
+  opacity:calc(var(--quiet) * (.94 - .18 * var(--lit,0)) * var(--here,1));
+  background:radial-gradient(ellipse,#462a1a4d 0%,#50372429 33%,#51301b0c 55%,transparent 71%);
+  filter:blur(.1cqw);
+}
+#tour .whoStage .whoLit[data-thing=person]::after {width:58%;transform:translateY(calc((var(--lit,0) - 1) * 28.125%)) scaleY(calc((12 + 4 * var(--lit,0)) / 16))}
+#tour .whoStage .whoLit[data-thing=app]::after {rotate:-3deg}
+@container (max-width:620px) {
+  #tour .whoStage .whoLit[data-thing=app]:before {inset:-4% -9% -13%}
+}
+/* Keep the full category names readable in the three equal columns. */
+#lightbox.studioSheet .whoCard b {
+  text-align:center;
+  line-height:1.15;
+  white-space:normal;
+  text-wrap:balance;
+}
+#lightbox.studioSheet .whoCard b {
+  max-width:9ch;
+  font-size:clamp(12px,3.4vw,14px);
+}
+/* Each label is carried by its own object. Only the front of the
+   elliptical path is marked. Perspective never flips the words. */
+#tour .dialLine {
+ position:absolute;left:50%;bottom:calc(1.24 * var(--pu));translate:-50% 0;pointer-events:none;
+ width:calc(3.42 * var(--pitch));height:calc(8.24 * var(--pu));
+ border:1px solid #ffffff91;border-radius:50%;
+ mask-image:linear-gradient(transparent 57%,#0005 71%,#000 94%);
+}
+#tour .dialText {
+ --k:clamp(0, var(--depth), 1);
+ left:50%;top:100%;position:absolute;z-index:35;
+ width:max-content;min-width:calc(.914 * var(--pitch));padding:.56em .21em;
+ text-align:center;border:0;border-radius:1em;white-space:nowrap;
+ font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+ font-weight:500;font-size:clamp(10.5px,1.012cqw,19px);line-height:1.12;letter-spacing:-.018em;
+ color:white;text-shadow:0 1px 2px #3e220c87,0 0 .4cqw #512c1863;
+ transform:translate(-50%,-50%) translate(calc(var(--travel) * var(--pitch)),calc(var(--rest) - var(--k) * .89 * var(--pu))) rotate(calc(-3.9deg * var(--travel))) scale(calc(1.04 - .102 * var(--k)));
+ pointer-events:auto;cursor:pointer;touch-action:manipulation;
+ opacity:clamp(0,calc((1.089 - var(--depth)) * 11.3),1);
+ background:none;will-change:transform;
+}
+#tour .dialText::before {
+ transition:opacity .18s;position:absolute;content:"";left:50%;top:50%;
+ width:clamp(3px,.36cqw,7px);aspect-ratio:1;border-radius:100%;
+ background:white;box-shadow:0 0 .22cqw #ffffff80;
+ translate:-50% calc(-50% - var(--dot-gap));transform:scale(calc(1.24 - .62 * var(--k)));
+}
+#tour .dialText:focus-visible {outline:2px solid #0071e3;outline-offset:-1px}
+#tour .dialText[data-back] {pointer-events:none}
+@container(max-width:910px) {
+ #tour .dialText {font-size:clamp(10px,1.34cqw,12px);white-space:normal;width:calc(var(--pitch)*.99);min-width:0;line-height:1.03;letter-spacing:-.025em;padding:.37em .12em;text-wrap:balance}
+}
+@container(max-width:490px) {
+ #tour .dialText {font-size:clamp(9.5px,2.51cqw,11.5px)}
+}
+
+#tour .whoTalk .whoStage {
+  --pu:1cqw;
+  --rest:-.57cqw;
+  --dot-gap:1.2cqw;
+  --base:2.72cqw;
+}
+#tour .whoTalk .whoStage .dialLine {bottom:1.78cqw}
+.journey:not(.stServed) #tour :is(.dialText,.dialLine) {opacity:0;pointer-events:none;transition:opacity .18s}
+.stServed #tour :is(.dialText,.dialLine:not(.pickShut)) {animation:pickIn .3s .3s backwards}
+#tour .whoStage .whoLit {
+  transform:translate(calc(var(--x,0) * var(--pitch) / var(--spacing)),calc(var(--y,0) * 1cqw)) scale(var(--s,1));
+}
+
+@container (max-width:910px){
+  #tour .whoTalk .whoStage {--pitch:clamp(62px,13.35cqw,109px);--base:4.14cqw;--rest:-.89cqw;--dot-gap:2.14cqw}
+}
+@container(max-width:910px){#tour .whoTalk .whoStage .dialLine {bottom:3.02cqw}}
+@container (max-width:580px){
+  #tour .whoTalk .whoStage {--pitch:clamp(58px,15.15cqw,90px);--base:7.37cqw;--rest:-2.78cqw;--dot-gap:3.22cqw}
+  #tour .whoTalk .whoStage .dialLine {bottom:5.95cqw}
+  #tour .whoStage .dialText {width:calc(.96 * var(--pitch));text-shadow:0 1px 2px #36190499,0 0 .78cqw #43210aaa}
+  #tour .whoStage .whoLit{--side:13cqw}
+  #tour .whoStage .whoLit[data-thing=person]{--side:14cqw}
+  #tour .whoStage .whoLit:not([data-mid]) {--side:12.5cqw}
+  #tour .whoStage .whoLit[data-thing=person]:not([data-mid]) {--side:13.2cqw}
+}

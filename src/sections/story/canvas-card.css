@@ -1,0 +1,125 @@
+/* A pattern card of the pinned canvas (CanvasCard.tsx): its parts and its two themes are the artifact's (card p2), set
+   calmer for the page. `zoom` on the card makes its pixels as large as the ring wants them. */
+.pnCard {
+  --ink: #131313; --title: #1f2321; --text: #1f2321c7; --quiet: #1f23218f;
+  --glass: #fffc; --blur: blur(12px) saturate(1.7); --tab: #fff; --board: #f7f7f7;
+  --rim: inset 0 .5px 0 #fffffff2, 0 0 0 .5px #11141c12, 0 1px 2px #11141c09, 0 12px 28px -6px #11141c12, 0 38px 76px -18px #11141c1c;
+  --picRim: inset 0 0 0 .5px #1f23211a;
+  --move: .5s cubic-bezier(.32, .72, 0, 1); --top: 400px; --tall: 400px;
+  position: relative; z-index: 0; display: flex; flex-direction: column; width: 240px; height: var(--tall); padding-top: var(--top);
+  border-radius: 24px; color: var(--ink); font-size: 14px; font-weight: 400; line-height: normal; letter-spacing: normal; text-align: left;
+  font-variant-numeric: tabular-nums; transition: height var(--move), padding-top var(--move);
+}
+/* to the side a card is its whole video; at the front it is longer, and the words rise over the foot of the picture */
+.pnCard[data-front=true] { --top: 266px; --tall: 500px; }
+html[data-theme=dark] .pnCard {
+  --ink: #fff; --title: #fff; --text: #fffc; --quiet: #ffffff8f;
+  --glass: #2a2b2f99; --blur: blur(40px) saturate(1.6); --tab: #ffffff24; --board: #2b2c2e;
+  --rim: inset 0 .5px 0 #ffffff29, inset 0 0 0 .5px #ffffff12, 0 0 0 .5px #00000047, 0 12px 30px #0000004d;
+  --picRim: 0 2px 8px #00000008, 0 18px 46px #00000014;
+}
+.pnCard :is(p, ol, h3, dl, dd) { margin: 0; padding: 0; list-style: none; }
+.pnCard :is(i, em) { font-style: normal; }
+.pnCard button { font: inherit; letter-spacing: inherit; color: inherit; text-align: left; }
+.pnCard button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+/* the glass under the words: it starts where the picture is still behind it. Below the picture there has to be something
+   solid for it to blur, as the board is in the canvas (.pnBoard); on the bare page the picture's edge showed through */
+.pnCard::before {
+  content: ''; position: absolute; z-index: 0; inset: var(--top) 0 0; border-radius: 24px; background: var(--glass);
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: var(--rim); transition: top var(--move);
+}
+.pnBoard { position: absolute; z-index: -2; inset: var(--top) 0 0; border-radius: 24px; background: var(--board); transition: top var(--move); }
+
+/* the picture, its foot behind the glass */
+.pnPic { position: absolute; z-index: -1; left: 0; top: 0; width: 240px; height: calc(var(--top) + 64px); border-radius: 24px; overflow: hidden; transition: height var(--move); box-shadow: var(--picRim); background: #16181a; }
+.pnCard[data-front=false] .pnPic { height: var(--tall); }
+.pnPic :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pnPlay { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 24px; }
+.pnCard .pnPlay:focus-visible { outline-color: #fff; outline-offset: -4px; box-shadow: inset 0 0 0 6px #131313; }     /* seen on any picture */
+
+/* the post: the topic, the buttons of TikTok down the right side, its bar at the foot. The topic is the loud one, the
+   buttons are paler, as on the site. At the front the words cover the foot: the four buttons stand above the glass, the
+   disc with the sound is gone; on the way there they go up with the edge of the glass (on a layer of their own: their
+   shadow is drawn once and only moved) */
+.pnTok { position: absolute; inset: 0; pointer-events: none; color: #fff; }
+.pnTok > b { position: absolute; left: 0; right: 0; top: 44px; font-size: 36px; font-weight: 600; line-height: 1.1; letter-spacing: -.045em; text-align: center; white-space: nowrap; text-shadow: 0 1px 3px #0000006b, 0 2px 18px #0000007a; transition: opacity .25s; }
+.pnRail { position: absolute; right: 11px; bottom: 56px; display: grid; justify-items: center; gap: 11px; opacity: .8; transition: bottom var(--move); filter: drop-shadow(0 1px 2px #00000059); will-change: transform; }
+.pnCard[data-front=true] .pnRail { bottom: 43px; }
+.pnRail svg { display: block; width: 22px; height: 21px; fill: #fff; }
+.pnRail i { width: 23px; height: 23px; border: 5px solid #1b1c1e; border-radius: 50%; background: center / cover; transition: opacity .25s; }
+.pnCard[data-front=true] .pnRail i { opacity: 0; }
+.pnBarTok { position: absolute; inset: auto 0 0; display: flex; align-items: center; justify-content: space-around; height: 44px; padding: 0 6px; background: #1011147a; transition: opacity .25s; }
+.pnCard[data-front=true] .pnBarTok { opacity: 0; }
+.pnBarTok i { width: 15px; height: 15px; border-radius: 5px; background: #ffffff70; }
+.pnBarTok i:first-child { background: #fff; }
+.pnBarTok .add { position: relative; width: 26px; height: 19px; border-radius: 6px; background: linear-gradient(#131313, #131313) center / 9px 1.8px no-repeat, linear-gradient(#131313, #131313) center / 1.8px 9px no-repeat, #fff; box-shadow: -2.5px 0 #25f4ee, 2.5px 0 #fe2c55; }
+
+.pnIn { position: relative; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; padding: 12px 16px 14px; transition: opacity .3s .12s; }
+.pnCard[data-front=false] .pnIn { opacity: 0; visibility: hidden; transition: opacity .15s, visibility 0s .15s; }
+.pnCard[data-front=false]::before { box-shadow: none; }
+.pnCard[data-front=false] { box-shadow: 0 10px 24px -8px #11141c1f, 0 30px 60px -20px #11141c2e; }
+.pnRead { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.pnIn h3 { flex: none; margin-top: 6px; font-size: 19px; font-weight: 600; line-height: 24px; letter-spacing: -.03em; color: var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the bar of the beats. data-lit: one of them is marked; data-runs: the clip runs (TemplateRow.tsx), and the bar with it */
+.pnBar { display: flex; gap: 3px; }
+.pnBar button { min-width: 0; padding: 6px 0; }
+.pnBar i { position: relative; display: block; height: 6px; border-radius: 3px; overflow: hidden; background: var(--sc); transition: opacity .25s; }
+.pnBar[data-lit] button:not(.on) i { opacity: .28; }
+.pnBar .on i::after { content: ''; position: absolute; inset: 0; background: #ffffff8c; transform: scaleX(0); transform-origin: 0 50%; animation: pnFill var(--d) linear var(--at, 0s) both paused; }
+.pnBar[data-runs] .on i::after { animation-play-state: running; }
+@keyframes pnFill { to { transform: scaleX(1); } }
+.pnRest { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; padding-top: 13px; }
+.pnTabs { flex: none; display: flex; align-items: center; height: 30px; margin: 0 -2px 11px; padding: 2px; border-radius: 10px; background: color-mix(in oklab, var(--ink) 6%, transparent); }
+.pnTabs button { flex: 1 1 auto; height: 26px; padding: 0 4px; border-radius: 8px; font-size: 11.5px; font-weight: 500; white-space: nowrap; transition: color .15s, background-color .15s; }
+.pnCard .pnTabs button { text-align: center; color: var(--quiet); }
+.pnCard .pnTabs button:hover, .pnCard .pnTabs .on { color: var(--ink); }
+.pnTabs .on { font-weight: 600; background: var(--tab); box-shadow: 0 0 0 .5px #0000000a, 0 1px 3px #0000001a; }
+
+/* the window of the text. The breakdown shows one beat at a time, the one that plays, and needs no scrolling: a wheel
+   over the card goes on to the next screen. The three other faces are opened by hand, and scroll; so does the breakdown
+   while the clip is stopped (template-row.css) */
+.pnPage { --win: 52px; position: relative; flex: none; height: calc(var(--win) + 6px); margin: -2px 0 0; padding: 2px 0 4px; overflow: hidden; scrollbar-width: none; font-size: 12.5px; line-height: 17px; color: var(--text); }
+.pnPage:not([data-face=breakdown]) { overflow-y: auto; --cut: linear-gradient(transparent, #000 calc(var(--up, 0) * 16px), #000 calc(100% - var(--more, 0) * 16px), transparent); -webkit-mask-image: var(--cut); mask-image: var(--cut); }
+.pnPage > * { animation: pnIn .22s cubic-bezier(.32, .72, 0, 1); }
+@keyframes pnIn { from { opacity: 0; translate: 0 3px; } }
+.pnSlot { padding: 1px 6px 2px; margin: 0 1px; border: 1px dashed var(--vc); border-radius: 7px; background: color-mix(in oklab, var(--vc) 9%, transparent); color: color-mix(in oklab, var(--vc) 78%, var(--ink)); font-size: 11.5px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.pnSlot b { margin-right: 5px; font-weight: 700; }
+.pnSlot[data-slot=X] { --vc: #5c8a1e; }
+.pnSlot[data-slot=Y] { --vc: #2f86c9; }
+.pnBeats button { display: grid; margin-bottom: 6px; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 18px 1fr; column-gap: 8px; align-items: baseline; width: 100%; height: var(--win); scroll-snap-align: start; }
+.pnBeats b { font-size: 12.5px; line-height: 17px; font-weight: 600; color: var(--ink); }
+.pnCard u { text-decoration: none; font-size: 11px; color: var(--quiet); }
+.pnBeats span { grid-column: 1 / -1; font-size: 12.5px; line-height: 17px; color: var(--text); }
+.pnScript li { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 6px; align-items: baseline; padding: 0 0 5px; transition: opacity .25s; }
+.pnScript span { font-size: 12.5px; line-height: 17px; }
+.pnScript[data-lit] > :not(.on, :hover) { opacity: .42; }
+
+/* three numbers, at the front only */
+.pnFold { flex: none; display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--move), opacity .25s; }
+.pnFold > * { min-height: 0; overflow: hidden; }
+.pnCard[data-front=true] .pnFold { grid-template-rows: 1fr; opacity: 1; }
+.pnStats { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; }
+.pnStats div { display: flex; flex-direction: column-reverse; margin-top: 11px; }
+.pnStats dd { font-size: 19px; font-weight: 600; line-height: 23px; letter-spacing: -.035em; color: var(--ink); }
+.pnStats dt { font-size: 11px; line-height: 14px; color: var(--quiet); white-space: nowrap; }
+
+/* takes the template to the canvas: in the corner of the picture. Filled at the front; on the others it is glass, and
+   there only while the pointer is on the card */
+.pnUse { position: absolute; z-index: 3; right: 10px; top: 10px; height: 28px; padding: 0 12px; border-radius: 99px; background: #ffffffc7; -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); white-space: nowrap; transition: background-color .15s, color .15s, opacity .2s; }
+.pnCard[data-front=false] .pnUse { opacity: 0; pointer-events: none; }
+.pnCard .pnUse { font-size: 11.5px; font-weight: 600; line-height: 27px; letter-spacing: -.01em; text-align: center; color: #131313; }
+.pnUse::before { content: ''; position: absolute; inset: -9px -9px -8px; }                     /* as large as a finger */
+/* (solid there, nothing shows through: once the colour has come, the glass is put away; it would be drawn again for every
+   picture of the clip) */
+.pnCard[data-front=true] .pnUse { background: #16181a; color: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; transition: background-color .15s, color .15s, opacity .2s, -webkit-backdrop-filter 0s .2s, backdrop-filter 0s .2s; }
+.pnCard .pnUse:focus-visible { outline-color: #fff; box-shadow: 0 0 0 4px #131313; }
+@media (hover:hover) {
+  .stTpl:not(.drag) .pnCard[data-front=false]:hover .pnUse { opacity: 1; pointer-events: auto; }
+  .pnUse:hover { background: #fff; }
+  .pnCard[data-front=true] .pnUse:hover { background: #34373a; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .pnCard, .pnCard *, .pnCard::before { transition: none !important; }
+  .pnPage > *, .pnBar .on i::after { animation: none; }
+}

@@ -10,7 +10,8 @@
    2. The scene comes from the address: canvas-embed.html#meeting (default) or #board. More can follow with "&":
       hold=<state> stops the scene at one state (for screenshots), speed=<n> sets how fast the canvas writes once the meeting is over
       (default 3), from=<note> begins the play at a later step of the scene: "plan card" or "meeting" in #meeting, "shot list" in #board,
-      right=<share> keeps that share of the frame's width, on its right, clear of the scene (0 to .6; the site stands the finished cut there, over the board).
+      right=<share> keeps that share of the frame's width, on its right, clear of the scene (0 to .6; the site stands the finished cut there, over the board),
+      theme=light has it come up light, as the page around it is (it is dark otherwise, and changing afterwards is seen as a flash).
    3. The canvas's clock can be run faster: a real meeting takes about a minute, the site shows it in under two seconds (see meeting()).
       Only the canvas's timers, Date.now, performance.now and the time its frames are given are scaled; the demo script itself keeps the real clock
       (window.__EMBED.real).
@@ -19,7 +20,11 @@
       the cards floating beside them (pressed, a copy goes in), and the answers of a question the crew asks. Every other
       press, drag, key and wheel of a visitor stops here, before the canvas hears of it: the board cannot be moved, nothing
       can be carried off, and the wheel is left to the page, which scrolls. What the script presses is not a visitor's
-      (isTrusted is false) and passes. While the visitor is at one of those things the script waits (window.__EMBED.hot). */
+      (isTrusted is false) and passes. While the visitor is at one of those things the script waits (window.__EMBED.hot).
+   5. It can be stopped: window.__EMBED.rest(true). Every clock in here stands then, no timer falls due and no frame is drawn; after rest(false) all goes on
+      from where it stood, as if no time had passed. The page that frames this one does so while it is on its way from one screen to the next and needs the
+      time for itself, and while the canvas is out of sight: then with rest(true,true), which also holds what the browser moves by itself (transitions,
+      animations, clips). A page left in the background is stopped here, without being told. */
 (function(){
   var m={},stub={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},clear:function(){m={}},key:function(i){return Object.keys(m)[i]||null}};
   Object.defineProperty(stub,'length',{get:function(){return Object.keys(m).length}});
@@ -28,17 +33,42 @@
   try{var SP0=Storage.prototype;SP0.getItem=SP0.key=function(){return null};SP0.setItem=SP0.removeItem=SP0.clear=function(){}}catch(e){}
   var q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.replace(/^#/,'').replace(/^(meeting|board)(&|$)/,'scene=$1$2'));
   var get=function(k){return q.get(k)||h.get(k)||''};
-  var R={st:window.setTimeout.bind(window),si:window.setInterval.bind(window),now:Date.now.bind(Date),pn:performance.now.bind(performance)};
+  /* the clock that can stand (see 5). since: when it was stopped (0: it runs), stood: how long it has stood in all. Every timer and every frame that is asked for in here is
+     kept in jobs and draws: stopped, they are taken off the browser's hands; let go, each is given back with the time it still had */
+  var ST=window.setTimeout.bind(window),CT=window.clearTimeout.bind(window),AF=window.requestAnimationFrame.bind(window),CF=window.cancelAnimationFrame.bind(window),PN=performance.now.bind(performance);
+  var D0=Date.now()-PN(),since=0,stood=0,jobs=new Map(),draws=new Map(),no=0;
+  var clock=function(){return (since||PN())-stood};
+  var arm=function(j,id){j.n=ST(function(){if(j.every){j.due=Math.max(j.due+j.every,clock());arm(j,id)}else jobs.delete(id);j.f.apply(window,j.a)},Math.max(0,j.due-clock()))};
+  var later=function(f,ms,every,a){var id=++no,j={f:f,a:Array.prototype.slice.call(a,2),every:every?Math.max(1,ms):0,due:clock()+Math.max(0,ms),n:0};jobs.set(id,j);if(!since)arm(j,id);return id};
+  var ask=function(d,id){d.n=AF(function(){draws.delete(id);d.f()})};
+  window.clearTimeout=window.clearInterval=function(id){var j=jobs.get(id);if(j){jobs.delete(id);CT(j.n)}};
+  window.cancelAnimationFrame=function(id){var d=draws.get(id);if(d){draws.delete(id);CF(d.n)}};
+  var R={st:function(f,t){return later(f,+t||0,false,arguments)},si:function(f,t){return later(f,+t||0,true,arguments)},now:function(){return Math.round(D0+clock())},pn:clock};
   var SP=1,b=R.now(),v=b,pb=R.pn(),pv=pb;
   function sync(){var n=R.now();v+=(n-b)*SP;b=n;var p=R.pn();pv+=(p-pb)*SP;pb=p}
   Date.now=function(){sync();return Math.round(v)};
   try{performance.now=function(){sync();return pv}}catch(e){}
-  window.setTimeout=function(f,t){var a=Array.prototype.slice.call(arguments,2);return R.st.apply(null,[f,(+t||0)/SP].concat(a))};
-  window.setInterval=function(f,t){var a=Array.prototype.slice.call(arguments,2);return R.si.apply(null,[f,(+t||0)/SP].concat(a))};
+  window.setTimeout=function(f,t){return later(f,(+t||0)/SP,false,arguments)};
+  window.setInterval=function(f,t){return later(f,(+t||0)/SP,true,arguments)};
   /* a frame is told the same clock: the canvas eases things by the time a frame is given, counted from a performance.now() it read when it began. With the real time
      there, anything begun after the clock had run fast stood still at its start (the two clocks are apart by then) until its own safety timer ended it */
-  var RAF=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=function(f){return RAF(function(){sync();f(pv)})};
-  window.__EMBED={scene:get('scene')==='board'?'board':'meeting',hold:get('hold'),from:get('from'),speed:+get('speed')||3,right:+get('right')||0,real:R,setSpeed:function(s){sync();SP=s>0?s:1}};
+  window.requestAnimationFrame=function(f){var id=++no,d={f:function(){sync();f(pv)},n:0};draws.set(id,d);if(!since)ask(d,id);return id};
+  window.__EMBED={scene:get('scene')==='board'?'board':'meeting',hold:get('hold'),from:get('from'),speed:+get('speed')||3,right:+get('right')||0,real:R,theme:get('theme')==='light'?'light':'dark',setSpeed:function(s){sync();SP=s>0?s:1}};
+  document.documentElement.dataset.theme=window.__EMBED.theme;
+  (function(){
+    var told=false,held=[];
+    var set=function(){
+      var on=told||document.hidden;if(on===!!since)return;
+      if(on){since=PN();jobs.forEach(function(j){CT(j.n)});draws.forEach(function(d){CF(d.n)})}
+      else{stood+=PN()-since;since=0;jobs.forEach(arm);draws.forEach(ask)}
+    };
+    window.__EMBED.rest=function(on,all){
+      told=!!on;set();
+      if(on&&all){document.getAnimations().forEach(function(a){if(a.playState==='running'){a.pause();held.push(a)}});document.querySelectorAll('video').forEach(function(v){if(!v.paused){v.pause();held.push(v)}})}
+      else if(!on&&held.length){held.forEach(function(a){if(a.playState==='paused'||a.paused){var p=a.play();if(p&&p.catch)p.catch(function(){})}});held=[]}
+    };
+    document.addEventListener('visibilitychange',set);set();
+  })();
   /* the fence. It is put up here, before any script of the canvas, so on the window it is heard first.
      PRESS: what a visitor may press. ZONE: where the pointer counts as "at it" (the script waits). A press that began on a round or a floating card is a press only:
      its moves are dropped, so the group is not dragged away and the card is not carried. V is what is known of the visitor's pointer */
@@ -6980,7 +7010,7 @@ function tenBeats(st){if(st.v133)return st;st.v133=1;const sc=st.items.find(i=>i
 {const _sd2=seed;seed=function(){return flowV160(tenBeats(_sd2()))}}
 if(matchMedia('(max-width:720px)').matches && !document.body.classList.contains('rail'))toggleRail();
 const saved=load();S=saved?saved.S:seed();if(!S.v345){const dn=demoStuff(S);if(dn.length)setTimeout(()=>{try{toast('Added 4 videos and 3 pictures to try with');fit(dn.map(id=>get(id)&&rectOf(get(id))).filter(Boolean),.9);save()}catch(_){}},800)}if(!S.v121){S.v121=1;if(!S.items.some(i=>i.vid))S.items.push(...sampleVideos())}tenBeats(S);flowV160(S);listV162(S);matEdges();for(const it of S.items)if(it.type==='script'){it.view='rows';if(it.rows===false)it.rows=true}if(!S.assets)S.assets=[];if(!S.loops)S.loops=[];
-/* v244: dark unless this viewer has picked a theme themselves */if(saved&&saved.themePicked)document.documentElement.dataset.picked='1';setTheme(saved&&saved.themePicked&&saved.theme?saved.theme:'dark');paintTool();render();
+/* v244: dark unless this viewer has picked a theme themselves */if(saved&&saved.themePicked)document.documentElement.dataset.picked='1';setTheme(saved&&saved.themePicked&&saved.theme?saved.theme:window.__EMBED.theme);paintTool();render();
 if(saved&&saved.view){view=saved.view;applyView()}else fit();
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{render()});
 
@@ -11712,8 +11742,6 @@ html.embed #world .card.pdock:not(.pdk-mini) .pdk-say>.pdk-who{display:none!impo
   const again=async(wait)=>{if(HOLD||going)return;going=true;await sleep(wait||0);touch(false);root.classList.remove('embed-on');await nap(520);
     if(E.from)try{window.history.replaceState(null,'',location.href.replace(/&from=[^&]*/,''))}catch(_){}   /* a play that began at a later step starts over at the scene's beginning (window.history: the canvas has a `history` of its own, its undo list) */
     location.reload()};
-  /* a page left in the background has its timers slowed and its frames stopped: the scene would be found half played, waiting on a press that came too late. Back in view, it starts over */
-  if(!HOLD){let away=document.hidden?R.now():0;document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!away)away=R.now()}else{const was=away;away=0;if(was&&R.now()-was>1500){going=false;again(0)}}})}
 
   /* ── scene: meeting. What a video is planned from lies on the board: four videos and three pictures. They are drawn round, "plan a video" is pressed, and they fold into
      one group, Reference | Asset, with its plan card beside it. The plan is sent, the agents meet, ask, and the cards come off ── */

@@ -1,40 +1,39 @@
-/* After the canvas: the method worked on 2mv's own accounts before it became a product.
-   PLACEHOLDER. No figure here is real, so none is shown: every open value is null and is marked as still to come.
-   Fill in RESULTS and VIDEOS from the fact sheet; what is filled in loses its mark by itself.
+/* After the canvas: the method worked on 2mv's own accounts before it became a product. Three large figures, no clips
+   (Yiru, 2026-12-29, out of four designs in words only; there are no clips to show yet).
+   The figures are facts.proof (data/site.ts), from the trust line of the homepage copy. They need a check against the
+   accounts before this screen is published; until then it is only drawn in development (App.tsx).
    Like the audience screen after it, this one is a stop: it fills the window and stays while the page scrolls on a little. */
-type Open = string | null;
-const RESULTS: [label: string, value: Open][] = [['total views', null], ['followers gained', null], ['videos posted', null]];
-const VIDEOS: { account: Open; views: Open; picture: Open }[] = [
-  { account: null, views: null, picture: null }, { account: null, views: null, picture: null },
-  { account: null, views: null, picture: null }, { account: null, views: null, picture: null }
-];
-const open = RESULTS.some(([, v]) => !v) || VIDEOS.some(v => !v.account || !v.views || !v.picture);
+import { useEffect, useRef } from 'react';
+import { facts } from '../../data/site';
+import { links } from './links';
+
+const [[reach], [followers], [spend]] = facts.proof;
+const FIGURES: [figure: string, label: string][] = [[reach, 'organic views'], [followers, 'followers'], [spend, 'ad spend']];
 
 export default function Ours() {
+  const ref = useRef<HTMLDivElement>(null);
+  /* the headline and the figures come up one after the other when the screen comes into view; not when the figures come
+     from the template before it (ScreenLinks.tsx) */
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const seen = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !links.ours) el.querySelectorAll('h2,dl>div').forEach((n, i) => n.animate(
+        [{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }],
+        { duration: 520, delay: i * 90, fill: 'backwards', easing: 'cubic-bezier(.21,.82,.26,1)' }
+      ));
+    }, { threshold: .1 });
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
   return (
-    <section className="stOurs" aria-labelledby="stOursTitle">
-      {/* the screen is a stop on the way down: .stOursHold is what stays in the window, .stOursIn what fits into it (story.css) */}
-      <div className="stOursHold">
-        <div className="stOursIn">
-          <div className="stOursHead">
-            <div>
-              {open && <span className="stOpen">占位 · 等事实底稿的账号和数字</span>}
-              <h2 id="stOursTitle">We ran it on our own accounts first.</h2>
-              <p>The product came second.</p>
-            </div>
-            <dl>
-              {RESULTS.map(([label, value]) => <div key={label} className={value ? undefined : 'open'}><dd>{value ?? '待填'}</dd><dt>{label}</dt></div>)}
-            </dl>
-          </div>
-          <ul>
-            {VIDEOS.map((v, i) => (
-              <li key={i} className={v.picture ? undefined : 'open'}>
-                {v.picture ? <img src={v.picture} alt="" loading="lazy" /> : <span>真实视频 {i + 1}</span>}
-                <p><b>{v.account ?? '@账号待填'}</b>{v.views ? v.views + ' views' : '播放量待填'}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
+    <section className="stOurs" id="ours" aria-labelledby="stOursTitle">
+      {/* .stOursHold is what stays in the window (story.css, Stops.tsx) */}
+      <div className="stOursHold" ref={ref}>
+        <h2 id="stOursTitle">Proven on 2mv’s own accounts.</h2>
+        <dl>
+          {FIGURES.map(([figure, label]) => <div key={label}><dt>{label}</dt><dd>{figure}</dd></div>)}
+        </dl>
       </div>
     </section>
   );

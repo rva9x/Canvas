@@ -79,6 +79,10 @@ html[data-theme=dark] .planCard.featured{
 }
 html[data-theme=dark] .featured .creditPill,html[data-theme=dark] .planCard.featured .go{color:var(--lime);background:var(--charcoal)}
 html[data-theme=dark] .planCard.featured .go i{background:var(--lime);color:var(--charcoal)}
+html[data-theme=dark] .faqStack details{background:#151617;border-color:#ffffff14}
+html[data-theme=dark] .faqStack details[open]{background:#1c1d1f;border-color:#ffffff24;box-shadow:none}
+html[data-theme=dark] .faqStack details:not([open]) summary i{background:#2c2e31}
+html[data-theme=dark] .faqStack details:not([open]) summary i:before,html[data-theme=dark] .faqStack details:not([open]) summary i:after{background:#f4f4ef}
 html[data-theme=dark] .reviewSet article b{background:#3a3a3c}
 html[data-theme=dark] .reviewSet article:nth-child(2n) b{background:var(--lime)}
 html[data-theme=dark] .reviewSet article:nth-child(3n) b{background:#55555a;color:white}

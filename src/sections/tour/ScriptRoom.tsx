@@ -3,7 +3,7 @@
 import { Arrow, LineIcon, PauseGlyph, Replay } from '../../components/icons';
 import { Img } from '../../components/parts';
 import { penIcon, scriptCues } from '../../data/site';
-import { KIND_ROOMS, SETS, kindNow, useKindSet } from '../story/kind';
+import { KIND_ROOMS, SETS, kindShown, useKindSet } from '../story/kind';
 import Room, { Workers, type Figure } from './Room';
 import Storyboard from './Storyboard';
 
@@ -13,7 +13,7 @@ const CAST: Figure[] = [[5, 2, 15.6, 16.5], [6, 1, 84.2, 15.7]];
 /* In the local preview the script is about what is promoted: a product, an app or a person. The engine reads a cue's
    line on every frame, so each cue answers with the line of the one chosen at that moment. Only the cues change: the
    duck's shots keep their words wherever else the page shows them. */
-if (KIND_ROOMS) scriptCues.forEach((cue, i) => Object.defineProperty(cue, 'line', { configurable: true, enumerable: true, get: () => SETS[kindNow()].lines[i] }));
+if (KIND_ROOMS) scriptCues.forEach((cue, i) => Object.defineProperty(cue, 'line', { configurable: true, enumerable: true, get: () => SETS[kindShown()].lines[i] }));
 
 /** The first take about what is promoted, the one that gets struck out. */
 const FirstTake = () => useKindSet().first;

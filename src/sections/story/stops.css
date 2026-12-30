@@ -1,5 +1,17 @@
-/* The page stops at every screen (Stops.tsx). The last call and the foot of the page are one screen: the black card
-   leaves the foot (130 px) and the same 22 px of air it always had, so that both are seen whole. */
+/* The page stops at every screen (Stops.tsx), so every screen has to be whole in the window. */
 @media (min-width:761px){
-  .journey:has(.hero[data-spin=d] ~ .story) #cta{min-height:calc(100svh - 152px)}
+  /* The last call and the foot of the page are one screen: the black card leaves the foot (130 px) and the same 22 px
+     of air it always had. The questions fill a tall window, so that the black card does not look in under them. */
+  .journey.withStory #cta{min-height:calc(100svh - 152px)}
+  .journey.withStory #faq{min-height:100svh;align-content:center}
+}
+/* A window lower than 680 px: the round table and the card were made for that height at least and ran out at the foot.
+   They are drawn as much smaller as the window is lower. */
+@media (min-width:761px) and (max-height:679px){
+  .journey .hero[data-show='6'][data-spin=d]{--u:max(min(100vw/1440,100svh/820),.4px)}
+  .journey .hero[data-spin=d] .rtPin{height:100svh}
+  .story{--u:max(min(100vw/1440,100svh/820),.4px)}
+  .journey .stCrew{--u:max(min(100vw/1440,100svh/820),.4px);height:155svh}
+  .journey .stPin{height:100svh}
+  .journey .stWall{--c0:min(100vw/1440,100svh/735)}
 }

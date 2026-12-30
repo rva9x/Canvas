@@ -27,7 +27,7 @@ export const Img = ({ name, className }: { name: string; className?: string }) =
   <img alt="" draggable={false} className={className} src={files[name]} />
 );
 
-/** A room or table photograph. The engine swaps its file when the theme or the room finish changes (data-art). */
+/** A room or table photograph. The engine swaps its file when the theme changes (data-art). */
 export function Surface({ name }: { name: string }) {
   const day = typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light';
   return <img className="scene-img" draggable={false} data-art={name} alt="" src={surfaceSrc(name, day)} />;

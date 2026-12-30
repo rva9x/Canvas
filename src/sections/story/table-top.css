@@ -1,0 +1,21 @@
+/* What changes on the table with its top drawn white (TableTop.tsx). After lime-table.css and pick.css. */
+#tour .tablemask .topArt {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tour .tablemask.topDrawn > .scene-img {visibility:hidden}
+/* (it has an outline of its own; the photograph's is inline) */
+#tour .tablemask.topDrawn {clip-path:none!important}
+
+/* each thing's shadow: grey, and firmer close to its foot, so that it stands off the top */
+#tour .pickOn.whoTalk .whoStage .whoLit::after {background:radial-gradient(ellipse,#20252f85 0%,#20252f47 33%,#20252f16 55%,transparent 71%)}
+
+/* on a light top the names are dark (the one in front keeps its white key: pick.css) */
+#tour .pickOn {--topInk:#33363c;--topLine:#a9aeb7}
+#tour .pickOn.whoTalk .whoStage .dialText {color:var(--topInk);text-shadow:none;font-weight:560}
+#tour .pickOn.whoTalk .whoStage .dialText::before {background:var(--topInk);box-shadow:none}
+#tour .pickOn.whoTalk .whoStage .dialLine:not(.pickShut) {border-color:var(--topLine)}
+#tour .pickOn.whoTalk .whoStage .dialText[data-key] {color:#151517;font-weight:600}
+/* (one white name at a time: when another one is pointed at, the one in front is written like the rest) */
+@media (hover:hover) {
+  #tour .pickOn.whoTalk[data-pick=offer] .whoStage:has(:is(.whoLit,.dialText):not([data-mid],[data-center]):hover) .dialText[data-key] {color:var(--topInk);text-shadow:none}
+}
+/* the satin desks of the other rooms (public/media/metal1 to 4) take a breath of the crew that stands on them (Safari and Chrome) */
+#tour .room:is(.r1,.r2,.r3,.r4) .worker .body > img {-webkit-box-reflect:below -.16cqw linear-gradient(transparent 89%,#0003)}

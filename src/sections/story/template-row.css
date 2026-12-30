@@ -1,0 +1,66 @@
+/* "Start from a viral template." (TemplateRow.tsx): the headline and the way to the library, the ring of cards, and under
+   it stop / go and the dots.
+   The ring turns: TemplateRow.tsx sets each card's place on it. The cards are the pinned canvas's (canvas-card.css), 240 of
+   their own pixels wide and 500 (--tplT) high at the front, less to the sides; --k makes that as high as the ring.
+   --tplH is the card at the front ("等比例缩小，多放几个卡，稍微缩扁一点"); a low window gets a lower ring, so that the headline,
+   the ring and what is under it stay on one screen. */
+.stTpl{display:flex;flex-direction:column;align-items:center;width:100%;margin:0 auto;padding:clamp(56px,min(8vw,11svh),150px) 0;--tplT:500;--tplH:clamp(430px,min(30vw,100svh - 296px),780px)}
+.stTpl h2{font-size:clamp(34px,min(4.1vw,7.4svh),72px);font-weight:565;line-height:1.06;letter-spacing:-.068em;text-align:center;text-wrap:balance}
+/* the headline, and at the other end of its line the way to the library */
+.stTplHead{display:flex;align-items:center;justify-content:space-between;gap:24px;width:var(--mvCol)}
+.stTplHead h2{text-align:left}
+.stTplHead .go{flex:none}
+/* well clear of the headline ("间距再拉大一点"); a low window gives some of it back */
+.stTplTrack{position:relative;list-style:none;width:100%;height:var(--tplH);margin:clamp(48px,min(7.8vw,100svh - var(--tplH) - 196px),150px) 0 0;padding:0;perspective:calc(var(--tplH)*3.84);column-gap:clamp(12px,1.5vw,26px);touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;cursor:grab}
+/* (contain: what grows in a card is laid out in that card alone; not paint, that would cut its shadow) */
+.stTpl .stTplTrack>li{position:absolute;left:50%;top:0;display:grid;place-items:center;width:calc(var(--tplH)*240/var(--tplT));height:100%;margin-left:calc(var(--tplH)*-120/var(--tplT));pointer-events:none;contain:size layout style;will-change:transform,opacity;backface-visibility:hidden}
+.stTpl li>.pnCard{zoom:var(--k,1);pointer-events:auto}
+.stTpl.drag :is(.stTplTrack,.mid button){cursor:grabbing}
+.stTplFilm{opacity:0;pointer-events:none;transition:opacity .35s}
+.stTplFilm.on{opacity:1}
+/* a press on a card to the side brings it to the front */
+.stTplTrack .pnCard[data-front=false]{cursor:pointer}
+.stTpl[data-play=false] .pnPage{overflow-y:auto;scroll-snap-type:y proximity}
+/* under the ring, on its middle line: stop / go right under the card at the front, with the time the ring still waits
+   running round it (in 232 steps, one for each pixel of the way round on a fine screen), and a dot for each of the
+   others, moved by TemplateRow.tsx as the cards are */
+.stTplNav{margin-top:clamp(18px,2.1vw,34px)}
+.stTplDots{position:relative;display:grid;place-items:center;width:190px;height:40px}
+.stTplDots>*{grid-area:1/1}
+.stTplDot{display:grid;place-items:center;width:15px;height:40px;will-change:transform,opacity}
+.stTplDot:before{content:'';width:7px;height:7px;border-radius:50%;background:#1011145c;transition:background-color .2s}
+.stTplDot[aria-current]{pointer-events:none}
+.stTplPause{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#f0f1f3;color:var(--ink);transition:background-color .2s,scale .2s var(--out)}
+.stTplPause svg{width:13px;height:13px}
+.stTplPause .stTplWait{position:absolute;inset:0;width:100%;height:100%;rotate:-90deg}
+.stTplWait circle{fill:none;stroke:var(--ink);stroke-width:1.75;stroke-dasharray:1 1;transition:opacity .25s;animation:stTplFill 8s steps(232) both paused}
+.stTpl[data-play=true][data-live="1"] .stTplWait circle{animation-play-state:running}
+@keyframes stTplFill{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.stTplPause:active{scale:.94}
+.stTplDot:focus-visible{outline-offset:-3px}
+.stTplHead .go,html[data-theme=light] .stTplHead .go{height:50px;padding:0 6px 0 23px;gap:18px;font-size:15px;background:#101114;color:#fff;box-shadow:none}
+.stTplHead .go i{width:38px;height:38px;background:var(--lime);color:#101114}
+.stTplHead .go i svg{width:15px;height:15px}
+@media (hover:hover){
+  .stTplDot:hover:before{background:var(--ink)}
+  .stTplPause:hover{background:#e4e6e9}
+  .stTplHead .go:hover,html[data-theme=light] .stTplHead .go:hover{background:#2b2d31}
+  .stTplHead .go:hover i{background:var(--lime);color:#101114}
+}
+html[data-theme=dark] .stTplPause{background:#1c1d1f}
+html[data-theme=dark] .stTplDot:before{background:#ffffff66}
+html[data-theme=dark] .stTplDot:hover:before{background:#fff}
+html[data-theme=dark] .stTplHead .go{background:#fff;color:#101114}
+html[data-theme=dark] .stTplHead .go:hover{background:#e4e6e9}
+html[data-theme=dark] .stTplHead .go i{background:#101114;color:var(--lime)}
+html[data-theme=dark] .stTplPause:hover{background:#27292b}
+/* a phone: the card at the front takes most of the width, its neighbours look in from both sides; the headline stands
+   close over them, with room for the bird (template-peek.css) */
+@media (max-width:760px){
+  .stTpl{--tplH:clamp(430px,min(128vw,100svh - 270px),620px)}
+  .stTplHead{display:contents}
+  .stTplHead h2{max-width:var(--mvCol);text-align:center}
+  .stTplHead .go{order:1;margin-top:14px}
+  .stTplTrack{margin-top:clamp(76px,21vw,110px)}
+}
+@media (prefers-reduced-motion:reduce){.stTplFilm,.stTplWait circle{transition:none}}

@@ -15,12 +15,14 @@
   font-family:var(--studio-font);font-optical-sizing:auto;font-weight:630;
   letter-spacing:-.044em;line-height:1.09;transform:none;text-wrap:balance;
 }
+/* the headline of the room that is left, on its way out (site.js, headline) */
+#tour .roomhead .gone {position:absolute;inset:0 0 auto;pointer-events:none}
 /* The small line under a room's headline is not shown (Yiru: nobody reads it). The engine still writes each room's
    line to it, so taking this rule out brings it back. */
 #tour .subtitle {display:none}
 #tour button {touch-action:manipulation}
-#tour .rail:not(.train) {border-radius:clamp(17px,2.05vw,36px);box-shadow:0 18px 44px -25px #28334342}
-#tour .rail:not(.train):after {border-color:#54607336;box-shadow:inset 0 0 0 2px #fffc,inset 0 0 12px #5a667033}
+#tour .rail {border-radius:clamp(17px,2.05vw,36px);box-shadow:0 18px 44px -25px #28334342}
+#tour .rail:after {border-color:#54607336;box-shadow:inset 0 0 0 2px #fffc,inset 0 0 12px #5a667033}
 #tour .rail .room .pane {opacity:.68}
 #tour .room .puppet.talking .bubble {
   color:#202125;background:#fffffff5;box-shadow:0 1px 2px #24344b0f,0 6px 20px -4px #25324626;
@@ -28,10 +30,10 @@
 }
 
 /* The selected segment moves within a single, stable hit area. */
-#tour [data-scene="1"] {--step:1}
-#tour [data-scene="2"] {--step:2}
-#tour [data-scene="3"] {--step:3}
-#tour [data-scene="4"] {--step:4}
+#tour [data-scene="1"] .tabs {--step:1}
+#tour [data-scene="2"] .tabs {--step:2}
+#tour [data-scene="3"] .tabs {--step:3}
+#tour [data-scene="4"] .tabs {--step:4}
 #tour [data-nav=stories] .tabs {
   --pad:5px;--selection:white;--track:#efeff1;--label:#53545b;--selected:#161618;
   position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
@@ -76,7 +78,7 @@
 }
 @media(max-width:620px) and (max-aspect-ratio:4/5) {
   #tour .roomhead h2 {min-height:2lh;display:grid;align-content:end}
-  #tour .gallery:not(.trainCabin) {min-height:calc(.82 * var(--view));align-items:center}
+  #tour .gallery {min-height:calc(.82 * var(--view));align-items:center}
   #tour .tourpin {gap:1.8svh}
   #tour .watchCut {font:560 13px/1.2 var(--studio-font);background:var(--ink);color:var(--paper);padding:11px 18px}
   /* Keep comments next to their speakers, clear of the cue time and playhead. */
@@ -97,19 +99,9 @@
   #tour [data-nav=stories] .navPortrait {display:none}
 }
 
-/* The tabletop projection and research screen. */
+/* The table's button and the research screen. */
 #tour .tableLink {font-family:var(--studio-font)}
 #tour :is(.tableLink,.sourceLink,.openLibrary,.watchCut):focus-visible {outline:2px solid #0071e3;outline-offset:3px}
-#tour .hoPane {
-  background:linear-gradient(152deg,#ffffffbf,#f9fafe9c 42%,#ffffffe8 83%);
-  border-radius:1.65em;box-shadow:inset 0 1px 2px #fff,0 .35em 1.4em -.35em #38436536;
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  transition:scale .28s var(--studio-ease),box-shadow .28s;
-}
-#tour .hoPane b {transform:none;font-weight:600;letter-spacing:-.025em;line-height:1.13}
-#tour .hoPane:before {padding:1px}
-#tour .tableLink:is(:hover,:focus-visible) .hoPane {scale:1.035;box-shadow:0 .6em 1.6em -.35em #38436542}
-#tour .tableLink:active .hoPane {scale:.98;transition-duration:.08s}
 #tour .room .refGlass, #tour .room .writingDesk .draft {
   background:var(--studio-glass);box-shadow:var(--studio-depth);
   -webkit-backdrop-filter:blur(1.65cqw) saturate(155%);backdrop-filter:blur(1.65cqw) saturate(155%);
@@ -132,7 +124,6 @@
 #tour .room.r4 :is(.openLibrary,.sourceLink):hover {scale:1.025}
 #tour .room.r4 :is(.openLibrary,.sourceLink):active {scale:.97;transition-duration:.08s}
 @media(max-width:620px) and (max-aspect-ratio:4/5){
-  #tour .tableLink .stHolo {font-size:clamp(8px,2.4vw,11px)}
   #tour .refGlass {border-radius:4.75cqw}
   #tour .refWindow {border-radius:3.3cqw}
   #tour .room.r4 :is(.sourceLink,.openLibrary):after {content:"";position:absolute;inset:50% 0 auto;translate:0 -50%;height:44px}
@@ -169,7 +160,7 @@
 #tour .draft .firstTake span {font-size:2.35cqw;opacity:1}
 #tour .firstTake span:after {height:1.4px;rotate:0deg;background:currentColor}
 #tour .firstTake svg {height:2.6cqw;width:2.6cqw}
-#tour .draft .scriptCue {font-size:2.56cqw;--cue:2.56cqw}
+#tour .draft .scriptCue {font-size:2.56cqw}
 #tour .scriptCue span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tour .scriptCue time {
   width:8.4cqw;padding:0;font:460 2.1cqw/1.2 var(--studio-font);
@@ -206,13 +197,12 @@
     top:2.3cqw;height:48.6cqw;padding:1.44cqw 1.65cqw 1.55cqw 1.9cqw;border-radius:4.45cqw;
     grid-template-rows:minmax(0,1fr) 16%;gap:.65% 2%;
   }
-  #tour .train .writingDesk .draft {height:52cqw;top:2.8cqw}
 }
 @container script (max-width:455px){
   #tour .draft .draftHead {font-size:3.95cqw}
   #tour .draft .draftStatus,#tour .draft .cueCount,#tour .draft .previewTime {font-size:3.03cqw}
   #tour .draft .firstTake span {font-size:3.35cqw}
-  #tour .draft .scriptCue {font-size:3.32cqw;--cue:3.78cqw}
+  #tour .draft .scriptCue {font-size:3.32cqw}
   #tour .draft .scriptCue time {font-size:3.03cqw}
   #tour .draft .draftBar button {font-size:3.1cqw}
   #tour .draft .draftBar {gap:1.35cqw}
@@ -230,8 +220,7 @@
 #tour .onSet .brackets b:before {width:.68em;background:#ff453a;animation:none}
 #tour .strobe {filter:opacity(.65)}
 
-/* A dark video canvas with one timeline. In the product story, its three
-   framings match the three groups of thumbnails below the viewer. */
+/* A dark video canvas with one timeline. */
 #tour .room.r2 .display {
   container:monitor / inline-size;border-radius:1.85cqw;
   background:linear-gradient(150deg,#36373b,#191a1c 60%,#111214);
@@ -240,8 +229,6 @@
 #tour .display .stYours.film,#tour .room.r2 .display .monitor {
   top:2.5%;height:72%;border-radius:1.75cqw;object-fit:cover;
 }
-#tour .display[data-take="1"] .stYours.film img {transform-origin:50% 49%;transform:scale(1.8)}
-#tour .display[data-take="2"] .stYours.film img {transform-origin:50% 41%;transform:scale(2.8)}
 #tour .editControls {
   inset:auto 2.55cqw 2.35cqw;height:10.8cqw;gap:2.5cqw;z-index:2;
   font-family:var(--studio-font);transition:opacity .18s;
@@ -380,6 +367,11 @@
 #lightbox.studioSheet.viralShelf .sourceLink:after {content:"";position:absolute;inset:-6px 0}
 #lightbox.studioSheet.viralShelf .sourceLink:hover {text-decoration:underline;text-underline-offset:.2em}
 #lightbox.studioSheet .viralGrid {gap:clamp(10px,1vw,16px);--cardInset:clamp(9px,1.6svh,16px)}
+/* ten templates: two full rows, nothing to scroll */
+@media (min-width:1000px) {
+  #lightbox.studioSheet.viralShelf {width:min(94vw,138svh,1240px)}
+  #lightbox.studioSheet .viralGrid {grid-template-columns:repeat(5,minmax(0,1fr))}
+}
 #lightbox.studioSheet .viralPoster {border-radius:inherit}
 #lightbox.studioSheet .viralPoster:after {inset:31% 0 0;background:linear-gradient(transparent,#0001 24%,#0009 72%,#000b)}
 #lightbox.studioSheet .templateFoot {grid-template-columns:1fr auto;align-items:center;gap:5px;text-align:left}
@@ -475,18 +467,18 @@
 }
 
 @media(prefers-reduced-motion:reduce){
-  #tour [data-nav=stories] .tabs:before,#tour :is(.tabs button,.navPortrait,.hoPane,.editToggle,.scriptCue,.draftBar button,.openLibrary,.sourceLink),
+  #tour [data-nav=stories] .tabs:before,#tour :is(.tabs button,.navPortrait,.editToggle,.scriptCue,.draftBar button,.openLibrary,.sourceLink),
   #lightbox.studioSheet[open],#lightbox.studioSheet button {transition:none;animation:none}
   #tour [data-nav=stories] .tabs button:is(:hover,:active) .navPortrait,
   #tour [data-nav=stories] .tabs button:active,#tour .draft button:active,#tour .editToggle:is(:hover,:active),
   #lightbox.studioSheet button:active {transform:none}
-  #tour .tableLink:is(:hover,:focus-visible,:active) .hoPane,#tour .room.r4 :is(.openLibrary,.sourceLink) {scale:1}
+  #tour .room.r4 :is(.openLibrary,.sourceLink) {scale:1}
   #tour .refTile i {transition:none}
   #tour .refGlass .refTile:is(:hover,:active) {scale:1}
 }
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
   #tour {--studio-glass:#fafafa;--studio-muted:#36373b;--studio-line:#0004}
-  #tour .tableLink .hoPane,#tour .room .refGlass,#tour .room .writingDesk .draft {background:#fafafa;backdrop-filter:none;-webkit-backdrop-filter:none}
+  #tour .room .refGlass,#tour .room .writingDesk .draft {background:#fafafa;backdrop-filter:none;-webkit-backdrop-filter:none}
   #tour .onSet .brackets b,#tour .study button.pickUse,#lightbox.studioSheet .viralCard button[data-template-id] {
     background:#1d1d1f;color:white;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 0 0 1px white;
   }

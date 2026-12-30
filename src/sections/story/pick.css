@@ -1,0 +1,28 @@
+/* The table while one of the three is still to be chosen (TablePick.tsx), over table-pick.css and lime-table.css. The name in the
+   middle stands on white with its word in black, offered and taken alike (Yiru: "选中态就这个白底黑字", no lime in it, in either way round). */
+
+/* the names: a key on the table's rim. The one in front stands on white, and stays so when it is taken */
+#tour .pickOn .dialText {transition:background-color .18s,color .18s,box-shadow .18s,font-size .18s,font-weight .18s,padding .18s,min-width .18s}
+#tour .pickOn .dialText[data-key] {min-width:0;padding:.5em .95em .54em;border-radius:99px;text-shadow:none;font-weight:600;font-size:clamp(11px,1.16cqw,21px)}
+#tour .pickOn:is([data-pick=offer],[data-pick=done]) .dialText[data-key] {background:#fff;color:#151517;box-shadow:0 1px 2px #2a1e1440,0 .3cqw .8cqw -.2cqw #2a1e1466}
+#tour .pickOn[data-pick] .dialText[data-key]::before {opacity:0}
+@container (min-width:581px) and (max-width:910px) {#tour .pickOn .dialText[data-key] {width:max-content;white-space:nowrap}}
+@container (max-width:580px) {#tour .pickOn .dialText[data-key] {padding:.5em .2em .54em;font-size:clamp(9.5px,2.51cqw,11.5px)}}
+@media (hover:hover) {
+  #tour .pickOn:not([data-pick=done]) .dialText:hover,
+  #tour .pickOn:not([data-pick=done]) .whoRing:has([data-thing=product]:hover) ~ .dialText[data-label=product],
+  #tour .pickOn:not([data-pick=done]) .whoRing:has([data-thing=app]:hover) ~ .dialText[data-label=app],
+  #tour .pickOn:not([data-pick=done]) .whoRing:has([data-thing=person]:hover) ~ .dialText[data-label=person] {background:#fff;color:#151517;text-shadow:none}
+  /* one white name at a time: the one that is pointed at */
+  #tour .pickOn[data-pick=offer] .whoStage:has(:is(.whoLit,.dialText):not([data-mid],[data-center]):hover) .dialText[data-key] {background:none;box-shadow:none}
+}
+
+/* the line on the table, black, closing on the one in front. --shut: 0 to 1 */
+#tour .whoTalk .whoStage .dialLine.pickShut {
+  z-index:34;border:clamp(2.5px,.32cqw,5px) solid #151517;mask-image:none;
+  clip-path:inset(66% calc(9% + 41% * var(--shut,0)) -4px);transition:clip-path .15s linear,opacity .18s;animation:pickIn .3s backwards;
+}
+#tour .whoTalk .whoStage .dialLine.pickShut.gone {opacity:0}
+@keyframes pickIn {from {opacity:0}}
+
+@media (prefers-reduced-motion:reduce) {#tour .pickOn .dialText,#tour .dialText::before {transition:none!important}}

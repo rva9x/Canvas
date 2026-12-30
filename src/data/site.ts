@@ -29,11 +29,11 @@ export const shots: Shot[] = [
 ]
 // The 05s pause belongs to the setup. The final shot still starts at 06s.
 export const scriptCues = [
- {time:'00s', hint:'Find the hook', get line() { return '“'+shots[0][1]+'”' }, frame:'rough2', storyFrame:'cover2'},
- {time:'02s', hint:'Set the pace', line:'Shades drop on the beat.', frame:'rough8', storyFrame:'source2_4'},
- {time:'04s', hint:'Build curiosity', line:'“A pool all to myself.”', frame:'rough15', storyFrame:'source2_3'},
- {time:'05s', hint:'Hold the beat', line:'Hold for one second.', frame:'rough17', storyFrame:'source2_2'},
- {time:'06s', hint:'Land the reveal', line:'Pull back for the reveal.', frame:'wide0', storyFrame:'source2_5'}
+ {time:'00s', hint:'Find the hook', get line() { return '“'+shots[0][1]+'”' }, frame:'rough2'},
+ {time:'02s', hint:'Set the pace', line:'Shades drop on the beat.', frame:'rough8'},
+ {time:'04s', hint:'Build curiosity', line:'“A pool all to myself.”', frame:'rough15'},
+ {time:'05s', hint:'Hold the beat', line:'Hold for one second.', frame:'rough17'},
+ {time:'06s', hint:'Land the reveal', line:'Pull back for the reveal.', frame:'wide0'}
 ]
 export const banter: string[] = ['Lead with the price.', 'Drop the shades.', 'Give it a twist.', 'Start with a close-up.', 'Try a slow zoom.']
 export const promiseLine: string = '2mv finds viral templates in your niche and adapts them to your product.'
@@ -46,8 +46,29 @@ export const tourLines = (): string[] => [
 ]
 export const roomHeadings: string[] = ['Tell us what you sell.','Start from a proven hit.','A hook in the first two seconds.','Every shot, ready to go.','The final cut.']
 export const guests: Guest[] = [[2,0,5,11],[1,2,3,0],[0,0,1,-7],[4,0,0,-8],[3,1,4,-9]]
+/* The system map shows the platform brands. */
+const tiktokNote = 'M14 2h3.35a5.28 5.28 0 0 0 5.1 5.25v3.44a8.78 8.78 0 0 1-5.1-1.67v6.66a6.33 6.33 0 1 1-7.53-6.21v3.56a2.88 2.88 0 1 0 4.18 2.58Z'
+const instagramMark = `<defs>
+  <radialGradient id="syInstagram" gradientUnits="userSpaceOnUse" cx="5" cy="23" r="26">
+    <stop stop-color="#ffdc80"/><stop offset=".25" stop-color="#ff7a00"/>
+    <stop offset=".52" stop-color="#ff0169"/><stop offset=".76" stop-color="#d300c5"/>
+    <stop offset="1" stop-color="#7638fa"/>
+  </radialGradient>
+</defs>
+<g fill="none" stroke="url(#syInstagram)" stroke-width="1.95">
+  <path d="M12 2.65c2.86 0 3.22.01 4.34.06 3.15.15 4.8 1.8 4.95 4.95.05 1.12.06 1.48.06 4.34s-.01 3.22-.06 4.34c-.15 3.15-1.8 4.8-4.95 4.95-1.12.05-1.48.06-4.34.06s-3.22-.01-4.34-.06c-3.15-.15-4.8-1.8-4.95-4.95-.05-1.12-.06-1.48-.06-4.34s.01-3.22.06-4.34c.15-3.15 1.8-4.8 4.95-4.95 1.12-.05 1.48-.06 4.34-.06Z"/>
+  <circle cx="12" cy="12" r="4.35"/>
+</g>
+<circle cx="17.53" cy="6.47" r="1.25" fill="url(#syInstagram)"/>`
+export const colorPlatformMarks = [
+ ['TikTok', `<g transform="translate(-1.2 0)">
+    <path fill="#25f4ee" transform="translate(-1.1 -1)" d="${tiktokNote}"/>
+    <path fill="#fe2c55" transform="translate(1.1 1)" d="${tiktokNote}"/><path fill="currentColor" d="${tiktokNote}"/></g>`],
+ ['Instagram', instagramMark],
+ ['YouTube Shorts', `<circle cx="12" cy="12" r="4" fill="white"/>
+      <path fill="#ff0033" fill-rule="evenodd" d="m14.55 1.32-9.3 5.2a4.62 4.62 0 0 0 .83 8.4 4.58 4.58 0 0 0 4.15 7.7l8.94-5.12a4.68 4.68 0 0 0-.79-8.49 4.68 4.68 0 0 0-3.83-7.69Zm-4.6 7.85 5.65 3.02-5.65 2.99Z"/>`]
+].map(([name, paths]) => `<svg role="img" viewBox="0 0 24 24" aria-label="${name}"><title>${name}</title>${paths}</svg>`).join('')
 export const proofQuestion = ['What if going viral', "wasn't just luck?"] as const
-export const trustStyles: string[] = ['type','inline','strip','editorial','social']
 export const studioSeats: Seat[] = [[2,2],[0,0],[5,0],[1,2],[3,1],[4,1],[6,0],[7,1]]
 export const studioTeam: TeamMember[] = [
  [2,'Researcher','#9edaab','Finds the hooks that keep your audience watching.','The best clips save a surprise.'],
@@ -65,7 +86,8 @@ export const originalViews: Record<number, number> = {}
 export const templateLibrary: TemplateEntry[] = [
  [2,'The big reveal',12400000],[10,'Run to camera',8700000],[11,'Cart POV',5300000],
  [9,'Pass the beat',4100000],[12,'Stop motion',3200000],[13,'Extreme close-up',2700000],
- [7,'Race day',1800000],[3,'Behind the scenes',1400000]
+ [8,'Behind the paper',2100000],[7,'Race day',1800000],[3,'Behind the scenes',1400000],
+ [5,'One word a page',960000]
 ]
 export const penIcon: string = '<path d="m15 5 4 4M4 20l4.6-1 12-12a2.8 2.8 0 0 0-4-4L4.5 15.1 4 20ZM13 20h7"/>'
 export const comparison: Comparison[] = [
@@ -80,13 +102,6 @@ export const rooms: Room[] = [
  ['script room','script','scriptwriter'],
  ['film room','film','shoot coach'],
  ['edit room','edit','reviewer']
-]
-export const navTypes: string[] = ['stories','strip','dock']
-export const glyphs: string[] = [
- '<path d="M9 17h6m-5 4h4M8 14a7 7 0 1 1 8 0"/>',
- '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',penIcon,
- '<rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4"/>',
- '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="m8 8 13 12M8 16 21 4"/>'
 ]
 export const facts: Facts = {
  "proof":[["150M+","organic views"],["100K+","followers*"],["$0","ad spend"]],
@@ -124,22 +139,7 @@ export const folders: Folder[] = [
  ['#c9f4ef','Opening test','A   My $2 luxury vacation.','B   Guess where I am.','Keep the last six seconds.',3],
  ['#e3d3ff','Creator brief','Open tight on the duck.','Drop the shades on cue.','Pull back to reveal the bathtub.',6]
 ]
-export const briefChoices: Record<string, string> = {original:'Original',story:'Story',camera:'Camera',chat:'Chat'}
 export const hookTexts: string[] = ['My $2 luxury vacation.','Guess where I am.']
-export const openingIDs: string[] = ['feed','blank','pile','drop','edit']
-export const conceptLines: [label: string, question: string][] = [
- ['Hook','What makes someone want to keep watching?'],
- ['Pacing','When should the next shot land?'],
- ['Format','Is this a review, a challenge or a skit?'],
- ['Story','What changes between the first frame and the last?']
-]
-export const painNotes: Record<string, [first: string, second: string, note: string]> = {
- feed:['An hour to get the shot.','A second to scroll past it.','2mv finds an opening that gives people a reason to stay.'],
- blank:['','','Give 2mv a product link. Its agents handle the prompts.'],
- pile:['Seven exports.','Still the same idea.','2mv turns your clips into a story your audience can follow.'],
- drop:['The shot looks great.','The audience is gone.','2mv helps you test another opening and compare watch time.'],
- edit:['','','2mv plans each cut to keep viewers watching.']
-}
 export const workflows: string[][] = [
  ['Let 2mv create your first product video.','Get references from your niche','Get a hook and a timed script','Preview the shots in Canvas','Download a finished cut'],
  ['Build a series and find an opening that sticks.','Compare trending formats','Try different opening lines','Edit individual shots in Canvas','Compare results after posting'],

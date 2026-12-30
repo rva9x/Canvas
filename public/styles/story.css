@@ -1,81 +1,77 @@
-/* The new screens 2 and 3 (src/sections/story/Story.tsx), under the local round table.
-   --u is one pixel of the Figma frame (1440 × 820). Story.tsx moves the bird and the wall. */
-.story{display:none}
-.journey:has(.hero[data-spin=d] ~ .story) .story{display:block;position:relative;z-index:3;--u:max(min(100vw/1440,max(680px,100svh)/820),.58px)}
-.journey:has(.hero[data-spin=d] ~ .story) :is(#proof,#brief,#team,#premiere,#live,#edge,#why){display:none}
+/* The breakdown card under the round table, and what else the story puts on the page (src/sections/story). In development
+   the page has the class withStory (App.tsx): the screens the story stands in for are left out by it here.
+   --u is one pixel of the Figma frame (1440 × 820). Story.tsx moves the crew and the wall. */
+.story{position:relative;z-index:3;--u:max(min(100vw/1440,max(680px,100svh)/820),.58px)}
+.journey.withStory :is(#proof,#brief,#team,#premiere,#live,#edge,#why){display:none}
 /* the room comes up with the page, the team already in it; the duck drops onto the table once it stands */
-.journey:has(.hero[data-spin=d] ~ .story) .tourpin{transform:none!important}
-.journey:has(.hero[data-spin=d] ~ .story) .insideRoom{--seated:1!important}
-.journey:has(.hero[data-spin=d] ~ .story):not(.stServed) .traveler{visibility:hidden}
-/* 3 → 4: the eight on their way from the card to their seats. The outer one only hides what is behind the card or the table */
+.journey.withStory .tourpin{transform:none!important}
+.journey.withStory .insideRoom{--seated:1!important}
+.journey.withStory:not(.stServed) .traveler{visibility:hidden}
+/* the eight on their way from the table to the card and from there to their seats. The outer one only hides what is behind the table or the card */
 .stGo{position:absolute;inset:0;z-index:6;visibility:hidden;pointer-events:none}
 .stGo>i{position:absolute;left:0;top:0;width:0;height:0;will-change:transform;transform-origin:0 0}
 .stGo span{position:absolute;left:-100px;bottom:0;width:200px;height:200px;transform-origin:50% 100%}
-.stGo img{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;translate:-50% 0;opacity:0}
+.stGo img{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;translate:-50% 0;opacity:.002;will-change:opacity}   /* never quite clear: the browser draws each before it is needed */
 .dcCrew li.away>b{opacity:0!important}
-/* 1 → 3: the table's wall of clips on its way down (hero/toks.tsx draws it). Under this screen's own things, over the table */
-.stSheet{position:absolute;inset:0;z-index:-1;visibility:hidden;pointer-events:none}
-.stSheet>.rtToks{position:absolute;inset:0;--v:calc(var(--u)*2)}
-/* the switch for the card belongs to its screen: once the rooms are up it goes */
-body:has(.journey.stServed) .dcWays{opacity:0;pointer-events:none}
-.stBird{position:absolute;left:0;top:0;width:0;height:0;z-index:6;visibility:hidden;pointer-events:none;will-change:transform;transform-origin:0 0}
-.stBird>span{position:absolute;left:-100px;bottom:0;width:200px;height:200px;transform-origin:50% 100%}
-.stBird img{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;translate:-50% 0;opacity:0}
+/* whoever has sat down in the room gets their shadow with a moment's delay, not in one frame */
+.member.sits:before{animation:stShade .18s}
+@keyframes stShade{from{opacity:0}}
 
-/* 2 · the question */
-.stLuck{position:relative;height:max(680px,100svh);display:grid;place-items:center}
-.stLuck h2{margin:calc(var(--u)*40) 0 0;text-align:center;color:var(--ink);font-size:min(calc(var(--u)*120),11.2vw);line-height:1;font-weight:600;letter-spacing:-.06em}
-.stLuck h2 span{display:block;white-space:nowrap}
-.stStand{position:absolute;left:50%;bottom:calc(50% + min(var(--u)*120,11.2vw)*.66);width:calc(var(--u)*94);height:calc(var(--u)*103);translate:-50% 0}
 
-/* 3 · the crew, and the wall it studies. The screen holds still for a moment, so that the wall can stop. */
+/* the crew, and the wall it studies. The screen holds still for a moment, so that the wall can stop */
 .stCrew{position:relative;height:calc(max(680px,100svh) + 55svh)}
 .stPin{position:sticky;top:0;height:max(680px,100svh);overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding-left:5.83vw}
 .stWords h2{margin:0;width:6.4em;color:var(--ink);font-size:calc(var(--u)*92);line-height:1;font-weight:600;letter-spacing:-.06em;text-wrap:balance}
 .stWords p{margin:calc(var(--u)*18) 0 0;color:var(--muted);font-size:max(15px,calc(var(--u)*20));line-height:1.4;font-weight:500;letter-spacing:-.02em}
-.stHome{visibility:hidden}
-.stHome.here{visibility:visible}
-/* d: no question screen and no hop; the reviewer comes up with the other seven */
-.journey:has(.hero[data-spin=d] ~ .story) .stLuck{display:none}
-/* they do not come up here: each one arrives from the table (Story.tsx shows it once it has landed) */
-.whole :is(.stFig,.stHome){visibility:visible;transform:none;opacity:1;transition:none}
-:is(.stFig,.stHome) img{display:block;height:100%;width:auto;max-width:none}
-:is(.stFig,.stHome) .side{position:absolute;left:50%;bottom:0;translate:-50% 0;opacity:0}
-:is(.stFig,.stHome).look img{opacity:0}
-:is(.stFig,.stHome).look .side{opacity:1;animation:stTurn .26s var(--out)}
-.stFig img,.stFig .side{transition:opacity 0s calc(var(--d)*45ms)}
-.stFig.look .side{animation-delay:calc(var(--d)*45ms)}
+.stFig img{display:block;height:100%;width:auto;max-width:none;transition:opacity 0s calc(var(--d)*45ms)}
+.stFig .side{position:absolute;left:50%;bottom:0;translate:-50% 0;opacity:.002}   /* (drawn before it is needed) */
+.stFig.look img{opacity:0}
+.stFig.look .side{opacity:1;animation:stTurn .26s calc(var(--d)*45ms) var(--out)}
 @keyframes stTurn{from{transform:scaleX(.55)}}
-.stFig{transform:translateY(30%) scale(0);transform-origin:50% 100%;opacity:0;transition:transform .2s ease-in,opacity .2s}
-.in .stFig{transform:none;opacity:1;transition:transform .42s var(--swing) calc(var(--d)*45ms),opacity .12s calc(var(--d)*45ms)}
 
 /* --c is one pixel of the card, --t the width of a clip: the card's window is just as wide */
 .stWall{position:absolute;left:51.9vw;right:0;top:0;bottom:0;overflow:hidden;--c:var(--u);--t:calc(var(--c)*300);--gap:calc(var(--c)*14);--win:calc(var(--c)*262);--card:calc(var(--t) + var(--gap) - var(--c)*8)}
 .stCols{position:absolute;top:0;left:calc(0px - var(--t) - var(--gap));display:flex;gap:var(--gap)}
-.stCol{width:var(--t);flex:none;display:grid;gap:var(--gap);align-content:start;will-change:transform}
+.stCol{width:var(--t);flex:none;display:grid;gap:var(--gap);align-content:start;will-change:transform;transition:opacity .25s}
 .stTile{position:relative;height:calc(var(--t)*1.778);border-radius:calc(var(--u)*17);transition:opacity .25s,clip-path .3s var(--out),scale .3s var(--out)}
-.stTile>img,.stTile video{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
-.on .stTile{opacity:0}
-.on .stViews{opacity:0}
-.stCol .stTile.hit{clip-path:inset(0)}
-.on .stCol .stTile.hit{opacity:1;scale:1.053;clip-path:inset(calc(50% - var(--win)*.475) 0 round calc(var(--c)*20))}
-.stViews{position:absolute;left:calc(var(--u)*12);bottom:calc(var(--u)*12);display:flex;align-items:center;gap:.4em;height:2.2em;padding:0 .9em;border-radius:99px;background:#111113;color:#fff;font-size:max(11px,calc(var(--u)*14));font-weight:700;letter-spacing:-.03em;white-space:nowrap;outline:1px solid #ffffff33;transition:opacity .5s}
-.stViews img{width:.7em;height:.65em;rotate:90deg;margin-right:.1em;filter:invert(1) brightness(2)}
+.stTile>img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+/* the hit is found: the rest of the wall goes, the four other columns as wholes */
+.on .stCol:not(:nth-child(3)),.on .stCol:nth-child(3) .stTile:not(.hit){opacity:0}
+.stTile.hit{clip-path:inset(0)}
+.on .stTile.hit{scale:1.053;clip-path:inset(calc(50% - var(--win)*.475) 0 round calc(var(--c)*20))}
 /* the breakdown card: a hairline and a soft shadow hold it, no drawn outline. Once the hit is found the rest of the wall is gone */
-.stCard{position:absolute;z-index:3;left:var(--card);top:calc(50% + var(--c)*26);width:calc(var(--c)*316);translate:0 -50%;--edge:0 0 0 1px #1112141a;--soft:0 calc(var(--c)*2) calc(var(--c)*6) #1a1f2a0f,0 calc(var(--c)*24) calc(var(--c)*56) calc(var(--c)*-12) #1a1f2a38;--b0:#6b8e23;--b1:#2f9fc0;--b2:#7477ee}
+.stCard{position:absolute;z-index:3;left:var(--card);top:calc(50% + var(--c)*26);width:calc(var(--c)*316);translate:0 -50%;--edge:0 0 0 1px #1112141a;--soft:0 calc(var(--c)*2) calc(var(--c)*6) #1a1f2a0f,0 calc(var(--c)*24) calc(var(--c)*56) calc(var(--c)*-12) #1a1f2a38}
 [data-theme=dark] .stCard{--edge:0 0 0 1px #ffffff24;--soft:0 calc(var(--c)*24) calc(var(--c)*56) calc(var(--c)*-12) #000000b3}
-.dcWindow{position:relative;height:var(--win);border-radius:calc(var(--c)*22);transition:box-shadow .2s}
-.on .dcWindow{box-shadow:var(--edge),var(--soft);transition:box-shadow .25s .1s}   /* an empty window casts nothing */
-.dcWindow .stViews{top:calc(var(--c)*13);bottom:auto;left:calc(var(--c)*13);opacity:0;scale:.8;font-size:max(11px,calc(var(--c)*13));transition:opacity .3s,scale .4s var(--swing)}
-.on .dcWindow .stViews{opacity:1;scale:1;transition-delay:.4s}
+.dcWindow{position:relative;height:var(--win);border-radius:calc(var(--c)*22)}
+.dcWindow:before{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:var(--edge),var(--soft);opacity:0;transition:opacity .2s;pointer-events:none}
+.on .dcWindow:before{opacity:1;transition:opacity .25s .1s}   /* an empty window casts nothing */
+/* the clip under the reading (as on 2mv.ai/services): a lime line goes down it as it plays, and what it has not reached yet lies
+   under a dark veil. The three clips lie one above the other and move up and down (reel.ts); only the one that is read is veiled */
+.dcLens{position:absolute;inset:0;isolation:isolate;background:#0e0e10;border-radius:inherit;overflow:hidden;opacity:0;transition:opacity .2s;pointer-events:none}
+.on .dcLens{opacity:1;transition:opacity .3s .35s}
+.dcSlot{position:absolute;inset:0;overflow:hidden;visibility:hidden;border-radius:calc(var(--c)*22);box-shadow:0 calc(var(--c)*-8) calc(var(--c)*28) #00000073}
+.dcSlot:after{content:'';position:absolute;inset:0;background:#000;opacity:calc(var(--back,0)*.5)}   /* it sinks back into the dark under the next one */
+.dcSlot:first-child{visibility:visible}
+.dcFilm{display:block;width:100%;height:100%;object-fit:cover}
+.dcSlot:not(.now) .dcScan{opacity:0}
+.dcScan{transition:opacity .3s;position:absolute;inset:0;border-top:1.5px solid #d6fd70eb;background:#2222249e;box-shadow:0 -10px 22px #d6fd7080,0 -2px 6px #d6fd70e6;will-change:transform}
+.dcLens:after{content:'';position:absolute;z-index:40;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #d6fd7080;animation:tkFrame 2.9s infinite ease-in-out}
+.dcDot{position:absolute;z-index:40;top:calc(var(--c)*15);left:calc(var(--c)*15);width:calc(var(--c)*8);height:calc(var(--c)*8);border-radius:50%;background:#d6fd70;box-shadow:0 0 0 calc(var(--c)*4) #d6fd7033;animation:dcLive 1.4s infinite ease-in-out}
+@keyframes dcLive{0%,to{opacity:.5;scale:.7}50%{opacity:1;scale:1}}
+.dcDone{position:absolute;z-index:40;left:50%;top:50%;translate:-50% -50%;padding:.5em 1.1em .6em;border-radius:99px;background:#111113;color:#d6fd70;font-size:max(13px,calc(var(--c)*17));font-weight:600;line-height:1.1;letter-spacing:-.02em;opacity:0;scale:.8;transition:opacity .15s,scale .3s var(--swing)}
+.done .dcDone{opacity:1;scale:1}
+.done .dcDot{opacity:0;animation:none}
 .dcPanel{position:relative;height:calc(var(--c)*334);margin-top:calc(var(--c)*-26);padding:calc(var(--c)*18) calc(var(--c)*16) 0;border-radius:calc(var(--c)*24);background:#fff;box-shadow:var(--edge),var(--soft);color:#111113;letter-spacing:-.02em}
 [data-theme=dark] .dcPanel{background:#232528;color:#fff}
 .dcPanel p,.dcPanel h3{margin:0}
 .dcSegs{display:flex;gap:calc(var(--c)*4)}
 .dcSegs span{position:relative;flex:1 1 0;height:calc(var(--c)*8);border-radius:9px;overflow:hidden;background:color-mix(in srgb,currentColor 14%,transparent)}
 .dcSegs i{position:absolute;inset:0;border-radius:inherit;transform:scaleX(0);transform-origin:0 50%}
-.dcSegs span:nth-child(1){--tone:var(--b0)}.dcSegs span:nth-child(2){--tone:var(--b1)}.dcSegs span:nth-child(3){--tone:var(--b2)}
-.dcSegs i{background:var(--tone)}
+/* the colours of the beats, the canvas's own */
+.dcPanel{--quiet:color-mix(in srgb,currentColor 50%,transparent);--deep:#111113;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+[data-theme=dark] .dcPanel{--deep:#fff}
+.dcPanel [data-k='0']{--tone:#6b8e23}.dcPanel [data-k='1']{--tone:#2f9fc0}.dcPanel [data-k='2']{--tone:#7477ee}.dcPanel [data-k='3']{--tone:#e0862a}
+.dcSegs i{background:var(--tone);will-change:transform}
 .dcSegs span:after{content:'';position:absolute;inset:0;background:var(--tone);opacity:0;transition:opacity .3s .6s}
 .on .dcSegs span:after{opacity:.35}
 /* while the wall runs, the card only looks */
@@ -83,76 +79,66 @@ body:has(.journey.stServed) .dcWays{opacity:0;pointer-events:none}
 .on .dcRead{opacity:0}
 .dcRead:after{content:'…'}
 .stWall:not(.on) .dcSegs span{animation:dcScan .6s infinite alternate ease-in-out}
-.dcSegs span:nth-child(2){animation-delay:-.2s!important}.dcSegs span:nth-child(3){animation-delay:-.4s!important}
+.dcSegs span:nth-child(2){animation-delay:-.2s!important}.dcSegs span:nth-child(3){animation-delay:-.4s!important}.dcSegs span:nth-child(4){animation-delay:-.6s!important}
 @keyframes dcScan{to{opacity:.35}}
+/* nothing goes on moving out of sight (Story.tsx) */
+.stWall.rest :is(.dcSegs span,.dcDot),.stWall.rest .dcLens:after{animation-play-state:paused}
 .dcBody{opacity:0;transform:translateY(calc(var(--c)*14));transition:opacity .2s,transform .2s}
 .on .dcBody{opacity:1;transform:none;transition:opacity .2s .4s,transform .3s .4s var(--out)}
 .dcSmall{display:flex;justify-content:space-between;align-items:baseline;padding-top:calc(var(--c)*7);font-size:max(10.5px,calc(var(--c)*12));font-weight:600}
-.dcSmall span,.dcRow span{font:500 max(9.5px,calc(var(--c)*10.5)) var(--mono);letter-spacing:-.02em;opacity:.5;white-space:nowrap}
-.dcPanel h3{margin-top:calc(var(--c)*9);font-size:max(14px,calc(var(--c)*18));line-height:1.2;font-weight:600;letter-spacing:-.035em;text-wrap:balance}
+.dcSmall b:before{content:'';display:inline-block;width:.6em;height:.6em;margin-right:.5em;border-radius:.2em;background:var(--tone)}
+.dcSmall span,.dcRow span{font:500 max(9.5px,calc(var(--c)*10.5)) var(--mono);letter-spacing:-.02em;color:var(--quiet);white-space:nowrap}
+.dcPanel h3{margin-top:calc(var(--c)*9);font-size:max(14px,calc(var(--c)*18));line-height:1.2;font-weight:600;letter-spacing:-.035em;white-space:pre-line;text-wrap:balance;animation:dcPage .3s var(--out)}
 .dcTabs{display:flex;gap:2px;margin:calc(var(--c)*11) calc(var(--c)*-3) 0;padding:3px;border-radius:calc(var(--c)*13);background:color-mix(in srgb,currentColor 7%,transparent)}
 .dcTabs button{flex:1 1 auto;padding:calc(var(--c)*6) calc(var(--c)*4) calc(var(--c)*7);border:0;border-radius:calc(var(--c)*10);background:none;color:inherit;font:inherit;font-size:max(11px,calc(var(--c)*12.5));font-weight:600;line-height:1.1;letter-spacing:-.02em;cursor:pointer;opacity:.5;transition:opacity .2s}
 .dcTabs button:hover{opacity:.85}
 .dcTabs button[aria-pressed=true]{opacity:1;background:#fff;box-shadow:0 0 0 .5px #00000014,0 1px 3px #00000014}
 [data-theme=dark] .dcTabs button[aria-pressed=true]{background:#26292b}
-.dcPage{height:calc(var(--c)*126);margin-top:calc(var(--c)*8);animation:dcPage .24s var(--out)}
+.dcPage{height:calc(var(--c)*146);margin-top:calc(var(--c)*8);animation:dcPage .24s var(--out)}
 @keyframes dcPage{from{opacity:0;transform:translateY(6px)}}
-.dcRow{position:relative;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;height:calc(var(--c)*42);margin:0 calc(var(--c)*-4);padding:calc(var(--c)*4) calc(var(--c)*24) 0 calc(var(--c)*21);border-radius:calc(var(--c)*9);font-size:max(11.5px,calc(var(--c)*13.5));line-height:1.2;transition:background .25s,opacity .25s}
-.dcRow b{font-weight:600}
-.dcRow em{flex:0 0 100%;font-size:max(10.5px,calc(var(--c)*12));font-style:normal;font-weight:500;opacity:.62;white-space:nowrap}
-.dcRow:before{content:'';position:absolute;left:calc(var(--c)*5);top:calc(var(--c)*8);width:calc(var(--c)*9);height:calc(var(--c)*9);border-radius:3px;background:var(--tone)}
-.dcRow:nth-child(1){--tone:var(--b0)}.dcRow:nth-child(2){--tone:var(--b1)}.dcRow:nth-child(3){--tone:var(--b2)}
-.on [data-page=breakdown] .dcRow:not(.now){opacity:.5}
-.dcRow.now{background:color-mix(in srgb,var(--tone) 11%,transparent)}
-[data-page=script] .dcRow{padding-top:calc(var(--c)*11)}
-[data-page=script] .dcRow:before{top:calc(var(--c)*15)}
-.dcPage>strong{display:block;padding-top:calc(var(--c)*13);font-size:max(16px,calc(var(--c)*20));line-height:1.18;font-weight:600;letter-spacing:-.04em;text-wrap:balance}
-.dcPage>p{margin-top:calc(var(--c)*9);font-size:max(11.5px,calc(var(--c)*13.5));font-weight:500;opacity:.62}
-/* each beat's part in the piece is a quiet tag beside its name; what it is made of is one line under its reason */
+/* a beat: its colour, its name, its time, and a line on what it does. The one that plays lies on its colour, the others step back */
+.dcRow{position:relative;box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;align-content:center;height:calc(var(--c)*36);margin:0 calc(var(--c)*-5);padding:0 calc(var(--c)*24) 0 calc(var(--c)*22);border-radius:calc(var(--c)*9);font-size:max(11.5px,calc(var(--c)*13));line-height:1.2;transition:background .25s,opacity .25s}
 .dcRow[role]{cursor:pointer}
-.dcRow b i{display:inline-block;margin-left:.6em;padding:.24em .58em .28em;border-radius:99px;background:color-mix(in srgb,var(--tone) 18%,transparent);font-size:.62em;font-style:normal;font-weight:600;line-height:1;letter-spacing:.03em;text-transform:uppercase;vertical-align:.2em}
-.dcFacts{display:none;flex:0 0 100%;font-size:max(10px,calc(var(--c)*11.5));font-weight:500;line-height:1.2;white-space:nowrap}
-.dcFacts small{font-size:inherit}
-/* what the whole piece did: three figures along the foot of the card, clear of whoever sits on its corner */
-.dcPanel .dcStats{display:flex;margin-top:calc(var(--c)*6);padding:calc(var(--c)*8) calc(var(--c)*50) 0 0;box-shadow:0 -1px color-mix(in srgb,currentColor 9%,transparent)}
-.dcStats span{flex:1 1 0;display:grid;gap:.16em;font-size:max(9.5px,calc(var(--c)*10.5));font-weight:500;line-height:1.15;white-space:nowrap}
-.dcStats b{font-size:1.45em;font-weight:600;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
-.dcStats small{font-size:inherit;opacity:.58}
+.dcRow:before{content:'';position:absolute;left:calc(var(--c)*7);top:calc(var(--c)*7);width:calc(var(--c)*8);height:calc(var(--c)*8);border-radius:calc(var(--c)*2.8);background:var(--tone)}
+.dcRow b{font-weight:600}
+.dcRow em{flex:0 0 100%;font-size:max(10.5px,calc(var(--c)*12));font-weight:500;color:color-mix(in srgb,currentColor 64%,transparent);white-space:nowrap}
+.dcRow:not(.now){opacity:.46}
+@media (hover:hover){.dcRow[role]:not(.now):hover{opacity:1;background:color-mix(in srgb,var(--tone) 9%,transparent)}}
+.dcRow.now{background:color-mix(in srgb,var(--tone) 15%,transparent)}
+/* the script: the time, the colour of the beat, and what is said or seen */
+[data-page=script] .dcRow{flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:calc(var(--c)*9)}
+[data-page=script] .dcRow:before{top:calc(50% - var(--c)*4);border-radius:50%}
+[data-page=script] .dcRow em{flex:0 1 auto;min-width:0;font-size:max(11px,calc(var(--c)*12.5));color:inherit;white-space:normal;text-wrap:balance}
+/* the hook and the idea: a few lines to read. What a maker fills in is a dashed slot */
+.dcPage>p{padding-top:calc(var(--c)*4);font-size:max(12px,calc(var(--c)*14));font-weight:500;line-height:1.5;letter-spacing:-.012em;color:color-mix(in srgb,currentColor 80%,transparent)}
+.dcHook span{--slot:#5c8a1e;margin:0 .1em;padding:.08em .45em .14em;border:1px dashed var(--slot);border-radius:.5em;background:color-mix(in srgb,var(--slot) 9%,transparent);color:color-mix(in srgb,var(--slot) 78%,var(--deep));white-space:nowrap}
+.dcHook .Y{--slot:#2f86c9}
+.dcHook b{margin-right:.4em;font-weight:700}
+/* the foot: which of the three clips it is, and the clip's tags; clear of whoever sits on the corner */
+.dcPanel .dcFoot{display:flex;gap:calc(var(--c)*5);margin:calc(var(--c)*9) 0 0 calc(var(--c)*-2);font-size:max(10.5px,calc(var(--c)*11.5))}
+.dcFoot span{padding:.3em .8em .4em;border-radius:99px;background:color-mix(in srgb,currentColor 5%,transparent);color:color-mix(in srgb,currentColor 62%,transparent);font-weight:500;line-height:1.1;letter-spacing:-.01em;white-space:nowrap}
+.dcFoot i{margin-right:.08em;font-style:normal;opacity:.55}
 
-/* scrub: a hairline shows where the pointer has the clip */
-[data-way=scrub] :is(.dcWindow,.dcSegs){cursor:ew-resize;touch-action:pan-y}
-[data-way=scrub] .dcSegs{padding:calc(var(--c)*9) 0;margin:calc(var(--c)*-9) 0}
-.dcHead{position:absolute;z-index:1;top:calc(var(--c)*10);bottom:calc(var(--c)*10);left:calc(var(--at,0)*100%);width:2px;margin-left:-1px;border-radius:2px;background:#fff;box-shadow:0 0 0 .5px #00000047,0 1px 6px #00000059;opacity:0;transition:opacity .15s;pointer-events:none}
-[data-held] .dcHead{opacity:1}
-.dcHint{position:absolute;left:50%;bottom:calc(var(--c)*16);translate:-50% 0;height:2.1em;padding:0 .95em;border-radius:99px;background:#111113;color:#fff;outline:1px solid #ffffff33;font-size:max(10.5px,calc(var(--c)*12));font-weight:600;line-height:2.05;letter-spacing:-.02em;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
-.on [data-way=scrub] .dcHint{opacity:1;transition-delay:.8s}
-.on [data-way=scrub][data-held] .dcHint{opacity:0;transition-delay:0s}
-/* tap: a beat a page. The one that is on stands open with what it is made of, the other two wait, folded */
-[data-way=tap] .dcWindow{cursor:pointer}
-.dcStep{position:absolute;z-index:1;top:50%;left:calc(var(--c)*10);translate:0 -50%;display:grid;place-items:center;width:max(26px,calc(var(--c)*30));height:max(26px,calc(var(--c)*30));border-radius:50%;background:#fff;color:#111113;box-shadow:0 0 0 1px #1c223014,0 3px 10px -2px #1c223040;animation:dcPage .24s var(--out)}
-.dcStep.next{left:auto;right:calc(var(--c)*10)}
-.dcStep svg{width:30%;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-[data-way=tap] .dcTabs{display:none}
-[data-way=tap] .dcPage{height:calc(var(--c)*168)}
-[data-way=tap] .dcRow{height:calc(var(--c)*27);overflow:hidden;align-content:flex-start;transition:height .32s var(--out),background .25s,opacity .25s}
-[data-way=tap] .dcRow.now{height:calc(var(--c)*114)}
-[data-way=tap] .dcRow em{transition:opacity .2s}
-[data-way=tap] .dcRow:not(.now) em{opacity:0}
-[data-way=tap] .dcFacts{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;margin-top:calc(var(--c)*9);padding-top:calc(var(--c)*9);box-shadow:0 -1px color-mix(in srgb,currentColor 9%,transparent);font-weight:600;opacity:0;transition:opacity .2s}
-[data-way=tap] .now .dcFacts{opacity:1;transition-delay:.12s}
-[data-way=tap] .dcFacts div{display:grid;gap:.3em}
-[data-way=tap] .dcFacts small{font-size:.86em;font-weight:500;opacity:.58}
-[data-way=tap] .dcCrew [data-at=line]{top:calc(var(--c)*(388 + var(--line,0)*27))}
-/* the switch between the three ways, only while they are being tried out */
-.dcWays{position:fixed;left:14px;bottom:14px;z-index:60;display:flex;flex-direction:column;gap:2px;padding:4px;border-radius:18px;background:#17181a;color:#fff;font-size:12px;letter-spacing:0;box-shadow:0 0 0 1px #ffffff24;transition:opacity .25s}
-.dcWays button{padding:5px 10px;text-align:left;border-radius:99px;white-space:nowrap;color:#ffffffb8}
-.dcWays button:hover{color:#fff}
-.dcWays button[aria-pressed=true]{background:#fff;color:#17181a;font-weight:600}
-.dcWays b{padding:5px 10px 3px;font-weight:500;opacity:.5}
+/* the clips go up and down: by hand, by the wheel, or with two arrows in one piece of glass at the clip's side. It is the only
+   key on the clip (Yiru, 2026-12-29: a white one with dots beside arrows for the scenes was too heavy and twice the same;
+   of a little wheel of the clips' pictures between the arrows: "这里只要上下箭头就行") */
+.on .dcWindow{cursor:grab;user-select:none}
+.stCard .dcWindow[data-drag]{cursor:grabbing}
+.dcPager{position:absolute;z-index:2;right:calc(var(--c)*10);top:calc(50% - var(--c)*13);translate:0 -50%;font-size:max(9px,calc(var(--c)*10));width:4em;height:8em;border-radius:2em;background:#a6a6ad4d;-webkit-backdrop-filter:blur(16px) saturate(1.6) brightness(.84);backdrop-filter:blur(16px) saturate(1.6) brightness(.84);box-shadow:inset 0 0 0 .5px #ffffff59;color:#fff;cursor:inherit;overflow:hidden;transition:opacity .2s;animation:dcPage .3s var(--out)}
+.stWall:not(.on) .dcPager{opacity:0}
+.dcPager button{position:absolute;left:0;right:0;height:50%;display:grid;place-items:center;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.dcPager button:first-of-type{top:0;padding-top:.3em}.dcPager button:last-of-type{bottom:0;padding-bottom:.3em}
+.dcPager svg{width:1.55em;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 2px #0000008c);transition:scale .2s var(--out)}
+@media (hover:hover){.dcPager button:hover svg{scale:1.2}}
+.dcPager button:active svg{scale:.86}
+/* it points down twice while the clip lifts and shows the next one (Decode.tsx) */
+.dcPager button:last-of-type svg{animation:dcBob .7s 1.45s 2 ease-in-out}
+@keyframes dcBob{50%{transform:translateY(3px)}}
+
 
 /* the crew, small, each at its own part of the card */
 .dcCrew{list-style:none;margin:0;padding:0}
-.dcCrew li{position:absolute;left:calc(var(--c)*var(--x));top:calc(var(--c)*var(--y));width:0;height:0;transition:top .32s var(--out)}
+.dcCrew li{position:absolute;left:calc(var(--c)*var(--x));top:calc(var(--c)*var(--y));width:0;height:0}
 .dcCrew li>span{position:absolute;bottom:0;left:0;display:block;height:calc(var(--c)*var(--h));width:max-content;translate:-50% 0;rotate:var(--lean);transform-origin:50% 100%}
 .dcCrew [data-at=top]{height:calc(var(--c)*100);width:calc(var(--c)*120);margin:calc(var(--c)*-133) 0 0 calc(var(--c)*-60);clip-path:inset(-60% -60% calc(var(--c)*-1) -60%)}
 .dcCrew [data-at=top]>span{left:50%;bottom:calc(var(--c)*-30)}
@@ -162,7 +148,7 @@ body:has(.journey.stServed) .dcWays{opacity:0;pointer-events:none}
 .dcCrew [data-at=left]{left:calc(var(--c)*-91);clip-path:inset(-60% 0 -20% -90%)}
 .dcCrew [data-at=left]>span{left:calc(100% - var(--c)*8)}
 /* the researcher goes down the card with the beat that plays */
-.dcCrew [data-at=line]{top:calc(var(--c)*(436 + var(--line,0)*42))}
+.dcCrew [data-at=line]{--step:36;top:calc(var(--c)*434);transform:translateY(calc(var(--c)*var(--line,0)*var(--step)));transition:transform .32s var(--out)}
 .dcCrew .busy>span{animation:dcHop .42s var(--out)}
 @keyframes dcHop{0%,to{translate:-50% 0}40%{translate:-50% -18%}}
 .dcCrew li>b{position:absolute;z-index:2;left:0;bottom:calc(var(--c)*-9);translate:-50% 0;padding:.5em .84em .56em;border-radius:99px;background:#fff;color:#4b4e56;box-shadow:0 0 0 1px #1c223014,0 1px 1px #1c22300a,0 3px 8px -2px #1c22301f;font-size:max(11px,calc(var(--c)*11.5));font-weight:550;line-height:1.1;letter-spacing:-.012em;word-spacing:.04em;white-space:nowrap;opacity:0;scale:.7;transition:opacity .2s,scale .3s var(--swing)}
@@ -178,121 +164,62 @@ body:has(.journey.stServed) .dcWays{opacity:0;pointer-events:none}
   /* --c0 is the size at which the card fills the right half; it is kept a little smaller than that, where the type stays readable */
   .stWall{left:auto;--c0:min(100vw/1440,max(680px,100svh)/735);--c:min(var(--c0),max(var(--c0)*.86,.8px));--t:calc(var(--c)*313);--win:calc(var(--c)*586);--card:calc(var(--c)*62);width:calc(var(--c)*838)}
   .stWall{overflow:visible}
-  .stCols{left:calc(var(--card) + var(--c)*8 - (var(--t) + var(--gap))*2);clip-path:inset(-9999px -9999px -9999px calc((var(--t) + var(--gap))*2 - var(--c)*8))}
+  .stCols{left:calc(var(--card) + var(--c)*8 - (var(--t) + var(--gap))*2)}
+  .stCol:nth-child(-n+2){visibility:hidden}   /* the wall begins at the card's left edge */
   .dcCrew [data-at=left]>b{left:auto;right:calc(var(--c)*2);translate:0}
   .stCard{display:flex;width:calc(var(--c)*703)}
   .dcWindow{flex:none;width:calc(var(--c)*330);z-index:0}
-  .dcWindow .stViews{font-size:calc(var(--c)*16)}
   .dcPanel{--p:calc(var(--c)*1.16);box-sizing:border-box;flex:none;display:flex;flex-direction:column;width:calc(var(--c)*395);height:var(--win);margin:0 0 0 calc(var(--c)*-22);padding:calc(var(--p)*24) calc(var(--p)*24) calc(var(--p)*22)}
   .dcSegs span{height:calc(var(--c)*11)}
   .dcBody{flex:1;display:flex;flex-direction:column;min-height:0}
   .dcSmall{padding-top:calc(var(--p)*11);font-size:calc(var(--p)*13.5)}
-  .dcPanel h3{margin-top:calc(var(--p)*15);font-size:calc(var(--p)*26);line-height:1.12;letter-spacing:-.045em}
-  .dcTabs{margin:calc(var(--p)*18) calc(var(--p)*-5) 0}
+  .dcPanel h3{margin-top:calc(var(--p)*13);font-size:calc(var(--p)*24);line-height:1.14;letter-spacing:-.04em}
+  .dcTabs{margin:calc(var(--p)*15) calc(var(--p)*-5) 0}
   .dcTabs button{padding:calc(var(--p)*8) calc(var(--p)*4) calc(var(--p)*9);font-size:calc(var(--p)*13.5)}
-  .dcPage{height:calc(var(--c)*258);margin-top:calc(var(--c)*14)}
-  .dcRow{align-content:center;row-gap:calc(var(--p)*3);height:calc(var(--c)*86);margin:0 calc(var(--p)*-6);padding:0 calc(var(--p)*20) 0 calc(var(--p)*26);font-size:calc(var(--p)*16.5)}
-  .dcRow:before,[data-page=script] .dcRow:before{left:calc(var(--p)*9);top:calc(var(--c)*26);width:calc(var(--p)*10);height:calc(var(--p)*10)}
-  [data-page=script] .dcRow{padding-top:0;flex-wrap:nowrap;align-items:center;gap:calc(var(--p)*10)}
-  [data-page=script] .dcRow:before{top:calc(50% - var(--p)*5)}
-  [data-page=script] .dcRow b{font-size:calc(var(--p)*15);text-wrap:balance}
-  .dcRow em{font-size:calc(var(--p)*13)}
+  .dcPage{height:calc(var(--c)*264);margin-top:calc(var(--c)*13)}
+  .dcRow{row-gap:calc(var(--p)*2);height:calc(var(--c)*66);margin:0 calc(var(--p)*-8);padding:0 calc(var(--p)*12) 0 calc(var(--p)*29);border-radius:calc(var(--c)*13);font-size:calc(var(--p)*16)}
+  .dcRow:before{left:calc(var(--p)*10);top:calc(var(--p)*16);width:calc(var(--p)*10);height:calc(var(--p)*10);border-radius:calc(var(--p)*3.4)}
+  .dcRow em{font-size:calc(var(--p)*13.5)}
   .dcRow span,.dcSmall span{font-size:calc(var(--p)*11)}
-  .dcPage>strong{padding-top:calc(var(--p)*22);font-size:calc(var(--p)*30);line-height:1.1}
-  .dcPage>p{margin-top:calc(var(--p)*14) !important;font-size:calc(var(--p)*15)}
-  .dcRow:before{top:calc(var(--c)*17)}
-  .dcFacts{display:flex;gap:.8em;font-size:calc(var(--p)*12);opacity:.62}
-  .dcFacts div:nth-child(2):before{content:'·';margin-right:.8em}
-  .dcFacts div:last-child{display:flex;flex-direction:row-reverse;gap:.34em;margin-left:auto}
-  .dcFacts div:not(:last-child) small{display:none}
-  .dcFacts div:last-child small{text-transform:lowercase}
-  .dcPanel .dcStats{margin-top:auto;padding:calc(var(--p)*13) calc(var(--c)*66) 0 0}
-  .dcStats span{font-size:calc(var(--p)*11.5)}
-  .dcStats b{font-size:1.6em}
-  .dcStep.next{right:calc(var(--c)*34)}
-  /* tap, on its side: the pages stay, and the breakdown is the one that folds */
-  [data-way=tap] .dcTabs{display:flex}
-  [data-way=tap] .dcPage{height:calc(var(--c)*258)}
-  [data-way=tap] .dcRow{height:calc(var(--c)*46);padding-top:calc(var(--c)*11)}
-  [data-way=tap] .dcRow.now{height:calc(var(--c)*166)}
-  [data-way=tap] .dcRow:before{top:calc(var(--c)*17)}
-  [data-way=tap] .dcFacts{gap:0;margin-top:calc(var(--p)*14);padding-top:calc(var(--p)*13);font-size:calc(var(--p)*15.5);opacity:0}
-  [data-way=tap] .now .dcFacts{opacity:1}
-  [data-way=tap] .dcFacts div,[data-way=tap] .dcFacts div:last-child{display:grid;margin:0}
-  [data-way=tap] .dcFacts div:before{content:none}
-  [data-way=tap] .dcFacts div small{display:block;text-transform:none;font-size:.74em}
-  [data-way=tap] .dcCrew [data-at=line]{top:calc(var(--c)*(336 + var(--line,0)*46))}
+  [data-page=script] .dcRow{gap:calc(var(--p)*12)}
+  [data-page=script] .dcRow:before{top:calc(50% - var(--p)*5)}
+  [data-page=script] .dcRow em{font-size:calc(var(--p)*15)}
+  .dcPage>p{padding-top:calc(var(--p)*8);font-size:calc(var(--p)*19)}
+  .dcPanel .dcFoot{gap:calc(var(--p)*6);margin:auto 0 0 calc(var(--p)*-2);font-size:calc(var(--p)*12.5)}
+  .dcPager{top:50%;right:calc(var(--c)*32)}
   .dcCrew li{left:calc(var(--c)*var(--wx));top:calc(var(--c)*var(--wy))}
   .dcCrew [data-at=right]{left:calc(var(--c)*704)}
-  .dcCrew [data-at=line]{top:calc(var(--c)*(356 + var(--line,0)*86))}
+  .dcCrew [data-at=line]{--step:66;top:calc(var(--c)*337)}
 }
 
-/* 4 · the rooms: what the visitor promotes, instead of the duck: the headphones, the phone or Blue, as chosen on the switch over the room (kind.ts, Yours.tsx). The script room writes its lines and shows its storyboard (ScriptRoom.tsx, storyboard.css) */
-.stYours{display:none}
-/* the hologram (Holo.tsx): clear, with only its edge and a little light. A small lamp on the table, its beam, and over it a pane that floats; the whole of it is the button */
-.stHolo{display:none}
-.journey:has(.hero[data-spin=d] ~ .story) .r0 .tableLink{display:block;top:67.2%;translate:-50% -100%;padding:0;border-radius:1em;background:none;font-size:0;transition:none}
-.journey:has(.hero[data-spin=d] ~ .story) .r0 .tableLink:hover{background:none;scale:none}
-.journey:has(.hero[data-spin=d] ~ .story) .r0 .tableLink svg{display:none}
-.journey:has(.hero[data-spin=d] ~ .story) .stHolo{display:block;position:relative;width:9em;height:11.9em;font-size:clamp(9.5px,1.42cqw,30px);line-height:1.14;text-align:center;perspective:34em}
-.stHolo i{pointer-events:none}
-.hoSpill,.hoPad,.hoBeam{position:absolute;left:50%;translate:-50% 0}
-.hoSpill{bottom:-.55em;width:10em;height:2.5em;border-radius:50%;background:radial-gradient(closest-side,#ffffffa6,#fff0)}
-.hoPad{bottom:.2em;width:3.4em;height:.86em;border-radius:50%;background:radial-gradient(closest-side,#fff 0 44%,#aab1bc 52% 58%,#dfe3e8 66%,#f4f6f8 100%);box-shadow:0 .1em 0 #9aa1ac,0 .34em .45em -.08em #2a1e145c}
-.hoBeam{bottom:.62em;width:9em;height:3.05em;background:linear-gradient(#fff0,#ffffff38 45%,#ffffffbf);clip-path:polygon(6% 0,94% 0,58% 100%,42% 100%);animation:hoLight 3.4s infinite alternate ease-in-out}
-@keyframes hoLight{from{opacity:.78}to{opacity:1}}
-.hoFloat{position:absolute;left:0;right:0;top:0;transform-style:preserve-3d;animation:hoFloat 5.2s infinite alternate ease-in-out}
-@keyframes hoFloat{from{transform:translateY(.16em) rotateY(-11deg) rotateX(2deg)}to{transform:translateY(-.3em) rotateY(11deg) rotateX(-2deg)}}
-.hoPane{position:relative;display:flex;flex-direction:column;align-items:center;height:8.5em;padding:.45em 0 .9em;box-sizing:border-box;border-radius:1.15em;transform-style:preserve-3d;color:#17181a;background:linear-gradient(160deg,#ffffff8c,#f1f5fb6b 45%,#ffffff9e);transition:scale .3s var(--swing),background .2s}
-/* its edge is all there is to see of it: a hair of light with the faintest colours of a hologram */
-.hoPane:before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(135deg,#fff,#cfe0ff 28%,#e6d8fb 46%,#fff 62%,#d3eef2 82%,#fff);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.tableLink:is(:hover,:focus-visible) .hoPane{scale:1.05;background:linear-gradient(160deg,#ffffffc7,#f6f9fdb3 45%,#ffffffd9)}
-.hoThing{position:relative;width:5.1em;height:5.1em;transform:translateZ(1.6em)}
-.hoThing img{position:absolute;left:-.55em;top:-.72em;width:6.2em;height:6.2em;max-width:none}
-.hoPane b{margin-top:auto;font-size:1.06em;font-weight:600;letter-spacing:-.025em;transform:translateZ(.7em)}
-.stCaret{display:inline-block;width:.09em;height:1em;margin:0 -.2em 0 .11em;border-radius:1px;background:#17181a;vertical-align:-.14em;animation:stBlink 1.1s steps(1) infinite}
-@keyframes stBlink{50%{opacity:0}}
-/* a phone: a smaller pane, so that the room is still seen round it */
-@media (max-width:660px){.journey:has(.hero[data-spin=d] ~ .story) .r0 .tableLink .stHolo{font-size:8px;width:8.4em;height:11em}.hoBeam{width:8.4em}.hoPane{height:7.6em;padding:.2em 0 .6em}.hoThing{width:4.4em;height:4.4em}.hoThing img{left:-.47em;top:-.62em;width:5.35em;height:5.35em}.hoPane b{font-size:1.14em}}
-/* it is switched on when the bird has sat down: the light first, then the pane opens out of it */
-.journey:not(.stServed) :is(.hoBeam,.hoPane,.hoSpill){opacity:0}
-.stServed .hoPane{animation:hoOpen .62s .12s both}
-@keyframes hoOpen{0%{opacity:0;transform:translateY(60%) scale(.35,.02)}35%{opacity:1;transform:translateY(12%) scale(1.04,.05);animation-timing-function:cubic-bezier(.2,.9,.3,1)}72%{opacity:.55}78%{opacity:1}86%{opacity:.7}to{opacity:1;transform:none}}
-/* the thing that travels keeps its shadow until it has come down (Holo.tsx) */
-.journey:has(.hero[data-spin=d] ~ .story) .traveler:before{opacity:calc(var(--ground)*var(--landed,0))}
-.journey:has(.hero[data-spin=d] ~ .story) .traveler>img{visibility:hidden}
-.journey:has(.hero[data-spin=d] ~ .story) .stYours{display:block;position:absolute;inset:0;transform-origin:50% 86%}
+/* the rooms: what the visitor promotes, instead of the duck: the headphones, the phone or Blue, as chosen at the meeting table (TablePick.tsx; kind.ts, Yours.tsx). The script room writes its lines and shows its storyboard (ScriptRoom.tsx, storyboard.css) */
+/* the thing that travels keeps its shadow until it has come down (jump.ts) */
+.journey.withStory .traveler:before{opacity:calc(var(--ground)*var(--landed,0))}
+.journey.withStory .traveler>img{visibility:hidden}
+.stYours{position:absolute;inset:0;transform-origin:50% 86%}
+.traveler .stYours{will-change:transform}
 .stYours>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 86%}
-/* where nothing is promoted in the rooms (the other finishes, kind.ts: html has no data-kind there): the script follows the hit's four beats, so it says those, and shows the hit; no example product is needed */
-html:not([data-kind]) .journey:has(.hero[data-spin=d] ~ .story) .scriptCue>span{font-size:0}
-html:not([data-kind]) .journey:has(.hero[data-spin=d] ~ .story) .scriptCue>span:before{content:attr(data-hint)!important;position:static;opacity:.7;font-size:var(--cue,14px)}
-html:not([data-kind]) .journey:has(.hero[data-spin=d] ~ .story) .scriptCue:is(.typing,[aria-pressed=true])>span:before,html:not([data-kind]) .journey:has(.hero[data-spin=d] ~ .story) .draft.complete .scriptCue>span:before{opacity:1}
-html:not([data-kind]) .journey:has(.hero[data-spin=d] ~ .story) .scriptPreview{background:var(--beat-image,url(/media/cover2.jpg)) 50%/cover}
-html:not([data-kind]) .journey:has(.hero[data-spin=d] ~ .story) .scriptPreview img{visibility:hidden}
-/* The monitor and the three cuts show the same curtain as the film room. */
-.journey:has(.hero[data-spin=d] ~ .story) .display .stYours.film{left:50%;top:0;bottom:auto;width:auto;height:77%;aspect-ratio:9/16;translate:-50% 0;z-index:1;overflow:hidden;container-type:inline-size;background:#0b0b0c var(--film-curtain) center/cover}
-.stYours.film>img{inset:auto;left:-14%;bottom:7%;width:128%;height:auto}
-.journey:has(.hero[data-spin=d] ~ .story) .editControls .strip img{visibility:hidden}
-.journey:has(.hero[data-spin=d] ~ .story) .editControls .strip>div{background:var(--thing) 50% 62%/auto 118% repeat-x,#0b0b0c var(--film-curtain) center/cover}
-.journey:has(.hero[data-spin=d] ~ .story) .editControls .strip>div:nth-of-type(2){background-size:auto 210%,cover;background-position:50% 48%,center}
-.journey:has(.hero[data-spin=d] ~ .story) .editControls .strip>div:nth-of-type(3){background-size:auto 330%,cover;background-position:50% 40%,center}
-.journey:has(.hero[data-spin=d] ~ .story) .display .monitor{opacity:0!important}
+.display .stYours.film{left:50%;bottom:auto;width:auto;aspect-ratio:9/16;translate:-50% 0;z-index:1;overflow:hidden}
+.journey.withStory .display .monitor{opacity:0!important}
 
-/* 5 · the canvas at work */
-.stFlow{display:none}
-.journey:has(.hero[data-spin=d] ~ .story) .stFlow{display:block}
+/* the canvas at work */
 .stFlow .reelHeader h2{font-size:clamp(34px,min(4.1vw,7.4svh),72px);white-space:nowrap}
-.stFlow .mvFrame>img{width:100%;height:100%;object-fit:cover}
-.stFlow .mvFrame>img.light,[data-theme=light] .stFlow .mvFrame>img.dark{display:none}
-[data-theme=light] .stFlow .mvFrame>img.light{display:block}
 .stFlow .mvFrame{background:#2c2f31;height:clamp(400px,min(42vw,100svh - 330px),660px)}
 [data-theme=light] .stFlow .mvFrame{background:#f7f7f7}
 .stFoot{display:flex;align-items:center;justify-content:space-between;gap:24px;width:calc(100% - 2*var(--mvEdge) - 40px);margin:22px auto 0}
-/* the board is as wide as the studio room above it (--mvView, theme.css), and its headline row and its steps stand on the
-   board's two edges. In a very low window the room shrinks to fit one screen; the board stops at 800 px. */
+/* the board takes the red box Yiru drew over this screen (2026-12-29, "这一页的canvas也可以大一点"): 1399 × 694 in a window of
+   1512 × 861, wider than the studio room above it. For that the headline is smaller and stands in one row with its line, and
+   the steps and the button stand inside the board, on its lowest --foot; the canvas itself ends above them. */
 @media (min-width:960px){
-  .stFlow{--flowW:min(100% - 2*var(--mvEdge),max(var(--mvView),800px))}
-  .stFlow :is(.reelHeader,.mvFrame,.stFoot){width:var(--flowW)}
+  .stFlow{--flowW:min(92.5vw,1760px);--foot:86px}
+  .stFlow :is(.reelHeader,.mvFrame){width:var(--flowW)}
+  .stFlow .reelHeader{grid-template-columns:auto auto;justify-content:space-between;align-items:baseline;gap:40px;margin-bottom:20px}
+  .stFlow .reelHeader .eyebrow{margin:0 0 7px 2px}
+  .stFlow .reelHeader h2{font-size:clamp(32px,min(3.05vw,5.4svh),58px)}
+  .stFlow .reelHeader>div:last-child{align-self:end}
+  .stFlow .reelHeader p{max-width:none;white-space:nowrap;line-height:1.4}
+  .stFlow .mvFrame{height:clamp(440px,100svh - 167px,940px)}
+  .stFlow .stFoot{position:relative;z-index:8;box-sizing:border-box;width:var(--flowW);height:var(--foot);margin:calc(-1*var(--foot)) auto 0;padding:0 clamp(18px,1.8vw,30px) 8px}
 }
 .flSteps{list-style:none;display:flex;flex:1;gap:10px;max-width:880px;margin:0;padding:0}
 .flSteps li{position:relative;flex:1;padding-top:12px;color:var(--muted);font-size:14px;font-weight:600;letter-spacing:-.02em;transition:color .3s}
@@ -300,22 +227,17 @@ html:not([data-kind]) .journey:has(.hero[data-spin=d] ~ .story) .scriptPreview i
 .flSteps li.done:before,.flSteps.flAll li:before{background:var(--ink)}
 .flSteps li.now{color:var(--ink)}
 .flSteps li.now:before{background:var(--pulse)}
-/* while the canvas plays a step is a button: pressed, the canvas begins again at that step. The button reaches up over the step's line, so the line can be pressed too */
+/* while the canvas plays a step is a button: pressed, the canvas goes to that step, stands there and plays on. The button reaches up over the step's line, so the line can be pressed too */
 .flSteps button{position:relative;z-index:1;display:block;width:100%;margin-top:-12px;padding:12px 0 10px;text-align:left}
 .flSteps:not(.flAll) li:hover{color:var(--ink)}
 .flSteps:not(.flAll) li:not(.done,.now):hover:before{background:color-mix(in srgb,var(--ink) 38%,transparent)}
 .flSteps button:focus-visible{outline-offset:2px;border-radius:6px}
-/* the play before the one that is on: it fades out while the next one is fetched */
-.stFlow .mvFrame iframe.out{opacity:0;transition-duration:.28s;pointer-events:none}
 
 @media (max-width:760px),(max-aspect-ratio:1/1){
-  .journey:has(.hero[data-spin=d] ~ .story) .story{--u:min(100vw/560,1.1px)}
-  .journey .rtField button{padding:0 16px;font-size:14px}
+  .story{--u:min(100vw/560,1.1px)}
+  .journey .hero .rtField .go.small{padding-left:15px;gap:9px;font-size:13px}
   .journey .rtField{padding-left:18px}
   .rtField input::placeholder{font-size:15px}
-  .stLuck h2{font-size:10.8vw}
-  .stStand{bottom:calc(50% + 7.2vw);width:22vw;height:24vw;max-width:120px;max-height:131px}
-  .stCol:first-child{visibility:visible}
   /* the card fills what the words leave */
   .stPin,.stCrew{--full:max(560px,100svh)}
   .stCrew{height:calc(var(--full) + 55svh)}
@@ -329,166 +251,57 @@ html:not([data-kind]) .journey:has(.hero[data-spin=d] ~ .story) .scriptPreview i
   .stCard{top:calc(50% + var(--c)*34)}
   .dcCrew [data-at=line]>b{left:calc(var(--c)*-10)}
 }
+/* a tablet on its side, and below a low phone: the card is small and its type is not, so the beats get the room of the foot */
+@media (min-width:761px) and (max-width:1099px) and (min-aspect-ratio:1/1){
+  .dcPanel .dcFoot{display:none}
+  .dcPage{height:calc(var(--c)*166)}
+  .dcRow{height:calc(var(--c)*39)}
+  .dcCrew [data-at=line]{--step:39}
+}
 @media (min-width:600px) and (max-aspect-ratio:1/1){.stWall{--c:min(1.35px,(100svh - 232px)/640)}}
 /* a phone with the browser's bars showing: smaller figures, so that the wall keeps room for the hit and its reason */
 @media (max-width:760px) and (max-height:730px){
   .stPin{padding:60px 0 0}
   .stWords h2{font-size:min(9vw,40px)}
   .stWall{margin-top:4px;--c:min(.8px,(100svh - 180px)/610)}
-  .dcStats{display:none}.dcPanel{height:calc(var(--c)*306)}
+  .dcPanel .dcFoot{display:none}
+  .dcRow{height:calc(var(--c)*34)}.dcPanel{height:calc(var(--c)*306)}
   .dcCrew [style*='--y: 574'],.dcCrew [style*='--y:574']{--y:546!important}
 }
-/* a low, wide window: everything in one glance */
-@media (min-width:761px) and (max-height:560px){
-  .journey .stCrew{--u:max(min(100vw/1440,100svh/820),.4px);height:155svh}
-  .stPin{height:100svh}
+/* smaller still: two lines no longer fit a beat, so its name and its time are left */
+@media (max-width:760px) and (max-height:653px),(min-width:761px) and (max-width:975px) and (min-aspect-ratio:1/1),(min-width:761px) and (max-width:1099px) and (max-height:555px){
+  .dcRow{height:calc(var(--c)*27)}
+  .dcRow:before{top:calc(50% - var(--c)*4)}
+  [data-page=breakdown] .dcRow em{display:none}
+  [data-page=script] .dcRow{height:auto;padding:calc(var(--c)*3) calc(var(--c)*4) calc(var(--c)*3) calc(var(--c)*20)}
+  [data-page=script] .dcRow span{display:none}
+  [data-page=script] .dcRow em{font-size:10.5px;line-height:1.1}
+  .dcCrew [data-at=line]{--step:27;top:calc(var(--c)*428)}
+  .dcPage>p{font-size:10.5px;line-height:1.35}
 }
-/* 6 · our own results, still to be filled in; the comparison, the use cases and "many uses" are left out of this story.
-   The screen is a stop on the way down the page, like the audience screen after it (audience-timeline.module.css): it
-   fills the window, stands in its middle and stays there for --stay of scrolling (.stOursHold). So that one window
-   shows it whole, the composition (.stOursIn) is no wider than a row of four 4:5 pictures may be in the height that
-   is left once the headline row (the mark, two lines of headline, the line under it), the gap and the captions are
-   taken off. On a phone the pictures stand two by two and are taller than the screen: there it scrolls by. */
-.stOurs{display:none}
-.journey:has(.hero[data-spin=d] ~ .story) :is(#versus,#cases,#uses){display:none}
-.journey:has(.hero[data-spin=d] ~ .story) .stOurs{display:block;--stay:70svh;--gap:clamp(10px,1.3vw,24px);--drop:clamp(30px,3.4vw,60px);width:min(82vw,1560px);margin:0 auto;padding:clamp(64px,8vw,150px) 0 clamp(40px,5vw,96px)}
+/* our own results: a headline and three large figures across the column (Ours.tsx); the comparison, the use cases and
+   "many uses" are left out of this story. The screen is a stop on the way down the page, like the audience screen after
+   it (audience-timeline.module.css): it fills the window, stands in its middle and stays there for --stay of scrolling
+   (.stOursHold). On a phone the figures stand one under the other and it scrolls by. */
+.journey.withStory :is(#versus,#cases,#uses){display:none}
+.stOurs{--stay:70svh;width:min(82vw,1560px);margin:0 auto;padding:clamp(64px,8vw,150px) 0 clamp(40px,5vw,96px)}
+.stOursHold{text-align:center}
 @media (min-width:761px){
-  .journey:has(.hero[data-spin=d] ~ .story) .stOurs{padding:0}
+  .stOurs{padding:0}
   .stOurs:after{content:'';display:block;height:var(--stay)}
-  .stOursHold{position:sticky;top:0;display:grid;align-content:center;justify-items:center;min-height:100svh;padding-block:24px}
-  .stOursIn{width:min(100%,max(600px,(100svh - 48px - 2.12*clamp(34px,min(4.1vw,7.4svh),72px) - var(--drop) - 126px)*3.2 + 3*var(--gap)))}
+  .stOursHold{position:sticky;top:0;display:grid;align-content:center;min-height:100svh;padding-block:24px}
 }
-.stOursHead{display:flex;align-items:end;justify-content:space-between;gap:5vw}
-.stOurs h2{max-width:11em;font-size:clamp(34px,min(4.1vw,7.4svh),72px);font-weight:565;line-height:1.06;letter-spacing:-.068em;text-wrap:balance}
-.stOursHead p{margin:.8em 0 0;color:var(--muted);font-size:clamp(15px,1.2vw,21px);font-weight:465;letter-spacing:-.018em}
-.stOpen{display:inline-block;margin-bottom:18px;padding:6px 12px 7px;border-radius:99px;background:#ff8843;color:#111113;font-size:13px;font-weight:600}
-.stOurs dl{display:flex;gap:clamp(20px,3.2vw,60px);margin:0}
-.stOurs dl div{display:flex;flex-direction:column;gap:6px}
-.stOurs dd{margin:0;font-size:clamp(26px,2.7vw,46px);font-weight:565;line-height:1.1;letter-spacing:-.06em;white-space:nowrap}
-.stOurs dl .open dd{opacity:.3}
-.stOurs dt{color:var(--muted);font-size:14px;font-weight:500;letter-spacing:-.02em;white-space:nowrap}
-.stOurs ul{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);margin:var(--drop) 0 0;padding:0}
-.stOurs li>img,.stOurs li>span{display:grid;place-items:center;width:100%;aspect-ratio:4/5;border-radius:clamp(14px,1.4vw,24px);object-fit:cover}
-.stOurs li>span{border:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);background:color-mix(in srgb,var(--ink) 4%,transparent);color:var(--muted);font-size:14px;font-weight:500}
-.stOurs li p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;margin:12px 2px 0;color:var(--muted);font-size:14px;font-weight:500;letter-spacing:-.02em}
-.stOurs li b{color:var(--ink);font-weight:600}
+.stOurs h2{font-size:clamp(25px,2.7vw,50px);font-weight:565;line-height:1.06;letter-spacing:-.05em}
+.stOurs dl{display:flex;justify-content:space-between;margin:clamp(40px,min(6vw,11svh),110px) 0 0}
+.stOurs dl>div{display:flex;flex-direction:column-reverse;align-items:center;gap:clamp(12px,1.4vw,28px)}
+.stOurs dd{margin:0;padding-right:.07em;font-size:min(9.6vw,24svh,178px);font-weight:580;font-variant-numeric:lining-nums;line-height:1;letter-spacing:-.083em;white-space:nowrap}
+.stOurs dt{color:var(--muted);font-size:clamp(17px,1.6vw,28px);font-weight:500;letter-spacing:-.03em;white-space:nowrap}
 @media (max-width:760px){
-  .journey:has(.hero[data-spin=d] ~ .story) .stOurs{width:88vw}
-  .stOursHead{flex-direction:column;align-items:start;gap:28px}
-  .stOurs dl{width:100%;justify-content:space-between}
-  .stOurs ul{grid-template-columns:1fr 1fr;row-gap:22px}
+  .stOurs{width:88vw}
+  .stOurs h2{font-size:6vw}
+  .stOurs dl{flex-direction:column;gap:34px}
+  .stOurs dd{font-size:22vw}
 }
-/* 7 · who it is for, then five templates to start from (src/sections/story/Audience.tsx, TemplateRow.tsx; placeholders).
-   Small marked parts are black with lime, the chosen card has an ink ring; no gradients. */
-.stWho,.stTpl{display:none}
-.journey:has(.hero[data-spin=d] ~ .story) :is(.stWho,.stTpl){display:flex;flex-direction:column;align-items:center;width:var(--mvCol);margin:0 auto;padding:clamp(56px,min(8vw,11svh),150px) 0}
-:is(.stWho,.stTpl) h2{font-size:clamp(34px,min(4.1vw,7.4svh),72px);font-weight:565;line-height:1.06;letter-spacing:-.068em;text-align:center;text-wrap:balance}
-.stWhoRow{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.4vw,24px);width:min(100%,1120px);margin-top:clamp(28px,3.4vw,56px)}
-.stWhoCard{position:relative;display:flex;flex-direction:column;align-items:center;padding:clamp(18px,1.7vw,28px) clamp(16px,1.6vw,26px) clamp(22px,2vw,32px);border-radius:clamp(22px,1.9vw,36px);background:#f6f7f8;box-shadow:inset 0 0 0 2px #2023261a;text-align:center;transition:background-color .25s,box-shadow .25s,transform .35s var(--out)}
-.stWhoCard:focus-visible{outline-offset:3px}
-.stWhoCard[aria-checked=true]{background:#fff;box-shadow:inset 0 0 0 2px var(--ink),0 22px 44px -26px #1c232c59}
-.stWhoCard b{margin-top:clamp(10px,1vw,16px);font-size:clamp(17px,1.4vw,22px);font-weight:600;line-height:1.2;letter-spacing:-.035em}
-.stWhoLine{margin-top:6px;color:var(--muted);font-size:clamp(14px,1.05vw,16px);font-weight:500;letter-spacing:-.018em;text-wrap:balance}
-.stWhoDot{position:absolute;top:clamp(14px,1.3vw,20px);right:clamp(14px,1.3vw,20px);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px #20232633;color:transparent;transition:background-color .2s,color .2s,box-shadow .2s}
-.stWhoDot svg{width:14px;height:14px;stroke-width:2.6}
-[aria-checked=true]>.stWhoDot{background:var(--ink);box-shadow:none;color:var(--lime)}
-/* the picture: a 3:2 box, every part placed in percent of it */
-.stWhoArt{position:relative;display:block;width:min(100%,300px);aspect-ratio:3/2}
-.stWhoArt:before{content:'';position:absolute;left:50%;bottom:2.5%;width:30%;height:5%;border-radius:50%;background:#1c232c;opacity:.13;filter:blur(4px);translate:-50% 0}
-.stWhoArt img{position:absolute;bottom:5%;height:auto}
-.stWhoArt i{position:absolute;display:grid;place-items:center;width:14%;aspect-ratio:1;border-radius:30%;background:#fff;box-shadow:inset 0 0 0 1.5px #20232624;color:var(--ink);translate:-50% -50%;transition:background-color .25s,color .25s,box-shadow .25s}
-.stWhoArt i svg{width:54%;height:54%}
-[aria-checked=true] .stWhoArt i{background:var(--ink);box-shadow:none;color:var(--lime)}
-.stWhoWires{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#20232666;stroke-width:1.7;stroke-linecap:round;stroke-dasharray:.1 5.4}
-.stWhoArt.solo img{left:32.5%;width:35%}
-.stWhoArt.solo i:nth-of-type(1){left:21%;top:36%;rotate:-9deg}
-.stWhoArt.solo i:nth-of-type(2){left:79%;top:44%;rotate:9deg}
-.stWhoArt.agency img{left:32%;width:36%}
-.stWhoArt.agency i:nth-of-type(1){left:24%;top:30%;rotate:-6deg}
-.stWhoArt.agency i:nth-of-type(2){left:50%;top:17%}
-.stWhoArt.agency i:nth-of-type(3){left:76%;top:30%;rotate:6deg}
-.stWhoArt.brand:before{width:74%}
-.stWhoArt.brand img{width:28%}
-.stWhoArt.brand img:nth-of-type(1){left:9%}
-.stWhoArt.brand img:nth-of-type(2){left:63%}
-.stWhoArt.brand img:nth-of-type(3){left:35%;width:30%}
-.stWhoArt.brand i{left:50%;top:15%;width:16%}
-@keyframes stWhoHop{40%{transform:translateY(-7%)}}
-[aria-checked=true] .stWhoArt img{animation:stWhoHop .5s var(--out)}
-/* the templates: a ring that turns (TemplateRow.tsx sets each card's place on it, and how pale it is). The card at
-   the front has its views at the top right and "use this template" at the foot; the others are pictures only.
-   --tplH is the card at the front; a low window gets a lower ring, so that the headline, the ring and the buttons
-   stay on one screen. */
-.journey:has(.hero[data-spin=d] ~ .story) .stTpl{width:100%;--tplH:clamp(280px,min(36vw,100svh - 384px),640px)}
-.stTpl h2{max-width:var(--mvCol)}
-.stTplTrack{position:relative;list-style:none;width:100%;height:var(--tplH);margin:clamp(30px,3.4vw,56px) 0 0;padding:0;perspective:calc(var(--tplH)*4.6);column-gap:clamp(12px,1.5vw,26px);touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;cursor:grab}
-.stTpl li{position:absolute;left:50%;top:0;width:calc(var(--tplH)*.5625);height:100%;margin-left:calc(var(--tplH)*-.28125);border-radius:clamp(18px,1.9vw,32px);overflow:hidden;background:#f6f7f8;box-shadow:0 34px 48px -36px #1c232c5c;will-change:transform,opacity;backface-visibility:hidden;container-type:inline-size}
-.stTpl.drag,.stTpl.drag *{cursor:grabbing}
-.stTplCover{position:absolute;inset:0;width:100%;height:100%}
-.stTplCover:focus-visible{outline-offset:-5px}
-.stTplCover img,.stTplFilm{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--out),opacity .35s}
-.stTplFilm{opacity:0;pointer-events:none}
-.stTplFilm.on{opacity:1}
-.stTplPlay{position:absolute;inset:0;display:grid;place-items:center;width:clamp(44px,3.8vw,60px);height:clamp(44px,3.8vw,60px);margin:auto;border-radius:50%;background:#141513;color:var(--lime);opacity:0;transform:scale(.8);transition:opacity .25s,transform .35s var(--out)}
-.stTplPlay svg{width:38%;height:38%;margin-left:6%}
-.stTplViews{position:absolute;top:clamp(10px,.9vw,14px);right:clamp(10px,.9vw,14px);display:flex;align-items:center;gap:5px;height:28px;padding:0 11px 0 9px;border-radius:99px;background:#141513;color:var(--lime);font-size:13px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;pointer-events:none;opacity:var(--near,0)}
-.stTplViews svg{width:10px;height:10px}
-.stTpl li>.go{position:absolute;left:clamp(10px,.9vw,14px);right:clamp(10px,.9vw,14px);bottom:clamp(10px,.9vw,14px);justify-content:space-between;background:#141513;color:#fff;box-shadow:0 0 0 1px #ffffff2e;opacity:var(--near,0)}
-.stTpl li:not(.mid)>.go{pointer-events:none}
-.stTpl li>.go i{background:none;box-shadow:inset 0 0 0 1.5px #ffffff3d;color:var(--lime)}
-.stTpl li>.go:hover i{background:var(--lime);box-shadow:none;color:#141513}
-.stTpl li>.go:focus-visible{outline-offset:2px}
-/* a card too narrow for the button's arrow keeps the words */
-@container (max-width:200px){.stTpl li>.go{justify-content:center;padding:0 10px}.stTpl li>.go i{display:none}}
-@media (hover:hover){
-  .stWhoCard:hover{transform:translateY(-3px)}
-  .stTpl li.mid:hover :is(img,.stTplFilm){transform:scale(1.04)}
-  .stTpl li.mid:hover .stTplPlay{opacity:1;transform:none}
-}
-.stTpl li.mid .stTplCover:focus-visible .stTplPlay{opacity:1;transform:none}
-/* under the ring: a dot for each template (the one at the front is a bar that fills while the ring waits) and stop / go */
-.stTplNav{display:flex;align-items:center;gap:8px;margin:clamp(20px,2vw,30px) 0 clamp(26px,2.6vw,42px)}
-.stTplDots{display:flex;align-items:center;height:36px;padding:0 10px;border-radius:99px;background:#f0f1f3}
-.stTplDots button{display:grid;place-items:center;height:100%;padding:0 4px}
-.stTplDots span{position:relative;display:block;width:7px;height:7px;border-radius:99px;overflow:hidden;background:#10111433;transition:width .5s var(--out),background-color .25s}
-.stTplDots [aria-current] span{width:32px;background:#10111429}
-.stTplDots i{position:absolute;inset:0;border-radius:inherit;background:var(--ink);animation:stTplFill 5s linear both paused}
-.stTpl[data-play=true][data-live="1"] .stTplDots i{animation-play-state:running}
-body:has(dialog[open]) .stTplDots i{animation-play-state:paused}
-@keyframes stTplFill{from{transform:translateX(-101%)}}
-.stTplPause{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#f0f1f3;color:var(--ink);transition:background-color .2s,transform .2s var(--out)}
-.stTplPause svg{width:12px;height:12px}
-.stTplPause:active{transform:scale(.94)}
-.stTplDots button:focus-visible,.stTplPause:focus-visible{outline-offset:-3px}
-@media (hover:hover){
-  .stTplDots button:not([aria-current]):hover span{background:#10111480}
-  .stTplPause:hover{background:#e4e6e9}
-}
-html[data-theme=dark] .stWhoCard{background:#151617;box-shadow:inset 0 0 0 2px #ffffff14}
-html[data-theme=dark] .stWhoCard[aria-checked=true]{background:#1c1d1f;box-shadow:inset 0 0 0 2px var(--lime)}
-html[data-theme=dark] .stWhoDot{box-shadow:inset 0 0 0 2px #ffffff38}
-html[data-theme=dark] [aria-checked=true]>.stWhoDot{background:var(--lime);box-shadow:none;color:#141513}
-html[data-theme=dark] .stWhoArt i{background:#232527;box-shadow:inset 0 0 0 1.5px #ffffff1f}
-html[data-theme=dark] [aria-checked=true] .stWhoArt i{background:var(--lime);box-shadow:none;color:#141513}
-html[data-theme=dark] .stWhoWires{stroke:#ffffff66}
-html[data-theme=dark] .stWhoArt:before{background:#000;opacity:.6}
-html[data-theme=dark] .stTpl li{background:#151617;box-shadow:none}
-html[data-theme=dark] :is(.stTplDots,.stTplPause){background:#1c1d1f}
-html[data-theme=dark] .stTplDots span{background:#ffffff3d}
-html[data-theme=dark] .stTplDots [aria-current] span{background:#ffffff33}
-html[data-theme=dark] .stTplDots i{background:#fff}
-html[data-theme=dark] .stTplDots button:not([aria-current]):hover span{background:#ffffff80}
-html[data-theme=dark] .stTplPause:hover{background:#27292b}
-@media (max-width:760px){
-  .stWhoRow{grid-template-columns:1fr}
-  .stWhoCard{display:grid;grid-template-columns:44% 1fr;column-gap:14px;align-items:center;padding:14px 46px 14px 12px;text-align:left}
-  .stWhoArt{grid-row:span 2}
-  .stWhoCard b{align-self:end;margin:0}
-  .stWhoLine{align-self:start}
-  /* a phone: the card at the front takes most of the width, its neighbours look in from both sides */
-  .journey:has(.hero[data-spin=d] ~ .story) .stTpl{--tplH:clamp(280px,min(112vw,100svh - 330px),640px)}
-}
-@media (prefers-reduced-motion:reduce){.stWhoCard,.stTplCover img,.stTplFilm,.stTplPlay,.stTplDots span{transition:none}[aria-checked=true] .stWhoArt img{animation:none}}
 @media (max-width:959px){
   .stFlow .mvFrame{height:auto;aspect-ratio:5/4}
   .stFlow .reelHeader h2{font-size:clamp(27px,7.6vw,52px);white-space:normal;text-wrap:balance}
@@ -496,5 +309,4 @@ html[data-theme=dark] .stTplPause:hover{background:#27292b}
   .stFoot .go{align-self:center}
   .flSteps{flex:none;flex-wrap:wrap;row-gap:16px}.flSteps li{flex:1 0 28%}
 }
-@media (max-width:760px){.dcWays{flex-direction:row;left:2vw;bottom:8px;max-width:96vw;overflow-x:auto}.dcWays b{display:none}}
-@media (prefers-reduced-motion:reduce){.stFig,.stTile,.dcBody,.dcRead,.stViews,.dcRow,.dcFacts{transition:none!important}.dcSegs span,.dcPage,.dcCrew .busy>span{animation:none!important}:is(.hoBeam,.hoFloat,.hoPane),.stCaret,.traveler .stYours,.stYours>*{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.stCol,.stTile,.dcWindow:before,.dcPager,.dcBody,.dcRead,.dcLens,.dcScan,.dcPager *,.dcRow,.dcRow *{transition:none!important}.dcSegs span,.dcPager,.dcPager svg,.dcPage,.dcPanel h3,.dcDot,.dcLens:after,.dcCrew .busy>span,.member.sits:before{animation:none!important}}

@@ -41,7 +41,8 @@ export const BoardWires = () => (
 );
 
 /** While the table is on the board: the run round its rim follows the film, the bubble reads the shot being played,
-    and the table is marked "seated" (mvSeated) once it stands in its place. `root` is the #premiere section. */
+    and the table is marked "seated" (mvSeated) once it stands in its place. `root` is the #premiere section; it is only
+    watched while it is less than a window away. */
 export function useCanvasTable(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = root.current;
@@ -50,7 +51,7 @@ export function useCanvasTable(root: RefObject<HTMLElement | null>) {
     if (!el || !stage || !board || !run || !think) return;
     const film = el.querySelector<HTMLVideoElement>('.finder video'), slot = board.querySelector('.miniTable');
     const rows = [...board.querySelectorAll('.moment')];
-    let said = '', frame = 0;
+    let said = '', frame = 0, here = false;
     const read = () => {
       const t = film ? film.currentTime || 0 : 0, k = Math.min(rows.length - 1, Math.floor(t / 2));
       run.style.strokeDasharray = Math.min(100, (t / 8) * 100).toFixed(2) + ' 100';
@@ -67,9 +68,11 @@ export function useCanvasTable(root: RefObject<HTMLElement | null>) {
         seated = Math.abs(a.left - b.left) < near && Math.abs(a.top - b.top) < near && Math.abs(a.width - b.width) < near;
       }
       stage.classList.toggle('mvSeated', seated);
-      frame = requestAnimationFrame(loop);
+      if (here) frame = requestAnimationFrame(loop);
     };
-    loop();
-    return () => cancelAnimationFrame(frame);
+    /* (once more when it goes, so that it is left as it ends up) */
+    const sight = new IntersectionObserver(([entry]) => { here = entry.isIntersecting; cancelAnimationFrame(frame); loop(); }, { rootMargin: '100% 0px' });
+    sight.observe(el);
+    return () => { sight.disconnect(); cancelAnimationFrame(frame); };
   }, [root]);
 }

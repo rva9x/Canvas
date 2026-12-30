@@ -1,6 +1,6 @@
 /* Questions (#faq): the heading with the mail link, then one fold-out row per question. The first row starts open;
    the engine closes the others when one opens (src/engine/site.js). */
-import { Arrow, Chevron } from '../../components/icons';
+import { Arrow } from '../../components/icons';
 import { facts, faqRows } from '../../data/site';
 
 type Paragraph = { className?: string; body: string };
@@ -44,7 +44,7 @@ export default function Faq() {
           <details key={i} name="studio-faq" open={!i}>
             <summary>
               {question}
-              <i aria-hidden="true"><Chevron /></i>
+              <i aria-hidden="true" />
             </summary>
             <div className="faqAnswer">
               <Answer text={answer} />

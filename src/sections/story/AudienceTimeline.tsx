@@ -1,14 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Vars } from '../../components/parts';
 import { M } from '../../media';
+import { travelling } from './travel';
 import styles from './audience-timeline.module.css';
 
 const stories = [
   {
     id: 'solo',
     name: 'Solo editors',
-    title: 'Get to the first cut faster.',
-    pain: 'I sit down to edit and spend the evening finding references and planning shots.',
+    who: 'I’m a solo editor.',
+    pain: 'My evenings go to finding references.',
+    promise: 'Get to the first cut faster.',
     reply: 'Get a script and shot list based on videos in your niche. You set the pace and make the final cut.',
     img: 'Solo-editors.webp',
     alt: 'A solo editor in a red sweatshirt monitoring a surf video on her laptop.'
@@ -16,8 +18,9 @@ const stories = [
   {
     id: 'agency',
     name: 'Agencies',
-    title: 'Take on more clients without hiring.',
-    pain: 'Every new client adds more research, edits and reports. My team is already at capacity.',
+    who: 'We’re an agency.',
+    pain: 'My team is already at capacity.',
+    promise: 'Take on more clients without hiring.',
     reply: 'Give each client a project. Keep their research, scripts, videos and reports together for review.',
     img: 'Agencies.webp',
     alt: 'An agency team prepares three campaigns for different clients.'
@@ -25,8 +28,9 @@ const stories = [
   {
     id: 'brand',
     name: 'In-house teams',
-    title: 'Turn organic social into a growth channel.',
-    pain: 'We need fresh videos every week. How do I show my team which ideas are worth repeating?',
+    who: 'We’re an in-house team.',
+    pain: 'We need fresh videos every week.',
+    promise: 'Turn organic social into a growth channel.',
     reply: 'Show one product from several angles. Compare watch time and bring the results to your next planning session.',
     img: 'In-house-teams.webp',
     alt: 'A brand team films a running shoe for its next campaign.'
@@ -34,8 +38,9 @@ const stories = [
   {
     id: 'creator',
     name: 'Creators',
-    title: 'Know what to post next.',
-    pain: 'I post every day. Only a few videos take off, and I can’t tell why.',
+    who: 'I’m a creator.',
+    pain: 'I can’t tell why some videos take off.',
+    promise: 'Know what to post next.',
     reply: 'See what works in your niche. Pick an idea and get a script and a video you can edit.',
     img: 'Creators.webp',
     alt: 'A male creator in lavender records a video with his phone and microphone.'
@@ -43,8 +48,9 @@ const stories = [
   {
     id: 'founder',
     name: 'Founders',
-    title: 'Get customers from content, without a content team.',
-    pain: 'Ads keep getting more expensive. I don’t have the time or the team to make content.',
+    who: 'I’m a founder.',
+    pain: 'I don’t have the time or the team to make content.',
+    promise: 'Get customers from content, without a content team.',
     reply: 'Share your product link. Get a series of short videos in formats your customers already watch.',
     img: 'Founders.webp',
     alt: 'A founder demonstrates an orange mushroom lamp beside a prototype and sketches at her worktable.'
@@ -52,8 +58,9 @@ const stories = [
   {
     id: 'growth',
     name: 'Growth teams',
-    title: 'See what works before you spend on ads.',
-    pain: 'Our best ad is losing steam. Testing new ideas gets expensive fast.',
+    who: 'We’re a growth team.',
+    pain: 'Our best ad is losing steam.',
+    promise: 'See what works before you spend on ads.',
     reply: 'Try a few openings as organic posts. Compare watch time before you put money behind a cut.',
     img: 'Growth-teams.webp',
     alt: 'Two marketers compare two openings for the same camera ad.'
@@ -61,23 +68,49 @@ const stories = [
   {
     id: 'ugc',
     name: 'UGC managers',
-    title: 'Give creators a brief they can shoot from.',
-    pain: 'The creator missed the one shot we needed. Now I have to ask for a reshoot.',
+    who: 'I manage UGC creators.',
+    pain: 'They missed the one shot we needed.',
+    promise: 'Give creators a brief they can shoot from.',
     reply: 'Give your creators a visual brief with the opening, script and every shot they need to film.',
     img: 'UGC-managers.webp',
     alt: 'A manager walks a creator through a skincare storyboard.'
   }
 ];
 const count = stories.length;
+const idle = (run: () => void) => { if ('requestIdleCallback' in window) requestIdleCallback(run); else setTimeout(run, 50); };
 
 export default function AudienceTimeline() {
   const [active, setActive] = useState(() => stories.findIndex(s => s.id === 'founder'));
   const [needle, setNeedle] = useState<number | null>(null);
+  const section = useRef<HTMLElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
   const dragging = useRef<{ id: number; x: number; moving: boolean } | null>(null);
   // The last choice was made by pointing at a clip. It is under the pointer already, so the strip stays where it is.
   const pointed = useRef(false);
+
+  // The pictures are large, and the strip shows the same ones small. They are fetched and unpacked while the screen before
+  // this one stands, one at a time and the one on show first: not in the frames in which this screen comes in, or in
+  // which another audience is chosen.
+  useEffect(() => {
+    const images = [...section.current!.querySelectorAll('img')];
+    const scenes = images.filter(image => image.closest('figure'));
+    scenes.unshift(...scenes.splice(active, 1));
+    let timer = 0, gone = false;
+    const unpack = () => {
+      if (gone || !scenes.length) return;
+      if (travelling()) { timer = window.setTimeout(unpack, 200); return; }
+      scenes.shift()!.decode().catch(() => {}).then(() => idle(unpack));
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      images.forEach(image => { image.loading = 'eager'; });
+      idle(unpack);
+    }, { rootMargin: '100% 0px' });
+    observer.observe(section.current!);
+    return () => { gone = true; clearTimeout(timer); observer.disconnect(); };
+  }, []);
 
   // Only move the filmstrip, never the document or the other scroll-driven sections.
   const scrubbing = needle !== null;
@@ -177,29 +210,28 @@ export default function AudienceTimeline() {
   }
 
   return (
-    <section id="audience" className={styles.stop} aria-label="Who 2mv is for" onKeyDown={onKey}>
+    <section ref={section} id="audience" className={styles.stop} aria-label="Who 2mv is for" onKeyDown={onKey}>
       <div className={styles.hold}>
         <div className={styles.audience}>
-          {/* The headline and the scene of the audience that is showing come first. The strip to choose from lies under them. */}
-          <div className={styles.titles}>
-            {stories.map(({ id, title }, index) => <h2 key={id} aria-hidden={active !== index}>{title}</h2>)}
-          </div>
+          {/* One headline for every audience: it says what the screen is about, and stays while the scene under it changes.
+              The strip to choose from lies under the scene. */}
+          <h2 className={styles.title}>Which one sounds like you?</h2>
           <div className={styles.stories}>
-            {stories.map(({ id, pain, img, alt, reply }, index) => (
+            {stories.map(({ id, who, pain, img, alt, promise, reply }, index) => (
               <div key={id} className={styles.scene} data-group={id} role="tabpanel"
                 id={`audience-${id}`} aria-labelledby={`audience-tab-${id}`} aria-hidden={active !== index}>
                 <div className={styles.stage}>
-                  <div className={`${styles.bubble} ${styles.pain}`}><h3>Pain</h3><p>{pain}</p></div>
+                  <div className={`${styles.bubble} ${styles.pain}`}><p><span>{who}</span> {pain}</p></div>
                   <figure>
                     <img src={M + 'audience/' + img} alt={alt} width="1536" height="1024" loading="lazy" />
                   </figure>
-                  <div className={`${styles.bubble} ${styles.reply}`}><h3>With 2mv</h3><p>{reply}</p></div>
+                  <div className={`${styles.bubble} ${styles.reply}`}><p><span>With 2mv:</span> {promise} {reply}</p></div>
                 </div>
               </div>
             ))}
           </div>
           <div ref={scroller} className={styles.scroll}>
-            <div className={styles.timeline} style={{ '--index': needle ?? active, '--count': count } as Vars}
+            <div className={styles.timeline} style={{ '--count': count } as Vars}
               data-scrubbing={scrubbing} onPointerDown={start} onPointerMove={move}
               onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}>
               <div className={styles.ruler} aria-hidden="true" />
@@ -213,7 +245,7 @@ export default function AudienceTimeline() {
                   </button>
                 ))}
               </div>
-              <div className={styles.playhead} aria-hidden="true" />
+              <div className={styles.playhead} style={{ '--index': needle ?? active } as Vars} aria-hidden="true" />
             </div>
           </div>
         </div>

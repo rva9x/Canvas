@@ -1,0 +1,100 @@
+/* the crew as work badges (CrewBadges.tsx). --u, one pixel of the 1440 × 820 frame, is set on .stMeet
+   (hero-round.css); in the frame 1em is 16 of them, as on the badges this comes from */
+.cbPin{overflow:hidden!important;user-select:none;-webkit-user-select:none;word-spacing:0}
+.cbPin.open{overflow:visible!important}                       /* somebody is on the way in or out (ScreenLinks.tsx) */
+.journey .stMeet .cbPin .rtLine{opacity:1;top:calc(var(--top,0px) + var(--u)*74);bottom:auto;pointer-events:none}
+.cbStage{position:absolute;left:50%;top:var(--top,0px);width:calc(var(--u)*1440);height:calc(var(--u)*820);margin-left:calc(var(--u)*-720);font:500 calc(var(--u)*16)/1.4 var(--studio-font);word-spacing:.07em;--cbInk:#121315;--cbGrey:#606369;--cbHair:#15171b20;--cbMono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+.cbStage :where(p){margin:0}
+.cbStage :where(img,svg){pointer-events:none}
+.cbStage :is(button,.cbCard):focus-visible{outline:2px solid #64646b;outline-offset:4px}
+
+/* what is up there: (0,0) is the magnet, 19 below the edge of its card */
+.cbTie{position:absolute;left:0;top:0;width:0;height:0;z-index:4;will-change:transform}
+.cbHang{position:absolute;left:0;top:0;width:0;height:0;will-change:scale,opacity}
+.cbCard{position:absolute;width:calc(var(--u)*var(--w));height:calc(var(--u)*var(--t));left:calc(var(--u)*var(--w)/-2);top:calc(var(--u)*-19);border-radius:1.02em;color:var(--cbInk);cursor:pointer;touch-action:pan-y}
+.cbCard.held{cursor:grabbing!important}
+/* the magnet: a turned steel button */
+.cbMagnet{position:absolute;z-index:3;left:50%;top:1.32em;width:1.64em;height:1.64em;margin-left:-.82em;font-size:.555em;border-radius:50%;pointer-events:none;background:linear-gradient(96deg,#52565b,#bcc0c4 10%,#fff 19%,#c0c3c6 31%,#8e9296 57%,#f2f4f8 71%,#686c70 96%);box-shadow:0 .04em .08em #1416216b,.04em .15em .18em #14152157,.09em .3em .52em #28293126;transition:scale .22s cubic-bezier(.3,1.7,.5,1)}
+.cbMagnet i{position:absolute;inset:-.11em 0 .13em;border:1px solid #fff9;border-radius:50%;background:repeating-radial-gradient(closest-side,#aaa2 0px,#fff2 .4px,transparent 1.1px),conic-gradient(from 36deg,#edeff2,#969aa0 13%,#eceff4 25%,#fff 30%,#93979b 45%,#bbbfc4 53%,#fdfeff 66%,#b2b4b7 77%,#fff 85%,#c4c8cc 91%,#edeff2);box-shadow:0 0 .06em #191c2178,inset 0 0 .08em #191c2152}
+.held>.cbMagnet{scale:1.12}
+.cbLift{position:absolute;inset:0;perspective:65em;transition:scale .28s cubic-bezier(.23,1,.32,1)}
+.cbHinge{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,1.2,.5,1)}
+.back .cbHinge{transform:rotateY(180deg)}
+.cbFace{position:absolute;inset:0;display:flex;flex-direction:column;padding:0 .87em;border-radius:1.02em;background:linear-gradient(124deg,#fff,#fafafb 65%,#f6f6f7);border:1px solid #30333a13;box-shadow:0 1.1em 1.4em -1.15em #352d4436,0 .46em .79em -.46em #3d344512,0 .08em .21em #2c29330e,0 .085em .04em #bfc0c36b,inset 0 0 .32em .1em #fff;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:box-shadow .25s}
+.held .cbFace{box-shadow:0 2.4em 2.6em -1.5em #352d4455,0 1em 1.5em -.7em #3d344526,0 .085em .04em #bfc0c36b,inset 0 0 .32em .1em #fff}
+.cbFace.cbBack{padding:0 1.08em;transform:rotateY(180deg)}
+.cbHead{display:flex;flex:none;align-items:center;justify-content:space-between;height:2.43em}
+.cbMark{width:2.12em}
+.cbMark svg{width:100%;height:auto}
+.cbNum{font:500 .59em/1.2 var(--cbMono);letter-spacing:.045em;color:#494a4d}
+.cbBody{flex:1;display:grid;grid-template-columns:7.3em minmax(0,1fr);gap:.88em;min-height:0;margin-bottom:.9em}
+.cbPhoto{position:relative;isolation:isolate;overflow:hidden;border-radius:.68em;background:linear-gradient(124deg,#fff3 0%,#fff0 76%),radial-gradient(ellipse at 54% 102%,#fff9,transparent 69%),var(--tint)}
+.cbPhoto img{position:absolute;left:50%;top:49%;width:calc(var(--pw)*1.25);height:auto;max-width:none;transform:translate(-50%,-46%)}
+/* they have stepped out: their whole shape is left in the photograph */
+.cbPhoto i{position:absolute;inset:16% 11% 0;background:color-mix(in srgb,var(--tone) 78%,var(--tint));mask:var(--pic) 50% 100%/contain no-repeat;-webkit-mask:var(--pic) 50% 100%/contain no-repeat;opacity:0}
+.out .cbPhoto img{opacity:0}
+.out .cbPhoto i{opacity:1}
+.cbWords{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.cbName{display:block;margin-top:.84em;font-size:1.24em;font-weight:625;letter-spacing:-.055em;line-height:1.16;white-space:nowrap}
+.cbTag{display:block;margin-top:.55em;max-width:9.5em;font-size:.85em;font-weight:490;letter-spacing:-.02em;line-height:1.38;color:var(--cbGrey);text-wrap:balance}
+.cbTail{display:flex;align-items:center;justify-content:space-between;padding:.65em 0 .04em;border-top:1px solid var(--cbHair)}
+.cbBars{width:4em;height:1.12em}
+.cbFlip{position:relative;display:grid;place-items:center;flex:none;width:1.68em;height:1.68em;border-radius:50%;background:#141517;color:#fff;transition:background .18s,color .18s}
+.cbFlip::after{content:"";position:absolute;inset:-.5em}
+.cbFlip svg{width:64%;height:auto;stroke-width:1.8}
+.cbTop{display:flex;align-items:center;justify-content:space-between;margin:.8em 0 0;font-size:1em;font-weight:625;letter-spacing:-.055em}
+.cbBack .cbFlip{font-size:.86em}
+@media(hover:hover){.cbCard:hover .cbFlip{background:var(--lime);color:#111}.cbCard:hover .cbLift{scale:1.03}}
+
+/* the work on the back */
+.cbSample{display:flex;flex-direction:column;width:100%;font-size:.81em;line-height:1.24;letter-spacing:-.018em}
+.cbSheet{display:flex;align-items:center;justify-content:space-between;height:2.1em;margin:0 0 .4em;border-bottom:1px solid var(--cbHair)}
+.cbSheet b{font-weight:620}
+.cbSheet span{color:#717378;font-size:.92em}
+.cbSample>span:nth-child(2){height:8.14em;flex:none}
+.cbRow{display:flex;flex:1;align-items:center;justify-content:space-between;gap:.52em}
+.cbRow+.cbRow{border-top:1px solid var(--cbHair)}
+.cbTick{display:grid;place-items:center;flex:none;width:1.34em;height:1.34em;border-radius:50%;background:var(--cbInk);color:var(--lime)}
+.cbTick svg{width:83%;height:83%;stroke-width:3}
+.cbTick.no{background:none;border:1px solid #96979c;color:#96979c}
+.cbTick.no svg{stroke-width:2}
+.cbSample s{color:#84868a}
+.cbIdea{display:flex;gap:.9em;align-items:stretch}
+.cbIdea>img{width:26%;height:100%;object-fit:cover;border-radius:.6em;background:#eee}
+.cbIdea:not(.cbStudied)>img{object-fit:contain}
+.cbLines,.cbReview,.cbScript,.cbClaims{display:flex;flex-direction:column;flex:1}
+.cbIdea .cbRow{color:#75777c}
+.cbIdea .cbRow.picked,.cbStudied .cbRow{color:var(--cbInk)}
+.cbIdea.cbStudied .cbRow{position:relative;justify-content:start;border:0;gap:.46em}
+.cbStudied .cbRow i{position:absolute;left:0;bottom:0;width:var(--len);height:2px;border-radius:2px;background:#232426}
+.cbSample time{font:.89em var(--cbMono);color:#75777c}
+.cbScript>span{flex:1;display:flex;align-items:center;gap:.73em;font-size:.94em}
+.cbScript .does{color:#717275}
+.cbReview b{display:grid;place-items:center;width:1.7em;height:1.6em;border-radius:.4em;background:#eee;font:550 .96em var(--cbMono)}
+.cbReview .picked b{background:var(--lime)}
+.cbScores{display:flex;gap:1.1em;padding:.76em 0 0;font-size:.86em}
+.cbScores span{flex:1}
+.cbScores i{display:block;height:.28em;margin-top:.5em;border-radius:2px;background:linear-gradient(to right,#151617 var(--points),#e6e7e8 var(--points))}
+.cbTiles{display:flex;gap:.48em;text-align:center}
+.cbTiles>span{flex:1;display:flex;flex-direction:column;align-items:center;gap:.4em;min-width:0;font-size:.88em}
+.cbTiles :is(img,.cbStill,.cbMissing){width:100%;height:7em;border-radius:.58em;object-fit:cover;background-color:#f8f8f8;border:1px solid #0001}
+.cbStill{display:block;background-repeat:no-repeat;background-size:1000% auto}
+.cbTiles .cbMissing{display:grid;place-items:center;border:1px dashed #aaa;color:#7b7d80}
+.cbMissing svg{width:1.8em}
+.cbModels{display:flex;flex-direction:column;justify-content:space-between}
+.cbModels>span{display:grid;grid-template-columns:55% repeat(3,1fr);justify-items:center;align-items:center;font-size:.91em}
+.cbModels b{font-weight:500;color:#75777c}
+.cbModels>span>i{width:1.25em;height:1.25em;border:1px solid var(--cbHair);border-radius:50%}
+.cbModels>span>span:first-child{display:flex;align-items:center;gap:.8em;justify-self:start;white-space:nowrap}
+.cbModels .cbStill{width:1.8em;height:2.12em;border-radius:.35em}
+
+/* between two screens (ScreenLinks.tsx moves .cbHop: 0,0 is where the feet are) */
+.cbHops{position:absolute;z-index:30;left:50%;top:0;width:calc(var(--u)*1440);height:0;margin-left:calc(var(--u)*-720);pointer-events:none}
+.cbHop{position:absolute;left:0;top:0;width:0;height:0;opacity:.002;will-change:transform}   /* (drawn beforehand: shown for the first time in mid-air, a picture is blank for a moment) */
+.cbHop.on{opacity:1}
+.cbHopBody{position:absolute;left:0;bottom:0;height:calc(var(--u)*var(--h));translate:-50% 0;transform-origin:50% 100%}
+.cbHopCut{display:block;height:100%;transform-origin:50% 100%}
+.cbHopCut img{height:100%;width:auto;max-width:none}
+/* as they were on the canvas; they turn round on the way */
+.cbHopWas{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;translate:-50% 0;visibility:hidden}
+@media(prefers-reduced-motion:reduce){.cbPin *{transition:none}}

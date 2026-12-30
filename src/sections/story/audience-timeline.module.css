@@ -29,51 +29,51 @@
   width: 100%;
   height: auto;
   filter: contrast(1.055);
-  mix-blend-mode: multiply;
   pointer-events: none;
 }
 .audience button { touch-action: manipulation }
-.stories { display: grid; margin-top: 4cqw }
+.stories { display: grid; margin-top: 2.6cqw }
 /* The strip lies under the scene. */
-.scroll { margin-top: 4.4cqw }
+.scroll { margin-top: 2.4cqw }
 .scene { grid-area: 1 / 1; min-width: 0 }
 .scene[aria-hidden="true"] { visibility: hidden; pointer-events: none }
-/* The headlines lie on one another at the head, so the tallest one keeps the height. */
-.titles { display: grid }
-.titles h2[aria-hidden="true"] { visibility: hidden }
-.audience .titles h2 {
-  grid-area: 1 / 1;
-  display: grid;
-  place-items: center;
-  min-height: 2.13em;
-  width: min(86%, 17.8em);
-  margin: 0 auto;
-  font-size: min(4.735cqw, 72px);
-  font-weight: 595;
-  letter-spacing: -.058em;
-  line-height: 1.065;
+/* The headline is set as the one over the templates (:is(.stWho,.stTpl) h2 in story.css): change them together. */
+.audience .title {
+  margin: 0;
+  font-size: clamp(34px, min(4.1vw, 7.4svh), 72px);
+  font-weight: 565;
+  letter-spacing: -.068em;
+  line-height: 1.06;
   text-align: center;
   text-wrap: balance;
 }
+/* The person on the left, what they say and what 2mv answers on the right (Yiru, 2026-12-29).
+   Type: one size, --say, for every word in both bubbles, the same in all seven scenes (Yiru: "字体大小保持一致").
+   Each bubble is one paragraph ("保持一段"): who speaks in the softer tone, then the words, with no break between.
+   The rows have a fixed height and the bubbles meet at the gap, so it stays where it is from one scene to the next. */
 .stage {
+  --say: 2.3cqw;
   display: grid;
-  grid-template-columns: 29% 41% 30%;
-  align-items: center;
+  grid-template-columns: 47% 53%;
+  grid-template-rows: 12cqw 18.4cqw;
+  row-gap: 2.2cqw;
+  align-content: center;
+  min-height: 33.5cqw;
   position: relative;
 }
-.scene figure { isolation: isolate }
-.scene figure img { width: 113%; margin-left: -7%; object-fit: contain }
+.scene figure { isolation: isolate; grid-area: 1 / 1 / 3 / 2; align-self: center }
+.scene figure img { width: 104%; margin-left: -5%; object-fit: contain }
 .bubble {
   position: relative;
   z-index: 1;
   isolation: isolate;
   background: var(--fill);
-  border-radius: 2.1cqw;
-  padding: 2.335cqw;
-  align-self: start;
+  border-radius: 2.3cqw;
+  padding: 2.2cqw 2.6cqw 2.4cqw;
 }
-.pain { --fill: #f0f1f2; margin-top: 3% }
-.reply { --fill: var(--lime); align-self: end; margin-bottom: 4% }
+.pain { --fill: #f0f1f2; --soft: #85878b; grid-area: 1 / 2; align-self: end }
+.bubble span { color: var(--soft) }
+.reply { --fill: var(--lime); --soft: color-mix(in srgb, var(--audience-ink) 64%, var(--lime)); grid-area: 2 / 2; align-self: start; margin-left: 8% }
 .bubble::after {
   content: "";
   position: absolute;
@@ -85,16 +85,8 @@
   background: radial-gradient(ellipse 58% 90% at 100% 0, transparent 96%, var(--fill) 98%);
   clip-path: polygon(0 0, 52% 0, 100% 100%, 70% 98%, 42% 89%, 0 66%);
 }
-.reply::after { right: auto; left: -1cqw; transform: scaleX(-1) }
-.bubble h3 { font-size: max(14px, 1.285cqw); font-weight: 700; line-height: 1.25; letter-spacing: -.035em }
-.bubble p {
-  font-size: max(16px, 1.775cqw);
-  line-height: 1.34;
-  letter-spacing: -.03em;
-  font-weight: 540;
-  margin-top: .97cqw;
-  text-wrap: pretty;
-}
+.pain::after { right: auto; left: -1cqw; transform: scaleX(-1) }
+.bubble p { font-size: var(--say); font-weight: 580; line-height: 1.2; letter-spacing: -.048em; word-spacing: .08em; text-wrap: pretty }
 .timeline { position: relative; user-select: none; --gap: 4px; --unit: calc((100% + var(--gap)) / var(--count)) }
 .ruler { height: max(20px, 1.62cqw); position: relative; cursor: ew-resize; touch-action: none }
 .ruler::before {
@@ -126,22 +118,35 @@
   font-weight: 590;
   white-space: nowrap;
 }
-.clip img { height: 5.84cqw; object-fit: contain; margin-top: .4cqw }
+.clip img { height: 5.84cqw; object-fit: contain; margin-top: .4cqw; mix-blend-mode: multiply }
 @media (hover:hover) {
   .clip:hover { background: #eaebec }
 }
 .clip[aria-selected="true"] { box-shadow: inset 0 0 0 2px var(--audience-ink); background: white }
+/* The line is the right edge of a box as wide as a clip. So the way to another clip is a number of its own widths and
+   gaps, which a transform can say: nothing is laid out on the way. */
 .playhead {
   position: absolute;
   z-index: 2;
-  left: calc(var(--unit) * var(--index));
+  right: 100%;
   top: 0;
   bottom: -5px;
+  width: calc(var(--unit) - var(--gap));
+  transform: translateX(calc(var(--index) * (100% + var(--gap)) + 1px));
+  pointer-events: none;
+  transition: transform .25s cubic-bezier(.2,.77,.24,1);
+}
+/* It comes to rest on a whole pixel of the screen, or the line would be soft. */
+@supports (width: round(1px, 1px)) {
+  .playhead { --px: 1px; transform: translateX(calc(round(var(--index) * (100% + var(--gap)), var(--px)) + 1px)) }
+  @media (min-resolution: 2dppx) { .playhead { --px: .5px } }
+}
+.playhead::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
   width: 2px;
   background: #f65324;
-  transform: translateX(-1px);
-  pointer-events: none;
-  transition: left .25s cubic-bezier(.2,.77,.24,1);
 }
 .playhead::before {
   content: "";
@@ -149,8 +154,8 @@
   width: 14px;
   height: 14px;
   top: -5px;
-  left: -6px;
-  background: inherit;
+  right: -6px;
+  background: #f65324;
   clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
   pointer-events: auto;
   cursor: ew-resize;
@@ -159,9 +164,9 @@
 .timeline[data-scrubbing="true"] .playhead { transition: none }
 .timeline[data-scrubbing="true"] * { cursor: ew-resize }
 @media (prefers-reduced-motion: no-preference) {
-  .scene[aria-hidden="false"] figure, .titles h2[aria-hidden="false"] { animation: fade .22s ease-out }
-  .scene[aria-hidden="false"] .bubble { animation: appear .27s cubic-bezier(.24,.84,.19,1.08) backwards; transform-origin: bottom right }
-  .scene[aria-hidden="false"] .reply { animation-delay: .055s; transform-origin: bottom left }
+  .scene[aria-hidden="false"] figure { animation: fade .22s ease-out }
+  .scene[aria-hidden="false"] .bubble { animation: appear .27s cubic-bezier(.24,.84,.19,1.08) backwards; transform-origin: bottom left }
+  .scene[aria-hidden="false"] .reply { animation-delay: .055s; transform-origin: bottom right }
   @keyframes fade { from { opacity: .25; transform: translateY(3px) } }
   @keyframes appear { from { opacity: .2; transform: translateY(5px) scale(.96) } }
 }
@@ -175,16 +180,14 @@
   .scene[data-group="growth"] figure img { transform: scale(.86) }
 }
 @container (max-width: 955px) {
-  .bubble { padding: 2.1cqw }
+  .bubble { padding: 2.1cqw 2.4cqw }
   .clip { padding: 7px 6px 4px }
   .clip img { margin-top: 4px; height: 54px }
 }
 @container (max-width: 847px) {
-  .audience .titles h2 { font-size: 5.4cqw; width: 95% }
-  .stories { margin-top: 4.8cqw }
-  .stage { grid-template-columns: 31% 38% 31% }
-  .bubble { padding: 16px; border-radius: 20px }
-  .bubble p { margin-top: 8px }
+  .stories { margin-top: 4cqw }
+  .stage { grid-template: auto auto / 43% 57% }
+  .bubble { padding: 16px 20px 18px; border-radius: 20px }
   .bubble::after { width: 30px; height: 30px }
   .scroll {
     overflow-x: auto;
@@ -202,14 +205,16 @@
   .scene { grid-area: 1 / 1 / 4 / 2; display: grid; grid-template-rows: subgrid }
   .stories { margin-top: 22px }
   .scroll { margin-top: 14px }
-  .audience .titles h2 { font-size: clamp(26px, 7.55vw, 40px); width: 100% }
-  .stage { display: contents }
+  .stage { --say: 17px; display: contents }
+  .bubble.pain, .bubble.reply, .scene figure { grid-column: 1 }
+  .bubble.pain { grid-row: 1 }
+  .scene figure { grid-row: 2 }
+  .bubble.reply { grid-row: 3 }
   .bubble.pain, .bubble.reply { width: min(91%, 410px); margin: 0; padding: 14px 18px; border-radius: 20px }
   .bubble.pain { align-self: end }
   .bubble.reply { justify-self: end; align-self: start }
-  .bubble p { font-size: 16px; margin-top: 6px }
-  .bubble::after { left: 25%; bottom: -10px; rotate: 90deg }
-  .reply::after { left: auto; right: 22%; top: -10px; rotate: -90deg; transform: none }
+  .bubble::after { left: 25%; bottom: -10px; rotate: 90deg; transform: none }
+  .reply::after { left: auto; right: 22%; top: -10px; rotate: -90deg }
   .scene figure { width: min(76vw, 36svh, 325px); justify-self: center; margin-block: 10px }
   .scene figure img { width: 100%; margin: 0 }
   .timeline { min-width: 781px }
@@ -229,6 +234,6 @@
   .stories { margin-top: 16px }
   .scroll { margin-top: 8px }
   .bubble.pain, .bubble.reply { padding: 12px 16px }
-  .bubble p { font-size: 15px }
+  .stage { --say: 16px }
   .scene figure { width: min(75vw, 32svh, 270px); margin-block: 8px }
 }

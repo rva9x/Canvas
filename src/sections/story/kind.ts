@@ -1,137 +1,123 @@
-/* What is promoted: a product, an app or a person. It is the switch for the whole tour (Yiru: no paper clip and no
-   silver things any more; the visitor chooses one of the three, and everything in the five rooms is about that one.
-   Product: the headphones jump on to the table, the research wall scrolls headphone videos, a transition is filmed with
-   them, and the edit that comes out is theirs. A person: then it is the person).
-   It is chosen at the meeting table, where the three stand and go round (TablePick.tsx). The switch she first asked
-   for, outside the room, she crossed out again: KindSwitch.tsx, only by the address ?switch=1.
-   One value for the page, kept here: who reads it (the table, the traveller, the four rooms, the switch) is told when
-   it changes, and it is also on <html data-kind> for the styles.
-   The three sets are the pictures made for the product's own three cards (the headphones, the phone that shows the
-   crew, the blue bird that wears the headphones) and what was made from them for the rooms: public/media/kind.
-   Local preview only, like the story itself (KIND_ON). */
+/* Lime assets share a Kind across the table, research roll, storyboard, filming and final edit.
+   Keep the existing IDs and switch behaviour. Research previews are local excerpts of the credited posts. */
 import { useSyncExternalStore } from 'react';
 import { M } from '../../media';
-import { initialFinish } from '../tour/finish';
 
 export type Kind = 'product' | 'app' | 'person';
 export const KINDS: Kind[] = ['product', 'app', 'person'];
 
-const asked = new URLSearchParams(location.search).get('who');
-/** The rooms show what is promoted (and no duck): the local preview, with the rooms it was made for. */
-export const KIND_ROOMS: boolean = import.meta.env.DEV && initialFinish === 'canyon';
-/** …and it can be chosen: the three on the table. ?who=0 leaves them out (then it is the product). */
-export const KIND_ON: boolean = KIND_ROOMS && asked !== '0' && asked !== 'off';
+/** The rooms show what is promoted (and no duck): only in the local preview. */
+export const KIND_ROOMS: boolean = import.meta.env.DEV;
 
-const K = M + 'kind/';
-/** A post on the research wall: its picture (9:16), who posted it, the caption, its tags, its views. */
-export type Post = { img: string; by: string; says: string; tags: string; views: number };
+const K = M + 'kind/lime/';
+/** Engagement is a snapshot of the original post. A dash means no count was shown. */
+export type Post = {
+  img: string; src: string; original: string; by: string; says: string; tags: string;
+  stats: [likes: string, comments: string, shares: string];
+};
 export type KindSet = {
   id: Kind;
-  /** its one word: under the lamp, in the sheet and on the switch */
+  /** its category: beside the picture on the table and on the Dock */
   name: string;
-  /** in a sentence: "the headphones" */
+  /** in a sentence: "the milky essence" */
   thing: string;
   /** what the sheet's field asks for: "paste your … link" */
   link: string;
   /** the thing itself, cut out, in a square picture; it stands 86% down its picture and fills it as the engine's
       traveller does, so it can take the traveller's place as it is */
   obj: string;
-  /** the same, small and cut close, for the switch */
+  /** the same, small and cut close, for the Dock (KindDock.tsx) */
   thumb: string;
   /** three looks of it, same size and place, for the transition that is filmed: the last one is `obj` */
   looks: [string, string, string];
   /** the finished cut on the edit room's screen: 5.8 s, three takes that begin at frames 0, 47 and 86 of 30 a second
-      (the engine's marks), its first picture, and a sheet of ten stills for the strip (3 + 2 + 5, each 144 x 256) */
+      (paperclip-cut.css divides the strip there), its first picture, and a sheet of ten stills for the strip (3 + 2 + 5, each 144 x 256) */
   film: { src: string; poster: string; strip: string; says: string; file: string };
   /** the storyboard in the script room: five pencil panels, one to a line */
   board: { img: string; says: string }[];
   /** the first take, which is struck out, and the five lines that are written instead */
   first: string;
   lines: [string, string, string, string, string];
-  /** fourteen posts for the research wall; the first three are the ones that get picked */
+  /** ten excerpts for the research wall; the first three are the ones that get picked */
   wall: Post[];
 };
 
-const post = (kind: Kind, rows: [by: string, says: string, tags: string, views: number][]): Post[] =>
-  rows.map(([by, says, tags, views], i) => ({ img: `${K}${kind}-wall-${String(i).padStart(2, '0')}.webp`, by, says, tags, views }));
+type Source = [author: string, id: string, start: number, caption: string, tags: string, stats: Post['stats']];
+const posts = (rows: Source[]): Post[] => rows.map(([by, id, start, says, tags, stats]) => {
+  // Local-only TikTok excerpts stay outside public so Vite never copies them to the production build.
+  const file = `${import.meta.env.BASE_URL}research-local/${id}-${Math.round(start * 100)}`;
+  return {
+    by, says, tags, stats, img: file + '.jpg', src: file + '.mp4',
+    original: `https://www.tiktok.com/@${by}/video/${id}`
+  };
+});
+const assetName: Record<Kind, string> = { product: 'milk', app: 'app', person: 'person' };
 const set = (id: Kind, rest: Omit<KindSet, 'id' | 'obj' | 'thumb' | 'looks' | 'film' | 'board'> & { film: { says: string; file: string }; board: string[] }): KindSet => ({
   ...rest,
   id,
-  obj: `${K}${id}-obj.webp`,
-  thumb: `${K}${id}-thumb.webp`,
-  looks: [`${K}${id}-obj-1.webp`, `${K}${id}-obj-2.webp`, `${K}${id}-obj.webp`],
-  film: { src: `${K}${id}-film.mp4`, poster: `${K}${id}-film-poster.webp`, strip: `${K}${id}-film-strip.webp`, ...rest.film },
-  board: rest.board.map((says, i) => ({ img: `${K}${id}-board-${i}.webp`, says }))
+  obj: `${K}${assetName[id]}-obj.webp`,
+  thumb: `${K}${assetName[id]}-thumb.webp`,
+  looks: [`${K}${assetName[id]}-obj-1.webp`, `${K}${assetName[id]}-obj-2.webp`, `${K}${assetName[id]}-obj.webp`],
+  film: { src: `${K}${assetName[id]}-film.mp4`, poster: `${K}${assetName[id]}-film-poster.webp`, strip: `${K}${assetName[id]}-film-strip.webp`, ...rest.film },
+  board: rest.board.map((says, i) => ({ img: `${K}${assetName[id]}-board-${i}.webp`, says }))
 });
 
 export const SETS: Record<Kind, KindSet> = {
   product: set('product', {
-    name: 'Product', thing: 'the headphones', link: 'product',
-    film: { says: 'The headphones change colour on the beat: white, then orange, then lime.', file: 'headphones.mp4' },
-    board: ['The white pair, close.', 'Push in on the cushion.', 'On the beat they turn orange.', 'On the next beat, lime.', 'Pull back: the glass star.'],
-    first: 'Here are our headphones.',
-    lines: ['“Sound on. World off.”', 'Start on the white pair.', 'Swap colour on the beat.', 'Hold on the lime cushion.', 'Land on the glass star.'],
-    wall: post('product', [
-      ['volt.audio', 'new colour just dropped', '#headphones #drop', 12400000],
-      ['ember.sound', 'wait for the orange', '#transition', 8700000],
-      ['quiet.club', 'noise off in 3, 2, 1', '#asmr', 5300000],
-      ['studio.daily', 'one take, no cuts', '#productfilm', 4100000],
-      ['beat.passer', 'pass the beat', '#transition', 3600000],
-      ['slow.sunday', 'morning mix, coffee first', '#coffeetok', 3200000],
-      ['macro.daily', 'closer. no, closer.', '#macro', 2700000],
-      ['neck.wear', 'how do you carry yours?', '#everydaycarry', 2100000],
-      ['rim.light', 'backlight makes it', '#bts', 1800000],
-      ['tiny.details', 'that star though', '#design', 1400000],
-      ['white.noise', 'the quiet one', '#minimal', 1200000],
-      ['two.takes', 'share one, keep one', '#duet', 960000],
-      ['ar.tryon', 'try before you buy', '#ar', 880000],
-      ['eyes.closed', 'first listen', '#reaction', 760000]
+    name: 'Physical Product', thing: 'the milky essence', link: 'physical product',
+    film: { says: 'A drop of milky essence falls from an upturned bottle. A small splash sends ripples around the upright bottle.', file: 'glazing-milk.mp4' },
+    board: ['Tilt the open bottle.', 'A drop clings to the opening.', 'A crown of milk rises.', 'Ripples spread around the base.', 'Hold on the full bottle.'],
+    first: 'Here’s my milky essence.',
+    lines: ['“One drop.”', 'Follow it down from the bottle.', '“One ripple.”', 'Pull back to reveal the bottle.', '“A milky finish.”'],
+    wall: posts([
+      ['sabriena_abrre', '7472494805667302686', 30.55, 'Glazing milk, first try', '#skincare', ['3296', '41', '23']],
+      ['liahyoo', '7577426056827751711', 10.8, 'A drop on the hand', '#texture', ['341', '12', '9']],
+      ['zhilabeauty', '7660474207964237078', 53.1, 'Two milky toners', '#skinprep', ['13.4K', '70', '251']],
+      ['anewlife_kamila', '7716173981946023207', 10.65, 'Toner before makeup', '#milkytoner', ['5', '1', '1']],
+      ['liahyoo', '7577426056827751711', 35.65, 'Pressing in the milk', '#routine', ['341', '12', '9']],
+      ['zhilabeauty', '7660474207964237078', 65.65, 'From toner to essence', '#essence', ['13.4K', '70', '251']],
+      ['sabriena_abrre', '7472494805667302686', 10.95, 'A quick texture check', '#firstlook', ['3296', '41', '23']],
+      ['liahyoo', '7577426056827751711', 3.6, 'A toner lineup', '#review', ['341', '12', '9']],
+      ['zhilabeauty', '7660474207964237078', 85.6, 'Under the eyes', '#skincare', ['13.4K', '70', '251']],
+      ['liahyoo', '7577426056827751711', 45.35, 'The finish up close', '#glow', ['341', '12', '9']],
     ])
   }),
   app: set('app', {
-    name: 'App', thing: 'the app', link: 'app',
-    film: { says: 'A hand holds the phone at its sign-in screen, the crew says hello on the screen, and the app is back in the hand.', file: 'hello-app.mp4' },
-    board: ['A phone in the hand: sign in.', 'Push in on the screen.', 'On the beat, into the app.', 'The crew says hello.', 'Pull back: the app in the hand.'],
+    name: 'Digital Product', thing: 'the home screen', link: 'digital product',
+    film: { says: 'Nine app icons lift in sequence. A face with lime eyes pops out of the center, then the icons whirl back into place.', file: 'home-screen.mp4' },
+    board: ['A tilted home screen.', 'The icons lift in a wave.', 'Zoom in on the lime eyes.', 'The grid spins apart.', 'Nine icons settle into place.'],
     first: 'Here’s our app.',
-    lines: ['“One tap. Six minds.”', 'Start on the sign-in.', 'Dive into the screen.', 'Let the crew say hello.', 'Land on the app in hand.'],
-    wall: post('app', [
-      ['hello.2mv', 'six tiny teammates', '#app #launch', 12400000],
-      ['onetap.daily', 'one tap. that’s the tutorial.', '#onboarding', 8700000],
-      ['screen.rec', 'wait for the wave', '#screenrecording', 5300000],
-      ['forma.app', 'scroll until it spins', '#ui', 4100000],
-      ['soleil.trips', 'book it from the beach', '#travelapp', 3600000],
-      ['cursor.club', 'click the umbrella', '#web', 3200000],
-      ['cabin.stay', 'same trip, two screens', '#responsive', 2700000],
-      ['done.list', 'the most satisfying tap', '#productivity', 2100000],
-      ['glass.icons', 'icons you want to touch', '#3d', 1800000],
-      ['signin.flow', 'two buttons. done.', '#ux', 1400000],
-      ['top.down', 'the view sells the trip', '#travel', 1200000],
-      ['canvas.cut', 'plan it shot by shot', '#workflow', 960000],
-      ['macro.daily', 'screen time, literally', '#macro', 880000],
-      ['desk.setup', 'it starts with a ping', '#desksetup', 760000]
+    lines: ['“See that face?”', 'Start on the home screen.', 'Pop the center icon out.', 'Spin the others around it.', 'Snap back to the grid.'],
+    wall: posts([
+      ['iscreen_widget', '7555419170360397087', 0, 'A custom Control Center', '#iOS', ['11K', '128', '389']],
+      ['livcharetteisagamer', '7652053506693664030', 0.4, 'An iPhone shortcut', '#productivity', ['2006', '29', '76']],
+      ['yorrriiick', '7596751886204620065', 1.45, 'Free apps to try', '#apps', ['2987', '31', '91']],
+      ['_chrisasante', '7671270715185745159', 16.6, 'Picture in picture', '#Mac', ['3260', '23', '81']],
+      ['stephencirstea', '7330982979965029665', 32.5, 'Two screens, two wallpapers', '#iPhone', ['758', '17', '107']],
+      ['alliekmiller', '7580808236132011277', 0.5, 'Building an app in minutes', '#nocode', ['43', '2', '3']],
+      ['iscanner_app', '7622789338081807624', 12.5, 'Scan a document on the go', '#scanner', ['4', '0', '–']],
+      ['stephencirstea', '7330982979965029665', 11.6, 'Choosing a lock screen', '#wallpaper', ['758', '17', '107']],
+      ['_chrisasante', '7671270715185745159', 0, 'A Mac shortcut worth knowing', '#techtips', ['3260', '23', '81']],
+      ['iscreen_widget', '7555419170360397087', 12.1, 'Making a custom layout', '#widgets', ['11K', '128', '389']],
     ])
   }),
   person: set('person', {
-    name: 'Person', thing: 'Blue', link: 'profile',
-    film: { says: 'Blue, the bird in headphones, from three sides: from below, from the side, then a selfie from above.', file: 'meet-blue.mp4' },
-    board: ['Blue from below, chin up.', 'Push in on the visor.', 'On the beat, the side.', 'Hold for the wink.', 'On the beat, the selfie.'],
-    first: 'Here’s Blue.',
-    lines: ['“Meet the toughest critic.”', 'Start low. Chin up.', 'Cut to the side on the beat.', 'Wait for the wink.', 'Land on the selfie.'],
-    wall: post('person', [
-      ['blue.reviews', 'meet the toughest critic', '#creator', 12400000],
-      ['chin.up', 'low angle, big energy', '#pov', 8700000],
-      ['one.wink', 'wait for the wink', '#fyp', 5300000],
-      ['blue.reviews', 'first listen, honest take', '#review', 4100000],
-      ['side.profile', 'the thinking pose', '#grwm', 3600000],
-      ['selfie.cam', '0.5x or nothing', '#selfie', 3200000],
-      ['slow.sunday', 'sip, then talk', '#dayinmylife', 2700000],
-      ['maya.frames', 'wait for the pull back', '#reveal', 2100000],
-      ['blue.reviews', 'orange is a mood', '#ootd', 1800000],
-      ['cap.days', 'no script today', '#vlog', 1400000],
-      ['onset.diaries', 'take 4. nobody was ready.', '#bts', 1200000],
-      ['blue.reviews', 'the white pair? clean.', '#unboxing', 960000],
-      ['rim.light', 'backlit and honest', '#storytime', 880000],
-      ['slowmornings', 'do not disturb', '#sundayreset', 760000]
+    name: 'Personal Branding', thing: 'the creator', link: 'profile',
+    film: { says: 'The creator turns, slides her silver shades up, then lowers them for one last side-eye at the camera.', file: 'one-photo.mp4' },
+    board: ['Chin up, shades low.', 'A sideways glance.', 'Shades cover her eyes.', 'The glasses slide down.', 'One last look.'],
+    first: 'Here’s the creator.',
+    lines: ['“No photos.”', 'Catch the side-eye.', 'Slide the shades up.', 'Cut wide as they drop.', 'Hold for one photo.'],
+    wall: posts([
+      ['personalbrandaccelerator', '7498757059203075359', 3.5, 'How a creator found her format', '#creators', ['129', '7', '9']],
+      ['jun_yuh', '7699559930596019469', 0.38, 'One shot, four setups', '#filming', ['2825', '62', '236']],
+      ['askvinh', '7562885206701608212', 0, 'Speaking to the camera', '#creator', ['2530', '32', '145']],
+      ['kimjayde0', '7594137163445456146', 0.4, 'Finding your niche', '#branding', ['93', '4', '2']],
+      ['lecreativecontent', '7613339763554209032', 20.8, 'A link inside a video', '#editing', ['63', '2', '36']],
+      ['nikki.neisler', '7591743526333877559', 1.2, 'Making things for yourself', '#creative', ['104', '2', '–']],
+      ['askvinh', '7562885206701608212', 49, 'Sharing what you know', '#storytelling', ['2530', '32', '145']],
+      ['kimjayde0', '7594137163445456146', 18, 'From talks to collaborations', '#personalbrand', ['93', '4', '2']],
+      ['personalbrandaccelerator', '7498757059203075359', 68.5, 'A series viewers remember', '#content', ['129', '7', '9']],
+      ['lecreativecontent', '7613339763554209032', 0.35, 'Connecting a series', '#creatortips', ['63', '2', '36']],
     ])
   })
 };
@@ -139,40 +125,46 @@ export const SETS: Record<Kind, KindSet> = {
 /** The research wall's thirty places, by the room's own order (ResearchRoom.tsx): twenty stills that pass, then the ten
     that can be ticked, by the clip they stand for. The three the crew ticks (clips 2, 10, 11) are the set's first three. */
 const REEL: [clip: number, post: number][] = [[2, 0], [10, 1], [11, 2], [8, 3], [9, 4], [3, 5], [12, 6], [5, 7], [7, 8], [13, 9]];
-const PASS = [10, 11, 12, 13, 3, 5, 7, 9, 4, 6, 8, 10, 12, 11, 13, 4, 6, 3, 9, 7];
+// Each pass cues another moment, so scrolling never repeats identical adjacent covers.
+const PASS = [0, 2, 4, 3, 1, 7, 9, 5, 6, 8, 1, 3, 0, 4, 2, 6, 8, 7, 9, 5];
 export const wallOf = (s: KindSet): { passing: Post[]; reel: Record<number, Post> } => ({
-  passing: PASS.map(i => s.wall[i]),
+  passing: PASS.map((i, slot) => ({ ...s.wall[i], img: s.wall[i].img.replace('.jpg', slot < 10 ? '-b.webp' : '-c.webp') })),
   reel: Object.fromEntries(REEL.map(([clip, i]) => [clip, s.wall[i]]))
 });
 
 /* ---- the one value ---- */
 /* until the visitor chooses, it is any of the three (so that what is taken unasked is not always the same) */
-let now: Kind = KIND_ON ? KINDS[Math.floor(Math.random() * 3)] : 'product', own = false;
+let now: Kind = KIND_ROOMS ? KINDS[Math.floor(Math.random() * 3)] : 'product', own = false;
+/* what the rooms after the table show. The table shows the three in turn, every second another one, and forty clips and pictures would be exchanged
+   each time in rooms that nobody sees: they follow once somebody has chosen, or the table rests (roomsFollow) */
+let shown = now;
 const heard = new Set<() => void>();
-const show = () => { if (KIND_ROOMS) document.documentElement.dataset.kind = now; };
-show();
 
 export const kindNow = (): Kind => now;
+/** the same as the rooms after the table have it */
+export const kindShown = (): Kind => shown;
 /** the visitor has chosen it (or has gone on, and it was chosen for them): it no longer changes by itself */
 export const kindOwn = (): boolean => own;
 /** Changes what is promoted. by 'visitor': it is theirs from now on. 'table': the table is still showing the three in turn.
-    Also tells the page when it is another one: a '2mv-kind' event on the document, with { kind, by }. (Not when it
-    only becomes the visitor's own: the rooms would start over for nothing.) */
+    Also tells the page when the rooms have another one: a '2mv-kind' event on the document. (Not when it only becomes the
+    visitor's own: the rooms would start over for nothing.) */
 export function setKind(kind: Kind, by: 'visitor' | 'table' = 'visitor') {
-  const was = now, mine = own;
+  const was = now, mine = own, before = shown;
   now = kind;
-  if (by === 'visitor') own = true;
-  if (was === now && mine === own) return;
-  show();
+  if (by === 'visitor') { own = true; shown = now; }
+  if (was === now && mine === own && before === shown) return;
   heard.forEach(tell => tell());
-  if (was !== now) document.dispatchEvent(new CustomEvent('2mv-kind', { detail: { kind, by } }));
+  if (before !== shown) document.dispatchEvent(new CustomEvent('2mv-kind'));
 }
+/** the rooms take what the table shows now */
+export const roomsFollow = () => { if (shown === now) return; shown = now; heard.forEach(tell => tell()); document.dispatchEvent(new CustomEvent('2mv-kind')); };
 /** what was shown in turn is kept: the visitor went on without choosing */
 export const keepKind = () => setKind(now);
 export const onKind = (tell: () => void) => { heard.add(tell); return () => { heard.delete(tell); }; };
 export const useKind = (): Kind => useSyncExternalStore(onKind, kindNow);
 export const useKindOwn = (): boolean => useSyncExternalStore(onKind, kindOwn);
-export const useKindSet = (): KindSet => SETS[useKind()];
+/** for the rooms after the table, and the cut that leaves them */
+export const useKindSet = (): KindSet => SETS[useSyncExternalStore(onKind, kindShown)];
 
 /** Which room the tour shows (0 to 4), as the engine says it on the pin; -1 before it has. */
 export const roomNow = (): number => { const s = document.querySelector<HTMLElement>('#tour .tourpin')?.dataset.scene; return s === undefined ? -1 : +s; };

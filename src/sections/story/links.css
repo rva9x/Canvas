@@ -1,0 +1,12 @@
+/* While a link has hold of a screen (ScreenLinks.tsx). */
+/* the templates wait: the next card does not come by itself meanwhile */
+.stTpl.linked .stTplWait circle{animation-play-state:paused!important}
+/* the bird goes down behind the cards, and there is only one of him */
+.stTpl.alone .stTplTrack{z-index:3}
+/* what fades or moves in every frame of the way has a layer of its own as long as that lasts, and is not painted again each time */
+.journey .stMeet .cbPin.open .rtLine,.stTpl.linked>*,.stTpl.linked .stTplHead>*{will-change:transform,opacity}
+/* the figures on their way from the card to ours: over our own, which are hidden meanwhile, sign by sign. The card has none until they are back.
+   (contain: when a sign changes, only that figure is laid out) */
+.stCount{position:absolute;left:0;top:0;contain:size layout style;visibility:visible;letter-spacing:0;font-kerning:none;transform-origin:0 0}
+.stCount i{position:absolute;left:0;top:0;font-style:normal}
+.stTpl.counts .pnStats dd{visibility:hidden}

@@ -20,7 +20,7 @@ const metricNote = (ids: number[]): string => (ids.some(id => originalCount(id).
 
 function TemplateCard({ id, post }: { id: number; post?: Post }) {
   /* every clip in `comparison` has its row in the library */
-  const [, title] = templateLibrary.find(t => t[0] === id)!;
+  const title = post?.says ?? templateLibrary.find(t => t[0] === id)![1];
   const { value, demo } = originalCount(id);
   return (
     <div className="pickCover">
@@ -28,13 +28,13 @@ function TemplateCard({ id, post }: { id: number; post?: Post }) {
         type="button"
         className="pickPreview"
         data-preview-id={id}
-        aria-label={`Play ${title}, ${value} ${demo ? 'sample' : 'original'} views`}
+        aria-label={post ? `Play ${title} by @${post.by}` : `Play ${title}, ${value} ${demo ? 'sample' : 'original'} views`}
         aria-haspopup="dialog"
       >
-        <ResearchPost poster={'cover' + id} id={id} post={post} preview />
+        <ResearchPost poster={'cover' + id} post={post} />
         <span className="pickCount">
           <Play />
-          {value}
+          {post ? 'TikTok' : value}
         </span>
       </button>
       <button type="button" className="pickUse" data-template-id={id} aria-label={'Use this template · ' + title}>
@@ -49,8 +49,8 @@ export default function TemplatePicks() {
   return (
     <div className="shortList" role="group" aria-labelledby="pickHeading" inert>
       <div className="shortHeader">
-        <b id="pickHeading">Viral templates</b>
-        <small>{metricNote(ids)}</small>
+        <b id="pickHeading">{wall ? 'Selected references' : 'Viral templates'}</b>
+        <small>{wall ? 'TikTok clips' : metricNote(ids)}</small>
       </div>
       <div className="threePicks">
         {ids.map(id => (

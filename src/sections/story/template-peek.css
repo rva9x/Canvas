@@ -1,0 +1,10 @@
+/* The bird that looks out over the card at the front (TemplateRow.tsx), above its button. The place, the size and how much of
+   it shows are measured from Yiru's picture. In the card's own pixels (240 wide); --p is one of them.
+   A small window that ends just below the card's upper edge: ducked, the bird is below it, and stays hidden while the card
+   in front of it goes away. It is the first thing in the track, so every card lies over it. */
+.stTplPeek { --p: calc(var(--tplH) / var(--tplT)); position: absolute; z-index: 0; left: calc(50% + var(--p) * 45); bottom: calc(100% - var(--p) * 22); width: calc(var(--p) * 150); height: calc(var(--p) * 110); margin-left: calc(var(--p) * -75); overflow: hidden; pointer-events: none; }
+.stTplPeek img { position: absolute; left: 50%; bottom: calc(var(--p) * -18.5); width: calc(var(--p) * 109); height: calc(var(--p) * 112); max-width: none; margin-left: calc(var(--p) * -54.5); transform: translateY(100%) rotate(-6deg); transition: transform .09s ease-in; }
+.stTpl:not(.alone) .stTplPeek[data-up=true] img { transform: none; transition: transform .56s cubic-bezier(.3, 1.55, .5, 1); }
+@media (prefers-reduced-motion:reduce) { .stTplPeek img, .stTpl:not(.alone) .stTplPeek[data-up=true] img { transition: none; } }
+/* in a low window the headline stands close over the cards: a smaller bird */
+@media (min-width: 761px) and (max-height: 700px) { .stTplPeek { --p: calc(var(--tplH) / var(--tplT) * .74); } }

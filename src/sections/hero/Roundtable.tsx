@@ -2,15 +2,14 @@
    the full table. The crew and the video wall continue into Story on scroll.
    Positions use the 1440 × 820 design frame. Angles start at the far middle. */
 import { useLayoutEffect, useRef } from 'react';
+import { pageY } from '../../engine/page';
 import type { Vars } from '../../components/parts';
 import { files, M } from '../../media';
 import { calm } from './clock';
-import { runToks, tableNow, Toks } from './toks';
-import { POST, rim, runSystem, stopOf, System } from './system';
+import { HIGH, runToks, SETTLED, tableNow, Toks, WIDE } from './toks';
+import { LOGO, POST, rim, runSystem, stopOf, System } from './system';
 import { LINES, nameOf, ORDER, Who } from './intros';
 import { back, brake, knock, smooth, track } from './timeline';
-import { ON_TABLE, RING_OPEN, runNames, TableNames } from './tablenames';
-import { Intro, INTRO, runIntro, SIDE } from './roles';
 
 /* a figure: h how tall, sink how far its feet are below the rim, dir the way the frame has it face.
    a clip: which picture. at: its angle in the frame. */
@@ -33,9 +32,6 @@ const RING: Piece[] = [
   { at: 104, who: 7, h: 158, sink: 26, dir: 1 }
 ];
 export const GO = 70, MAP = 80, CREW = 140;                          /* how much of the scroll each stretch has while the stage is held (svh; the hero is 100 more: hero-round.css) */
-/* the introduction (roles.tsx, SIDE more of the scroll): the table moves aside for it. TO: where its middle goes in the frame, and how
-   far up; SMALL: how much smaller it is there; BLOCK: where the words stand, from the frame's left, and how far under the table's middle their foot is */
-const TO = [505, -21], SMALL = .82, BLOCK = [1010, INTRO === 'says' ? 83 : 107];
 const LAP = 174, HOME = 3;                                    /* the ring repeats after LAP; HOME is in the middle in the frame */
 /* where everybody sits round the whole table, in the order a video goes through their rooms (ORDER): two at the far
    middle, two further out beside them, one before each end and two in front, well apart on the screen from one to the
@@ -46,7 +42,7 @@ const FIGS = RING.filter((p): p is Fig => !isClip(p));
    little), s: how large, sink: how far the feet are under the rim. fit: how much smaller the table is in a narrow window */
 const seat = (b: number, fit: number) => {
   const cb = Math.cos(b * Math.PI / 180), near = (1 - cb) / 2;
-  return { cb, out: 1 + (.4 + .75 * (1 - fit)) * near ** 2, s: (.64 + .2 * near) * fit ** .7, sink: cb > 0 ? 18 : 34 };
+  return { cb, out: 1 + (.4 + .75 * (1 - fit)) * near ** 2, s: (.64 + .2 * near) * fit ** .7, sink: mix(18, 34, smooth(clamp(.5 - cb * 3))) };
 };
 /* as the table turns into the loop its rim carries six dots, one for each stop of the loop (system.tsx). They share
    the rim's length out evenly at every moment: at first D0 of it apart, round P0, which puts five of them at the feet
@@ -94,6 +90,7 @@ function ClipCard({ of }: { of: Clip['clip'] }) {
 }
 
 const face = (who: number, dir: number) => who === 2 && dir === 2 ? M + 'round-decode.webp' : files['a' + who + dir];
+const ahead = (src: string) => { const pic = new Image(); pic.src = src; return pic; };
 
 export default function Roundtable() {
   const root = useRef<HTMLDivElement>(null);
@@ -105,30 +102,25 @@ export default function Roundtable() {
     const still = calm(), ac = new AbortController(), on = { signal: ac.signal }, seeds = all('rtSeed');   /* one for each piece, as they stand; then the post's */
     const parts = nodes.map((n, i) => {
       const p = RING[i];
-      return { n, p, pic: n.querySelector<HTMLImageElement>('.rtFig'), pill: n.querySelector<HTMLElement>('.rtViews'), tag: isClip(p) ? null : el.querySelector<HTMLElement>(`.rtWho[data-who="${p.who}"]`), seed: seeds[i] as HTMLElement | undefined, vis: 1, landed: -9, wide: 0, girth: 1, spot: [0, 0, 1, 0], lean: 0, leanV: 0, swing: 0, swingV: 0, dir: isClip(p) ? 0 : p.dir, hop: -9, said: 0, dim: false };
+      return { n, p, pic: n.querySelector<HTMLImageElement>('.rtFig'), pill: n.querySelector<HTMLElement>('.rtViews'), tag: isClip(p) ? null : el.querySelector<HTMLElement>(`.rtWho[data-who="${p.who}"]`), seed: seeds[i] as HTMLElement | undefined, vis: 1, landed: -9, wide: 0, girth: 1, spot: [0, 0, 1, 0], lean: 0, leanV: 0, swing: 0, swingV: 0, dir: isClip(p) ? 0 : p.dir, hop: -9, said: 0, want: null as boolean | null, v0: 0, at: [0, 0, 0], off: [0, 0, 0] };
     });
     parts.forEach(q => {                                        /* how wide somebody is for their height, whichever way they face */
       const pic = q.pic, size = () => { if (pic?.naturalHeight) q.girth = pic.naturalWidth / pic.naturalHeight; };
       pic?.addEventListener('load', size, on); size();
     });
-    const posts = el.querySelector<HTMLElement>('.rtToks')!, toks = runToks(posts);
-    const names = ON_TABLE ? runNames(el.querySelector<SVGSVGElement>('.rtNames')!) : null;
-    /* the introduction beside the table. zoom: how much smaller the stage is drawn right now; moved: how it is moved; cast: who is being
-       introduced; heads: the top of everybody's head on the stage, as last drawn */
-    const meet = runIntro(el), heads: Record<number, [number, number]> = {};
-    let zoom = 1, pinW = 1, moved = '', cast: readonly number[] = [];
-    const map = el.querySelector<HTMLElement>('.sy'), sys = map && runSystem(map), mail = el.querySelector<HTMLElement>('.rtSeed.post'), copy = hero.querySelector<HTMLElement>('.copy');
-    let ran = 0, long = 1, lineH = 0, seenAt = 0;                                    /* how far the clips have run; how long the first screen is */
+    const posts = el.querySelector<HTMLElement>('.rtToks')!, toks = runToks(posts, still ? 0 : innerWidth < 760 ? 2 : 4);
+    const sys = runSystem(el.querySelector<HTMLElement>('.sy')!), mail = el.querySelector<HTMLElement>('.rtSeed.post')!, copy = hero.querySelector<HTMLElement>('.copy');
+    let ran = 0, long = 1, lineH = 0, seenAt = 0, hurry = 0;                         /* how far the clips have run, and how much the page's scrolling hurries them on; how long the first screen is */
+    let gone = false, lineAt = NaN;                             /* gone: the crew and the wall are on the next screen, or on their way (tableNow.taken) */
     let pinH = 1, label = 48, noteH = 26, stageW = 1, winW = innerWidth, first = true, lastY = scrollY, sy = scrollY, wasRound = false;   /* the held window; what a stop's name and the map's caption take */
     let showT = 0; const opens = scrollY < 8;
     /* the introductions */
     let speaks = -1, since0 = 0, asked = -1;
-    const left = (who: number) => parts.find(q => !isClip(q.p) && q.p.who === who)?.pic!.dataset.gone === '1';   /* the bird has gone on to the next screen */
     stage.addEventListener('pointerover', e => { asked = +((e.target as Element).closest<HTMLElement>('.rtPiece[data-who]')?.dataset.who ?? -1); }, on);
     stage.addEventListener('pointerleave', () => { asked = -1; }, on);
     let id = 0, u = 1, last = performance.now(), t = 0, was = 0, seen = true;
 
-    const measure = () => { long = hero.offsetHeight; stageW = stage.offsetWidth; winW = innerWidth; u = stage.getBoundingClientRect().width / zoom / 1440; lineH = line.offsetHeight; pinH = el.offsetHeight; pinW = el.offsetWidth; if (sys) [label, noteH] = sys.sizes(); meet?.sizes(); };
+    const measure = () => { gone = false; long = hero.offsetHeight; stageW = stage.offsetWidth; winW = innerWidth; u = stage.getBoundingClientRect().width / 1440; lineH = line.offsetHeight; pinH = el.offsetHeight; [label, noteH] = sys.sizes(); };
     const ro = new ResizeObserver(measure);
     ro.observe(stage); ro.observe(hero); measure();
     /* a plate at its spot (side: which of its edges is there, 0 its middle), inside the window and on whole pixels, so that its letters stay sharp; also while it opens */
@@ -138,39 +130,62 @@ export default function Roundtable() {
     };
     const plates = new ResizeObserver(es => es.forEach(e => { const q = parts.find(q => q.tag === e.target); if (q) { q.wide = q.tag!.offsetWidth; hang(q); } }));
     parts.forEach(q => q.tag && plates.observe(q.tag));
-    const io = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; });
+    const io = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; }, { rootMargin: '-2px 0px' });   /* (at the card's screen the two only touch) */
     io.observe(el);
 
     const look = (q: (typeof parts)[number], dir: number) => {
       if (!q.pic || isClip(q.p) || q.dir === dir) return;
       q.dir = dir;
-      q.pic.src = face(q.p.who, dir);
-      if (!still) q.pic.animate([{ transform: 'scaleX(.6)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' });
+      const pic = q.pic, src = face(q.p.who, dir);
+      ahead(src).decode().catch(() => {}).then(() => {        /* read in first: the new picture is there in the very frame in which it is put up */
+        if (q.dir !== dir || ac.signal.aborted) return;
+        pic.src = src;
+        if (!still) pic.animate([{ transform: 'scaleX(.6)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' });
+      });
     };
 
-    const draw = (dt: number) => {
-      /* the window and the scroll, read once: asked again after the writes below, they make the page lay itself out again */
-      const Y = scrollY, W = winW = innerWidth, H = innerHeight;
+    /* the engine's traveller, which walks through the rooms, is not seen before the page has left this table */
+    const traveler = document.querySelector<HTMLElement>('.traveler');
+    let waits = false;
+    const hold = (Y: number) => { const on = Y < long - innerHeight * .7; if (on !== waits) traveler?.classList.toggle('atTable', waits = on); };
+    /* how large a piece is, how high it jumps and how far out of its dot it is. Coming it swings a little too far, going it just goes in; where
+       somebody turns round half way, the difference is taken back by the end of the way, so that nobody jumps */
+    const way = (q: (typeof parts)[number], want: boolean, high: number, leap: boolean) => {
+      const v = q.vis, to = want ? [back(clamp(v / .7)), Math.sin(v * Math.PI) * high, smooth(clamp(v / .6))] : [v, 0, v];
+      if (want !== q.want) { q.want = want; q.v0 = v; q.off = leap ? [0, 0, 0] : q.at.map((n, k) => n - to[k]); }
+      const left = want ? (1 - v) / (1 - q.v0 || 1) : v / (q.v0 || 1);
+      return q.at = to.map((n, k) => n + q.off[k] * left);
+    };
+
+    const draw = (dt: number, Y: number) => {
+      const W = winW = innerWidth, H = innerHeight;
       /* the table itself */
       const cx = 720;
       let rise = 0, spinIn = 0;
       /* three stretches of the scroll. g: the table turns, the camera rises, and the table becomes the loop of the system
-         map; then the map stands; c: the loop grows into the whole table, the crew comes out of its dots and is introduced.
+         map; then the map stands; c: the loop grows into the whole table, the three logos in it into the posts on it, and the
+         crew comes out of its dots and is introduced.
          ga is the first stretch's own clock: done a little early, so that the map stands whole before the stretch ends */
-      const more = W > 760 ? SIDE : 0;                        /* a phone has no room beside its table: it has no fourth stretch (hero-round.css) */
-      const kept = Math.max(1, long - H), part = kept / (GO + MAP + CREW + more);
+      const kept = Math.max(1, long - H), part = kept / (GO + MAP + CREW);
       /* the stage follows the scroll a moment behind; a jump of the page it takes at once, and then everyone is where they belong at once */
       const leap = first || Math.abs(Y - lastY) > H * .6;
       sy = still || leap || Math.abs(Y - sy) < .4 ? Y : sy + (Y - sy) * (1 - Math.exp(-dt / EASE));
       lastY = Y; first = false;
       const g = clamp(sy / (part * GO)), c = clamp((sy - part * (GO + MAP)) / (part * CREW)), away = clamp((Y - kept) / (H * .06));
+      /* the posts run on, and the page's scrolling hurries them on. Their lanes stand still until the three they grow from lie in their places (toks.tsx);
+         back at the map they are put where the three are right in the middle again */
+      const at3 = sy / kept * 3;
+      hurry += (clamp(Math.abs(at3 - seenAt) / Math.max(dt, .001) * 9, 0, 7) - hurry) * (1 - Math.exp(-dt / .12)); seenAt = at3;
+      ran = still ? Math.max(0, c - SETTLED) * 12 : !c ? 0 : ran + dt * (1 + hurry) * smooth(clamp((c - SETTLED) / .16));
+      /* crew and wall belong to the next screen: nothing on the table moves until they are back, and they find it as they left it
+         (a window of another size: it is drawn once more, measure) */
+      const was0 = gone; gone = tableNow.taken;
+      if (gone && was0 && c > .5) { tableNow.run = ran; return; }
+      t += dt;
       const ga = clamp(g / .94), spun = smooth(ga), round = g >= 1;   /* round: everybody sits round the whole table, in the order of their rooms */
-      /* a fourth stretch, the introduction: the table moves aside, stays there while the roles take their turns, and is back in the
-         middle before the page moves on: the next screen takes the table over where it has always stood (story/Story.tsx) */
-      const s4 = more ? clamp((sy - part * (GO + MAP + CREW)) / (part * more)) : 0, aside = smooth(clamp(s4 / .3)) * (1 - smooth(clamp((s4 - .78) / .22)));
       const cam = smooth(clamp(ga / .84));   /* 0: seen from low down, as the first screen has it; 1: from above */
       const grow = smooth(clamp((c - .03) / .27));
-      const wide = W > 760, onTable = ON_TABLE && wide;   /* a phone's table is too small to read names on: it keeps the plates */
+      const wide = W > 760;                                     /* wide: only the one who speaks has their words over them; a phone shows the speaker's name plate */
       const fit = Math.min(1, W / u / 1080);
       /* round the table: the headline and the table as one group in the middle of the window. From the table's middle: how far up
          the headline stands: over the tallest head, a plate open over it, a hop, and some air; and how far down it all reaches:
@@ -187,12 +202,14 @@ export default function Roundtable() {
       let lrx = Math.min(Math.max(215 * u, 190), (W / 2 - 100) / .87), lry = lrx * (wide ? .42 : .8);
       let air = Math.max(28, 50 * u);
       if (air * .875 + lry > free) { air = clamp((free - lry) / .875, 14, air); const k = clamp((free - air * .875) / lry, .6, 1); lrx *= k; lry *= k; }
+      const row = Math.min(Math.max(132, 174 * u), lrx * 1.34);   /* the three logos in it */
+      const peak = Math.min(Math.max(1.5 * WIDE * ry1 * fit * u / HIGH, .55 * row), (lry + label + air * .5) * 9 / 8);   /* and how wide each gets as a post, before it lies down: clear of the headline */
       const top0 = (seen - lineH - noteH - 2 * (label + lry) - air * 1.75) / 2;
       /* the loop on the stage, in the frame's pixels: as the map has it, and from there the whole table's rim */
       const loop = [mix((top0 + lineH + label + air + lry - pinH) / u + 442, y1, grow), mix(lrx / u, rx1 * fit, grow), mix(lry / u, ry1 * fit, grow)];
-      // Names on the rim leave one less line above the crew. Keep the table anchored.
-      const headlineDrop = onTable ? 27 : 0;
-      line.style.bottom = `${mix(pinH - top0 - lineH, (mid + over - headlineDrop) * u, grow)}px`;
+      /* how much higher or lower than over the map the headline stands. (What is said over a head takes a line less than a name plate) */
+      const low0 = pinH - top0 - lineH, sinks = low0 - mix(low0, (mid + over - (wide ? 27 : 0)) * u, grow);
+      if (low0 !== lineAt) line.style.bottom = `${lineAt = low0}px`;
       let [cy, rx, ry] = loop.map((to, j) => mix([558, 690, 233][j], to, cam));   /* the camera rises: the arc at the foot of the window is that loop */
       let turn = round ? (TURN - 360) * (1 - grow) : TURN * spun;
       if (round !== wasRound) { wasRound = round; was = turn; }   /* the same place, a turn apart: nobody swings from that */
@@ -204,12 +221,6 @@ export default function Roundtable() {
         turn += spinIn;
       }
       cy += rise * (1 - cam);
-      /* aside, the whole stage is drawn smaller about the table's middle, and moved: everything on it goes along as it is */
-      const small = mix(1, SMALL, aside), shift = [(TO[0] - cx) * u * aside, TO[1] * u * aside];
-      const move = aside ? `translate(${shift[0].toFixed(2)}px,${shift[1].toFixed(2)}px) scale(${small.toFixed(4)})` : '';
-      if (move !== moved) { moved = move; stage.style.transformOrigin = `${cx * u}px ${cy * u}px`; stage.style.transform = move; }
-      zoom = small;
-
       const v = (turn - was) / Math.max(dt, .001); was = turn;
       const vel = still ? 0 : clamp(v, -700, 700);
       const tilt = ry / rx, at = `translate(${cx * u}px,${cy * u}px)`;
@@ -217,25 +228,22 @@ export default function Roundtable() {
       side.style.transform = `translate(${cx * u}px,${(cy + 26 * cam * (round ? grow : 1)) * u}px) scale(${rx / 695},${ry / 235})`;
       ticks.style.transform = `${at} scale(${rx / 690},${rx / 690 * tilt}) rotate(${turn}deg)`;
       veil.style.clipPath = `ellipse(${rx * u}px ${ry * u}px at ${cx * u}px ${cy * u}px)`;
-      names?.place(cx * u, cy * u, rx * u, ry * u);
 
       /* the table's top goes as it turns into the loop, and comes again inside the loop as the loop grows */
       const here = round ? smooth(clamp((c - .06) / .2)) : 1 - smooth(clamp((ga - .1) / .38));
       [top, side, ticks, veil].forEach(e => { e.style.visibility = here ? 'visible' : 'hidden'; });
       top.style.opacity = side.style.opacity = ticks.style.opacity = String(here);
-      /* the posts open up from the middle, and leave the table's edge free */
-      const open = (onTable ? RING_OPEN : 620) * smooth(clamp((c - .2) / .26)), at3 = sy / kept * 3;   /* names on the table: the ring inside the rim is theirs */
-      ran += still ? 0 : dt * (1 + clamp(Math.abs(at3 - seenAt) / Math.max(dt, .001) * 9, 0, 7)); seenAt = at3;   /* the page's scrolling hurries them on */
-      toks(still ? c * 9 : ran, open / 690, cx * u, cy * u, rx * u, ry * u, u);
-      Object.assign(tableNow, { stage, posts, run: still ? c * 9 : ran, open: open / 690, cx: cx * u * small, cy: cy * u * small, rx: rx * u * small, ry: ry * u * small });   /* from the corner of the stage as it is drawn: smaller while it is aside */
-      sys?.draw({ x: cx * u, y: cy * u, rx: rx * u, ry: ry * u, under: ry * u + label + air * .75, gives: round ? clamp(c / .3) : 1 - clamp((ga - .15) / .85), dt });   /* the loop is the table's rim, coming and going */
-      if (mail && sys) {                                     /* the post's dot goes to the middle of the table, and the posts open from it */
-        const f = smooth(clamp((c - .05) / .17)), burst = clamp((c - .2) / .08), a0 = sys.at()[POST] * rad, on = round && c > 0 && burst < 1;
+      /* the posts grow out of the three logos (toks.tsx), and leave the table's edge free */
+      const open = c > 0 ? 620 : 0;
+      const marks = gone ? null : toks(ran, open / 690, cx * u, cy * u, rx * u, ry * u, u, undefined, { c, size: LOGO[0] * row, gap: LOGO[1] * row, peak, soon: round });
+      Object.assign(tableNow, { stage, posts, pour: toks, run: ran, open: open / 690, cx: cx * u, cy: cy * u, rx: rx * u, ry: ry * u, u });   /* from the corner of the stage */
+      sys.draw({ x: cx * u, y: cy * u, rx: rx * u, ry: ry * u, under: ry * u + label + air * .75, gives: round ? clamp(c / .3) : 1 - clamp((ga - .15) / .85), dt, row, marks });   /* the loop is the table's rim, coming and going */
+      const stops = sys.at();
+      {                                                       /* nobody sits at the post's dot: it goes, on the rim, as the loop turns into the table */
+        const left = 1 - smooth(clamp((c - .02) / .1)), a0 = stops[POST] * rad, on = round && c > 0 && left > 0;
         mail.style.visibility = on ? 'visible' : 'hidden';
-        if (on) { mail.style.transform = `translate(${mix(cx + rx * Math.sin(a0), cx, f) * u}px,${mix(cy - ry * Math.cos(a0), cy, f) * u}px) scale(${1 + f * .6 + burst * 5})`; mail.style.opacity = String(1 - burst); }
+        if (on) mail.style.transform = `translate(${(cx + rx * Math.sin(a0)) * u}px,${(cy - ry * Math.cos(a0)) * u}px) scale(${left})`;
       }
-
-      const stops = sys ? sys.at() : [];
       /* on the way to the loop: where on the rim the six dots are now (degrees), and where they were on the first screen */
       const edge = !round ? rim(rx, ry) : null, share = mix(D0, 1 / 6, smooth(clamp(ga / .4))), middle6 = mix(P0, TURN / 360, smooth(clamp(ga / .76)));
       const bead = (b: number) => edge!.at(middle6 + (b - 2.5) * share), bead0 = (b: number) => edge!.at(P0 + (b - 2.5) * D0);
@@ -257,7 +265,7 @@ export default function Roundtable() {
           const leave = .05 + rank * .012, th = .27 + rank * .02, want = c > th, before = q.vis;
           q.vis = still || leap ? +want : clamp(q.vis + dt / (want ? .5 : -.16));
           if (want && before < 1 && q.vis === 1 && !leap && !still) q.landed = t;
-          show = want ? back(clamp(q.vis / .7)) : q.vis; jump = want ? Math.sin(q.vis * Math.PI) * 54 * s : 0;
+          [show, jump] = way(q, want, 54 * s, still || leap);
           if (q.seed) {
             const f = smooth(clamp((c - leave) / .2)), from = stops[stopOf(piece.who)], b2 = (from + wrap(b - from, 360) * f) * rad, o = 1 + (out - 1) * f;
             const size = (1 + .7 * smooth(clamp((c - leave - .2) / (th - leave - .2)))) * (1 - clamp(q.vis * 4));
@@ -276,10 +284,10 @@ export default function Roundtable() {
           const want = ga < th, before = q.vis;
           q.vis = still || leap ? +want : clamp(q.vis + dt / (want ? .5 : -.16));
           if (want && before < 1 && q.vis === 1 && !leap && !still) q.landed = t;
-          show = want ? back(clamp(q.vis / .7)) : q.vis; jump = want ? Math.sin(q.vis * Math.PI) * (clip ? 26 : 54) * s : 0;
+          let onRim: number; [show, jump, onRim] = way(q, want, (clip ? 26 : 54) * s, still || leap);
           /* the dot is on the true rim. The last of the way in, and the first of the way out, they are between it and their place */
-          const bx = cx + rx * Math.sin(at * rad), by = cy - ry * Math.cos(at * rad), near = want ? smooth(clamp(q.vis / .6)) : q.vis;
-          x = mix(bx, x, near); y = mix(by, y, near);
+          const bx = cx + rx * Math.sin(at * rad), by = cy - ry * Math.cos(at * rad);
+          x = mix(bx, x, onRim); y = mix(by, y, onRim);
           if (q.seed) {                                      /* it swells as they go in, and takes the line's ink */
             const since = clamp((ga - th) / .3), size = (1.7 - .7 * clamp(since * 5)) * (1 - clamp(q.vis * 4));
             q.seed.style.visibility = ga > 0 && ga < 1 && size > 0 ? 'visible' : 'hidden';
@@ -324,22 +332,16 @@ export default function Roundtable() {
              Over the head, opening upward; at the two before the ends a little outward, clear of the table's end. The two in front
              have the table over their heads: theirs is beside them, opening outward.
              A phone shows only the speaker's, and the heads stand close: there it is over the tallest head, whoever speaks */
-          const f = !round || left(piece.who) ? 0 : clamp((c - .47 - rank * .01) / .06) * (1 - away), turn = Math.cos(a * rad), side = wide && turn < -.6 ? Math.sign(a) : 0;   /* they go as the page moves on */
+          const f = !round || gone ? 0 : clamp((c - .47 - rank * .01) / .06) * (1 - away), turn = Math.cos(a * rad), side = wide && turn < -.6 ? Math.sign(a) : 0;   /* they go as the page moves on */
           const at = side ? (side < 0 ? 'left' : 'right') : 'over';
-          /* the names on the table: the plate is only what the speaker says, and comes and goes with their turn */
-          /* beside the table the roles are introduced: theirs are the dark names, the others stand back a little */
-          names?.set(piece.who, onTable ? f : 0, aside ? cast.includes(piece.who) : piece.who === speaks);
-          const dim = cast.length > 0 && !cast.includes(piece.who);
-          if (dim !== q.dim) { q.dim = dim; n.classList.toggle('dim', dim); }
-          heads[piece.who] = [x * u, (y + (sink - piece.h) * s - up) * u];
-          if (onTable) q.said = still || leap ? +(piece.who === speaks) : clamp(q.said + dt / (piece.who === speaks ? .2 : -.14));
+          if (wide) q.said = still || leap ? +(piece.who === speaks) : clamp(q.said + dt / (piece.who === speaks ? .2 : -.14));
           else q.said = 0;                                  /* a narrow window made wide again: nobody's old turn shows */
-          const lit = onTable ? f * q.said : f, big = (.8 + .2 * back(f)) * (onTable ? .86 + .14 * back(q.said) : 1);
+          const lit = wide ? f * q.said : f, big = (.8 + .2 * back(f)) * (wide ? .86 + .14 * back(q.said) : 1);
           q.tag.style.visibility = lit ? 'visible' : 'hidden';
           q.tag.classList.toggle('on', piece.who === speaks);
           if (q.tag.dataset.at !== at) q.tag.dataset.at = at;
           if (lit) {
-            q.tag.style.opacity = String(clamp(f * 2) * (onTable ? q.said : 1));
+            q.tag.style.opacity = String(clamp(f * 2) * (wide ? q.said : 1));
             q.spot = side ? [(x - 720 + side * (piece.h * s * q.girth / 2 + 8)) * u, (y + (sink - piece.h * .42) * s - up) * u, big, side]
               : [(x - 720 + (wide && turn < .2 ? Math.sign(a) * 30 : 0)) * u, ((wide ? y + (sink - piece.h) * s : cy - crown) - up - 7) * u, big, 0];
             hang(q);
@@ -347,54 +349,40 @@ export default function Roundtable() {
         }
         const sh = shadows[i], low = tilt / .338, lifted = clip ? 0 : clamp(up / 60);
         sh.style.transform = `translate(${x * u}px,${(y + (piece.sink < 0 && cam < .5 ? 38 : 12)) * u}px) rotate(${a * .3 * (1 - cam)}deg) scale(${s * pop * (clip ? 1.3 : 1)},${s * pop * low})`;
-        sh.style.opacity = String(!clip && left(piece.who) ? 0 : (piece.sink < 0 ? .2 : .12) * (1 - lifted) * clamp(show));
+        sh.style.opacity = String((piece.sink < 0 ? .2 : .12) * (1 - lifted) * clamp(show));
       });
-
-      /* the introduction: where its block stands on the pin, and where the heads are there, the stage being moved and smaller */
-      if (meet) {
-        const ox = pinW / 2 - 720 * u, oy = pinH - 442 * u, ax = cx * u, ay = cy * u;
-        const onPin = (p: [number, number]): [number, number] => [ox + ax + (p[0] - ax) * small + shift[0], oy + ay + (p[1] - ay) * small + shift[1]];
-        if (cast.length > 0 && asked >= 0 && !left(asked)) meet.ask(asked);
-        const next = meet.draw({ aside, dt, t, still, step: Math.min(5, Math.floor(clamp((s4 - .3) / .48) * 6)), u, x: ox + BLOCK[0] * u, y: oy + ay + shift[1] + BLOCK[1] * u,
-          ceil: oy + ay + shift[1] - (crown + 20) * u * small, head: who => heads[who] ? onPin(heads[who]) : null });
-        if (next !== cast) { cast = next; if (!still) parts.forEach(q => { if (!isClip(q.p) && next.includes(q.p.who)) q.hop = t; }); }   /* whose turn it is hops */
-      }
 
       /* one speaks at a time; whoever is pointed at has the floor */
       const say = (who: number) => { speaks = who; since0 = t; const q = parts.find(q => !isClip(q.p) && q.p.who === who); if (q && !still) q.hop = t; };
-      const after = (who: number) => ORDER.slice(ORDER.indexOf(who) + 1).concat(ORDER).find(w => !left(w))!;
-      if (c < .56 || away > .5 || aside > 0) speaks = -1;        /* beside the table the block speaks for them */
-      else if (asked >= 0 && !left(asked)) { if (asked !== speaks) say(asked); }
+      if (c < .56 || away > .5 || gone) speaks = -1;
+      else if (asked >= 0) { if (asked !== speaks) say(asked); }
       else if (still) { const who = ORDER[Math.min(7, Math.floor((c - .56) / .44 * 8))]; if (who !== speaks) say(who); }   /* nothing moves by itself: the page turns to the next */
       else if (speaks < 0) say(ORDER[0]);
-      else if (t - since0 > 1.7 || left(speaks)) say(after(speaks));
+      else if (t - since0 > 1.7) say(ORDER[(ORDER.indexOf(speaks) + 1) % ORDER.length]);
 
-      hero.classList.toggle('rtHere', Y < long - H * .7);
-      const f = clamp((g - .2) / .25); line.style.opacity = String(f); line.style.transform = `translateY(${(1 - brake(f)) * 24}px)`;
+      const f = clamp((g - .2) / .25); line.style.opacity = String(f); line.style.transform = `translateY(${sinks + (1 - brake(f)) * 24}px)`;
       /* the first headline leaves at twice the page's pace, and is gone before the next one stands there */
       if (copy) { const gone = smooth(clamp((g - .03) / .19)); copy.style.transform = `translateY(${-Math.min(Y, H)}px)`; copy.style.opacity = String(1 - gone); copy.style.visibility = gone < 1 ? '' : 'hidden'; }
     };
 
     const frame = (now: number) => {
       id = requestAnimationFrame(frame);
-      const dt = Math.min(.05, (now - last) / 1000); last = now;
-      if (!seen) return;
-      t += dt;
-      draw(dt);
+      const dt = Math.min(.05, (now - last) / 1000), Y = pageY(now); last = now;
+      hold(Y);
+      if (seen) draw(dt, Y);
     };
 
-    // Preload the side views before the crew turns.
-    FIGS.forEach(p => [0, 1, 2].forEach(d => { new Image().src = face(p.who, d); }));
-    draw(.016);
+    const views = FIGS.flatMap(p => [0, 1, 2].map(d => ahead(face(p.who, d))));   /* all their sides are at hand before anybody turns */
+    hold(scrollY); draw(.016, scrollY);
     id = requestAnimationFrame(frame);
-    return () => { cancelAnimationFrame(id); ac.abort(); ro.disconnect(); plates.disconnect(); io.disconnect(); sys?.stop(); names?.stop(); meet?.stop(); stage.style.transform = stage.style.transformOrigin = ''; nodes.forEach(n => n.classList.remove('dim')); hero.classList.remove('rtHere'); if (copy) copy.style.transform = copy.style.opacity = copy.style.visibility = ''; if (tableNow.stage === stage) tableNow.stage = tableNow.posts = null; };
+    return () => { cancelAnimationFrame(id); ac.abort(); ro.disconnect(); plates.disconnect(); io.disconnect(); sys.stop(); views.length = 0; traveler?.classList.remove('atTable'); if (copy) copy.style.transform = copy.style.opacity = copy.style.visibility = ''; if (tableNow.stage === stage) { tableNow.stage = tableNow.posts = tableNow.pour = null; tableNow.taken = false; } };
   }, []);
 
   return (
     <div className="rtPin" ref={root}>
       <ul className="rtCrew" aria-label="The crew">{ORDER.map(who => <li key={who}>{nameOf(who)[1]}: {LINES[who]}</li>)}</ul>
-      <p className="rtLine"><span>Going viral was luck.</span> <span>Now it’s a system.</span></p>
-      <div className="rtStage" data-names={ON_TABLE ? 'table' : undefined}>
+      <p className="rtLine"><span>Going viral was luck.</span> <span>Now it’s a <mark>system</mark>.</span></p>
+      <div className="rtStage">
         {RING.map((p, i) => (
           <span key={i} className={'rtPiece' + (isClip(p) ? ' clip' : '')} data-who={isClip(p) ? undefined : p.who} aria-hidden="true">
             {isClip(p) ? <ClipCard of={p.clip} /> : <img className="rtFig" src={face(p.who, p.dir)} alt="" draggable={false} style={{ '--h': p.h } as Vars} />}
@@ -403,7 +391,6 @@ export default function Roundtable() {
         <i className="rtSide" />
         <i className="rtTop" />
         <svg className="rtTicks" viewBox="-690 -690 1380 1380" aria-hidden="true"><circle r="676" pathLength="360" /><circle r="672" pathLength="360" className="long" /></svg>
-        {ON_TABLE && <TableNames seats={SEAT} />}
         <Toks />
         <span className="rtShadows">{RING.map((_, i) => <i key={i} className="rtShadow" />)}</span>
         {ORDER.map(who => <Who key={who} who={who} />)}
@@ -411,7 +398,6 @@ export default function Roundtable() {
         {RING.map((p, i) => <i key={i} className="rtSeed" style={{ '--tone': isClip(p) ? 'var(--ink)' : nameOf(p.who)[2] } as Vars} />)}
         <i className="rtSeed post" />
       </div>
-      {INTRO !== 'off' && <Intro />}
     </div>
   );
 }

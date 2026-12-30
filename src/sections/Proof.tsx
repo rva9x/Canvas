@@ -1,7 +1,7 @@
 /* The inline question, example clips and duck hand-off. */
 import { Arrow, Play } from '../components/icons';
 import { Img } from '../components/parts';
-import { proofQuestion, reels, trustStyles } from '../data/site';
+import { proofQuestion, reels } from '../data/site';
 import type { Reel } from '../data/site';
 import { seconds } from '../media';
 
@@ -47,7 +47,7 @@ const Handoff = () => (
 
 export default function Proof() {
   return (
-    <section id="proof" className="trust" data-trust={trustStyles[1]} aria-label="Results on 2mv’s own accounts">
+    <section id="proof" className="trust" aria-label="Results on 2mv’s own accounts">
       <div className="proofInner">
         <div className="proofInline">
           <h2>

@@ -7,9 +7,11 @@ import LandingTeam from './sections/LandingTeam';
 import Traveler from './sections/Traveler';
 import Story from './sections/story/Story';
 import Stops from './sections/story/Stops';
+import ScreenLinks from './sections/story/ScreenLinks';
 import Flow from './sections/story/Flow';
+import Meet from './sections/story/Meet';
 import Ours from './sections/story/Ours';
-import Audience from './sections/story/Audience';
+import Audience from './sections/story/AudienceTimeline';
 import TemplateRow from './sections/story/TemplateRow';
 import Proof from './sections/Proof';
 import Brief from './sections/Brief';
@@ -42,7 +44,7 @@ export default function App() {
     };
   }, []);
   return (
-    <div className="site journey">
+    <div className={import.meta.env.DEV ? 'site journey withStory' : 'site journey'}>
       {/* first of all: its frame callback has to run before those of the screens */}
       {import.meta.env.DEV && <Stops />}
       <Nav />
@@ -56,9 +58,12 @@ export default function App() {
         <Team />
         <Tour />
         {import.meta.env.DEV && <Flow />}
+        {import.meta.env.DEV && <Meet />}
+        {import.meta.env.DEV && <TemplateRow />}
         {import.meta.env.DEV && <Ours />}
         {import.meta.env.DEV && <Audience />}
-        {import.meta.env.DEV && <TemplateRow />}
+        {/* after the screens it joins: its frame callback has the last word on where their things are */}
+        {import.meta.env.DEV && <ScreenLinks />}
         <Premiere />
         <LiveCanvas />
         <Cases />

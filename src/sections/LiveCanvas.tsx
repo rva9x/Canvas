@@ -14,18 +14,26 @@ export default function LiveCanvas() {
   const [up, setUp] = useState(false);            /* the canvas says it is drawn */
   const [touch, setTouch] = useState(false);      /* the canvas says a visitor may put a hand in */
   const near = useNear(frame);
+  /* it plays only while it is looked at (window.__EMBED.rest), once it has drawn its scene */
+  const seen = useRef(false), ready = useRef(false);
+  const tell = () => {
+    const page = canvas.current?.contentWindow as (Window & { __EMBED?: { rest?: (on: boolean, all?: boolean) => void } }) | null | undefined;
+    page?.__EMBED?.rest?.(!seen.current && ready.current, true);
+  };
 
   useEffect(() => setPlays(matchMedia('(min-width:960px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches), []);
   useEffect(() => {
     const hear = (e: MessageEvent) => {
       const d = e.data;
       if (!d || !d.twomvEmbed || !canvas.current || canvas.current.contentWindow !== e.source) return;
-      if (d.twomvEmbed === 'on') setUp(true);
+      if (d.twomvEmbed === 'on') { ready.current = true; setUp(true); tell(); }
       else if (d.twomvEmbed === 'touch') setTouch(!!d.on);
       else if (d.kind === 'picture') { setUp(false); setFailed(true); }
     };
     addEventListener('message', hear);
-    return () => removeEventListener('message', hear);
+    const see = new IntersectionObserver(es => { seen.current = es[es.length - 1].isIntersecting; tell(); });
+    see.observe(frame.current!);
+    return () => { removeEventListener('message', hear); see.disconnect(); };
   }, []);
 
   return (

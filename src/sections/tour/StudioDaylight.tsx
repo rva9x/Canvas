@@ -1,19 +1,12 @@
 import { obstructions } from './CanyonWindow';
-import { initialFinish, surfaceSrc } from './finish';
+import { surfaceSrc } from './finish';
 import './daylight.css';
 
-// In a local review, ?daylight=0 shows the original plate and 100 the new lighting.
-const preview = import.meta.env.DEV ? new URLSearchParams(location.search).get('daylight') : null;
-const fill = preview && Number.isFinite(Number(preview)) ? Math.min(100, Math.max(0, Number(preview))) / 100 : 1;
-
 // Lift the midtones of the brushed silver and ease into the highlights of the LEDs.
-const curve = [0, .145, .376, .606, .769, .873, .936, .976, 1]
-  .map((value, i) => (1 - fill) * i / 8 + fill * value)
-  .join(' ');
+const curve = '0 0.145 0.376 0.606 0.769 0.873 0.936 0.976 1';
 
 // Reuse the plate already loaded by Surface. The window stays ungraded even if motion is off.
 export function CabinLight({ art }: { art: number }) {
-  if (initialFinish !== 'canyon' || fill === 0) return null;
   const shape = obstructions[art] ? art : 'plain';
   return (
     <img className="daylightShell" alt="" draggable={false} src={surfaceSrc('room' + art, true)}
@@ -22,7 +15,6 @@ export function CabinLight({ art }: { art: number }) {
 }
 
 export default function StudioDaylight() {
-  if (initialFinish !== 'canyon' || fill === 0) return null;
   return (
     <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
       <defs>

@@ -3,7 +3,6 @@ type Ease = (u: number) => number;
 export type Row = [t: number, value: number, ease?: Ease];
 
 export const smooth: Ease = u => u * u * (3 - 2 * u);
-export const fall: Ease = u => u * u * u;                                     /* starts slow, arrives at speed */
 export const brake: Ease = u => 1 - (1 - u) ** 3;                              /* starts at speed, arrives slow */
 export const back: Ease = u => 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2;    /* goes a little too far, then settles */
 
@@ -21,12 +20,3 @@ export function track(t: number, ...rows: Row[]) {
 /** A knock at second `at` that dies away: how far, how fast it swings, how fast it settles. */
 export const knock = (t: number, at: number, size: number, speed = 26, settle = 7) =>
   t < at ? 0 : size * Math.exp(-settle * (t - at)) * Math.sin(speed * (t - at));
-
-/** One hop: how high it is (0–1) and how squashed (below 0 squashed, above 0 stretched). */
-export function hop(t: number, at: number, long = .62): [up: number, stretch: number] {
-  const u = (t - at) / long;
-  if (u <= 0 || u >= 1.35) return [0, 0];
-  if (u < .2) return [0, -.13 * Math.sin(u / .2 * Math.PI / 2)];
-  if (u < .9) { const f = (u - .2) / .7; return [4 * f * (1 - f), .07 * Math.sin(f * Math.PI)]; }
-  return [0, -.1 * Math.sin((u - .9) / .45 * Math.PI)];
-}

@@ -1,6 +1,6 @@
-/* Who is who at the round table (Roundtable.tsx, version d), once the clips have drawn in to the middle: everybody has
-   a name plate on their outer side: over the head, or beside the two in front. It faces the visitor, whatever the table does. Whoever speaks: the plate turns dark and
-   opens on what they do. Roundtable.tsx places the plates and says whose turn it is. */
+/* What the crew says at the round table (Roundtable.tsx), one after the other, once the clips have drawn in to the middle:
+   what each of them does, over the head of whoever speaks. On a phone the name stands over the words. It faces the visitor,
+   whatever the table does. Roundtable.tsx places it and says whose turn it is. */
 import type { Vars } from '../../components/parts';
 import { studioTeam } from '../../data/site';
 

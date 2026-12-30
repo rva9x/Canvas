@@ -1,25 +1,22 @@
-/* The scroll engine: Codex's page script (2mv Studio v22 · Oak & Aluminium), inside one function.
+/* The scroll engine: Codex's page script (2mv Studio v22), inside one function.
    React draws the page (src/sections/*.tsx) from the lists in src/data/site.ts; startSite() then brings it to life:
    the team walking in, the scroll through the five rooms, the film landing on the canvas board, the tabs, the folder,
    the reviews, and the canvas demo behind "start free". It finds its parts by class name and moves them itself,
-   so those screens have no React state. The few parts it draws again while it runs (the proof line, the brief,
-   the folder's page, a plan's price, the template library) read the same lists.
-   The lines that draw the whole page were taken out: that is the components' job now.
-   Lines changed for this project are marked "react:". */
-import { files, movieUrls, workspaceUrl, brand } from './files.js';
-import { initialFinish, surfaceSrc, vistaPreview } from '../sections/tour/finish';
+   so those screens have no React state. The few parts it draws again while it runs (the folder's page, a plan's price,
+   the template library) read the same lists.
+   Where the script was fitted to React, the line is marked "react:". */
+import { files, movieUrls, workspaceUrl } from './files.js';
+import { lies, pageY, turns } from './page';
+import { surfaceSrc, vistaPreview } from '../sections/tour/finish';
 import { createTakes } from '../sections/story/takes';
-import { KIND_ROOMS, SETS, kindNow } from '../sections/story/kind';
-import { shots, scriptCues, banter, promiseLine, roomHeadings, guests, proofQuestion, trustStyles, studioTeam, originalViews, templateLibrary, comparison, rooms, navTypes, facts, audiences, folders, briefChoices, hookTexts, openingIDs, conceptLines, painNotes, reels, tourLines } from '../data/site';
+import { KIND_ROOMS, KINDS, SETS, kindShown, wallOf } from '../sections/story/kind';
+import { shots, scriptCues, banter, promiseLine, roomHeadings, guests, studioTeam, originalViews, templateLibrary, comparison, facts, audiences, folders, hookTexts, reels, tourLines } from '../data/site';
 
 /* the canvas demo checks the kind of each file it is handed, so the kind is set from the file's ending, whatever the server says */
 const KIND = { mp4: 'video/mp4', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 const asBlob = url => fetch(url).then(r => r.blob()).then(b => new Blob([b], { type: KIND[url.split('.').pop()] || b.type }));
 const asData = url => asBlob(url).then(b => new Promise(ok => { const f = new FileReader(); f.onload = () => ok(f.result); f.readAsDataURL(b); }));
 let page; const workspace = () => page ||= fetch(workspaceUrl).then(r => r.text());
-
-// Set the finish before React mounts the rooms so their first layout uses the right backdrop.
-document.documentElement.dataset.roomStyle=initialFinish
 
 export function startSite() {
 const $=(s,root=document)=>root.querySelector(s), $$=(s,root=document)=>[...root.querySelectorAll(s)]
@@ -37,75 +34,6 @@ let srcMovie=movies[0]
 const image=(n,cls='')=>'<img alt="" draggable="false" class="'+cls+'" src="'+files[n]+'">'
 const cut=(cls,loop=false)=>'<video class="'+cls+'" playsinline preload="auto" '+(loop?'muted loop':'')+' poster="'+files.f0+'" src="'+srcMovie+'"></video>'
 const cta=(small=false)=>action('try canvas','data-start',small?'small':'')
-
-// Benchmarks describe 2mv's accounts in aggregate. Showcase clips illustrate
-// formats and are not linked to individual performance records.
-const firstProof=()=>Math.max(0,Math.min(4,Math.floor(Number(new URLSearchParams(location.search).get('proof'))||2)-1))
-function proofSamples(ids,inline=false){
- return ids.map(id=>{
-   const r=reels.find(v=>v[0]===id)
-   const seconds=files['seconds'+id], stamp=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
-   return `<button type="button" class="proofSample" data-proof-clip="${id}" aria-label="Play ${r[1]} example, ${stamp}" aria-haspopup="dialog">
-      ${image('cover'+id)}<span class="proofStamp" aria-hidden="true">${play}${inline?'':stamp}</span></button>`
- }).join('')
-}
-function proofPlatforms(){
- const logoPaths=[
- ['TikTok','<path fill="currentColor" d="M14 2h3.35a5.28 5.28 0 0 0 5.1 5.25v3.44a8.78 8.78 0 0 1-5.1-1.67v6.66a6.33 6.33 0 1 1-7.53-6.21v3.56a2.88 2.88 0 1 0 4.18 2.58Z"/>'],
- ['Instagram Reels','<g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.45" y="2.45" width="19.1" height="19.1" rx="5.75"/><path d="M3 8.5h18M6.45 2.55l3.5 5.8m3.2-5.8 3.55 5.8"/></g><path d="M10.3 11.8q0-.85.8-.45l4.9 2.8q.7.48 0 .95l-4.9 2.8q-.8.4-.8-.5Z" fill="currentColor"/>'],
- ['YouTube Shorts','<path fill="currentColor" fill-rule="evenodd" d="m14.55 1.32-9.3 5.2a4.62 4.62 0 0 0 .83 8.4 4.58 4.58 0 0 0 4.15 7.7l8.94-5.12a4.68 4.68 0 0 0-.79-8.49 4.68 4.68 0 0 0-3.83-7.69Zm-4.6 7.85 5.65 3.02-5.65 2.99Z"/>']
- ]
- return '<span class="supportedMarks">'+logoPaths.map(([name,d])=>'<svg role="img" viewBox="0 0 24 24" aria-label="'+name+'"><title>'+name+'</title>'+d+'</svg>').join('')+'</span>'
-}
-function proofContent(i){
- const [reach,followers,spend]=facts.proof.map(([n])=>n)
- const own='Proven on 2mv’s own accounts.'
- const friend=['a21','a21','a71','a51','a30'][i]
- const host='<i class="handoffSender" aria-hidden="true"></i>'
- const toy='<i class="handoffDuck" aria-hidden="true"></i>'
- const guest='<i class="handoffFriend" aria-hidden="true">'+image(friend)+'</i>'
- const actors='<span class="handoffGroup">'+host+toy+guest+'</span>'
- const metric=(num,desc)=>`<div><dt data-rise>${desc}</dt><dd data-rise>${num}</dd></div>`
- const metrics=metric(reach,'organic views')+metric(followers,'followers')+metric(spend,'ad spend')
- const next=`<a class="duckNext" href="#brief">See 2mv’s playbook in action ${arrow}</a>`
- switch(i){
-  case 0:return `<div class="proofType">
-    <h2 data-rise>${own}</h2>
-    <dl class="proofNumbers">${metrics}</dl>
-    <div class="typeRelay">${actors}</div>
-    <p class="typeCaption" data-rise>2mv built its own playbook. Now it’s working for you.</p>
-   </div>`
-  case 1:return `<div class="proofInline">
-    <h2>
-      <span data-rise>${proofQuestion[0]}</span>
-      <span class="inView" data-rise>${proofQuestion[1]} <span class="inlineSamples" role="group" aria-label="Example videos">${proofSamples([2,10,9],true)}</span></span>
-    </h2>
-    <div class="proofRelay">${actors}${next}</div>
-   </div>`
-  case 2:return `<div class="proofStrip">
-    <div class="stripByline">${host}${toy}<h2 data-rise>${own}</h2>${guest}</div>
-    <dl class="proofNumbers">${metrics}${metric(proofPlatforms(),'supported platforms')}</dl>
-   </div>`
-  case 3:return `<div class="proofEditorial">
-    <h2>
-     <span data-line>2mv earned <mark>${reach}</mark> organic views.</span>
-     <span data-line>Without spending a dollar on ads.</span>
-     <span data-line>2mv brings that playbook to you.</span>
-    </h2>
-    <div class="editorialSign"><p data-line>Tested on 2mv’s own accounts.</p>${actors}</div>
-   </div>`
-  case 4:return `<div class="proofSocial">
-   <div class="socialHeader">
-    <h2><span class="accountIcon" aria-hidden="true">${brand}</span><span>2mv Studio<small>Results across 2mv accounts</small></span></h2>
-    <dl>${metrics}</dl>
-   </div>
-   <div class="proofGrid" role="group" aria-label="Short video examples">${proofSamples([9,10,2,12,7,11])}</div>
-   <div class="socialNote"><span>Sample clips</span>${actors}<a href="#examples">Browse templates ${arrow}</a></div>
-  </div>`
- }
-}
-
-// Character ids belong to the shared portrait library. Seats are in layer order.
 
 const isDay=()=>document.documentElement.dataset.theme==='light'
 
@@ -129,43 +57,6 @@ const metricNote=ids=>ids.some(id=>originalCount(id).demo)?'Sample view counts':
 const lineIcon=path=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">'+path+'</svg>'
 const replayIcon=lineIcon('<path d="M3 5v6h6m-6 0a9 9 0 1 1 3 8"/>')
 const pauseGlyph='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" rx="1.3"/><rect x="14" y="4" width="4.5" height="16" rx="1.3"/></svg>'
-
-
-
-
-const reviewQuery=new URLSearchParams(location.search)
-const briefButton=()=>'<a href="#team" class="hire">Meet Your Viral Team '+arrow+'</a>'
-function ownerScene(){
- return '<div class="attachment shop"><img class="owner" src="'+files.shop+'" alt="A toy seller looks at her phone with a duck on her palm."><i class="duckSpot"></i></div>'
-}
-function briefScene(key){
- if(openingIDs.includes(key))return painScene(key)
- if(key==='story')return '<div class="sellerScene">'+ownerScene()+
-    '<div class="sellerLine"><h2>Can 2mv<br>make this<br>$2 duck<br>go viral?</h2><p>2mv finds the story behind your product.</p>'+briefButton()+'</div></div>'
- if(key==='camera')return '<div class="cameraScene"><div class="contactPrints">'+
-   '<div class="proofPrint">'+image('bare26')+'</div><div class="proofPrint">'+image('bare9')+'</div>'+
-   '<div class="viewfinder"><div class="phoneLens"></div><div class="cameraGrid"><i class="duckSpot"></i></div>'+
-   '<div class="lensBar"><span class="lastShot">'+image('bare2')+'</span><button class="snapPhoto" aria-label="Take another duck photo" title="Take another duck photo"></button><span class="takeNumber">06</span></div></div></div>'+
-   '<div class="cameraLine"><h2>Camera roll full.<br><span>Still no idea <br>what to post.</span></h2><p>2mv picks a hook and turns your photos into a video worth sharing.</p>'+briefButton()+'</div></div>'
- if(key==='chat')return `<div class="chatScene">
-   <h2><span>Can 2mv use the same playbook</span> to make this $2 duck go viral?</h2>
-   <div class="messagePair">
-     <div class="sellerAsks">
-       <div class="sellerThread">
-         <div class="chatQuestion">
-           <div class="chatPhoto" role="img" aria-label="duck.jpg, a yellow rubber duck"><i class="duckSpot"></i></div>
-           <p>My product looks great on camera, but people scroll right past it.</p>
-         </div>
-         <p class="chatRequest">Can 2mv make a video people want to share?</p>
-       </div>
-       <span class="sellerFace" role="img" aria-label="Toy seller"></span>
-     </div>
-     <div class="studioReplies"><i class="purpleSpot" role="img" aria-label="2mv"></i><p>On it.</p></div>
-   </div>
-   ${briefButton()}
- </div>`
- return '<div class="prompt"><h2>I have something<br> to promote,<span>but I don’t know<br> what to show.</span></h2><p>2mv finds the idea, writes the script<br>and makes your video.</p>'+briefButton()+'</div>'+ownerScene()
-}
 const entryForm=()=>'<form class="newLink"><input type="text" placeholder="paste a product link" aria-label="Product link" required maxlength="1000" autocomplete="url" inputmode="url"><button aria-label="Start free with your product link">start free '+arrow+'</button></form>'
 let variant=0
 function switchCut(n){
@@ -175,41 +66,6 @@ function switchCut(n){
  shots[0][2]=n?'Start on the duck’s face. Pull back just enough to see the water.':'Open tight on the duck in turquoise water. Keep the edges of the tub out of frame.'
  srcMovie=movies[n]
 }
-const exploration=reviewQuery.has('explore')
-const choice=reviewQuery.get('brief')
-const firstBrief=openingIDs.includes(choice)?choice:exploration?openingIDs[Number(reviewQuery.get('v'))-1]||'feed':Object.hasOwn(briefChoices,choice)?choice:'chat'
-function painScene(key){
- const mark='<i class="duckSpot"></i>'
- const pic=(n,c)=>`<div class="pic" style="--tint:${c}">${image('bare'+n)}</div>`
- const work={
-  feed:()=>`<button class="phoneFeed" aria-label="Scroll past the product post" data-try>
-    <span class="feedPost">${image("bare3","postDuck")}<strong>The $2 duck.</strong><small>new in store</small></span>
-    ${mark}<span class="otherPost">${image('cover9')}<strong>One more take.</strong></span>
-    <span class="swipeHint">↑ &nbsp;swipe up</span></button>`,
-  blank:()=>`<div class="blankPage"><div class="promptBox">
-   <span class="promptFile">${mark}</span>
-   <input type="text" aria-label="Try a video prompt" maxlength="90" placeholder="Describe your video…" autocomplete="off">
-   <button data-try aria-label="Preview a different prompt">${replayIcon}</button>
-   </div><div class="promptDetail"><span>duck.jpg</span><span>try another prompt ↑</span></div></div>`,
-  pile:()=>`<button class="draftStack" data-try aria-label="Flip through the drafts">
-    ${pic(27,'#ffdeb4')}${pic(13,'#d9d3ff')}<div class="pic lastPic">${mark}<small>duck_final_v7.mov</small></div>
-    <span>${replayIcon} flip through drafts</span></button>`,
-  drop:()=>`<div class="retention"><div class="chartHead"><span>Audience retention</span><small>illustration</small></div>
-    <div class="chartLine"><svg viewBox="0 0 400 135" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fall" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#b9ed5d"/><stop offset="1" stop-color="#e6ffb9" stop-opacity="0"/></linearGradient></defs>
-     <path d="M0 4 C60 4 60 92 134 98 S340 117 400 120 V135 H0Z" fill="url(#fall)"/>
-     <path class="chartPath" d="M0 4 C60 4 60 92 134 98 S340 117 400 120" stroke="#202424" stroke-width="2" fill="none"/></svg>
-    <div class="needle"><b>1.0s</b></div></div><div class="chartPic">${mark}</div>
-    <input aria-label="Scrub the audience illustration" type="range" min="0" max="60" value="10"></div>`,
-  edit:()=>`<div class="questions">${conceptLines.map(([label],i)=>`<button data-question="${i}" aria-pressed="${i===0}">${i===0?'<div class="pic">'+mark+'</div>':pic([0,9,28,0][i],['','#eddaff','#ffdbcc','#d9eacf'][i])}<span>${label}</span></button>`).join('')}</div><strong class="storyQuestion" aria-live="polite">${conceptLines[0][1]}</strong>`
- }
- const [a,b,note]=painNotes[key]
- return `<div class="pain pain-${key}"><h2><span>How can 2mv help</span><br>your product go viral?</h2>
-  <div class="painBody">${work[key]()}${a?`<div class="painNote"><strong>${a}<br>${b}</strong><p>${note}</p></div>`:`<p>${note}</p>`}</div>${briefButton()}</div>`
-}
-const sitePlans=reviewQuery.get('plans')==='site'
-
-
-
 const heartIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 5.6c-2.3-2.4-6.1-1.9-8.5.9-2.4-2.8-6.2-3.3-8.5-.9-2.2 2.2-2.1 5.8.4 8.4l8.1 7.3 8.1-7.3c2.5-2.6 2.6-6.2.4-8.4Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"/></svg>'
 
 const box=$('#lightbox'), ease=t=>t*t*(3-2*t)
@@ -219,8 +75,11 @@ function install(root){
  const q=s=>$(s,root),qa=s=>$$(s,root)
  const ac=new AbortController(),listen=(el,evt,fn,opts={})=>el.addEventListener(evt,fn,{...opts,signal:ac.signal})
  const start=performance.now(),hero=q('.hero'),tour=q('.tour'),rail=q('.rail'),roomsEls=qa('.room')
- let id,now=0,last=-1,currentRoom=-1,hook=0,rawX=.5,rawY=.5,x=.5,y=.5,drag=false,yaw=0,speed=0,originX=0
- let lastKnock=-9,over=null,seen=new Set(),handoff=-1,speaking=[],inside=false
+ // With the story (src/sections/story) the screens round the tour are not on the page: of all the scroll plays here only the
+ // rooms are left. lie: where the tour lies on the page.
+ const story=import.meta.env.DEV,lie=story?lies(tour):null
+ let id,now=0,last=-1,currentRoom=-1,rawX=.5,rawY=.5,x=.5,y=.5,drag=false,yaw=0,speed=0,originX=0
+ let lastKnock=-9,over=null,seen=new Set(),speaking=[]
  const cast=qa('.puppet').map((el,j)=>{
    let a={el,body:$('.body',el),img:$('img',el),bubble:$('.bubble',el),room:roomsEls.indexOf(el.closest('.room')),isHero:!!el.closest(".landingTeam"),id:+el.dataset.who,init:+el.dataset.dir,face:+el.dataset.dir,bob:0,r:0,j,bounce:-8,talk:-1}
    if(a.room>=0){el.tabIndex=-1;el.setAttribute('aria-hidden','true')}
@@ -276,27 +135,44 @@ function install(root){
    talk(sorted[1],['on it.','rewind that.','write that down.','cut!','play it back.'][i],innerWidth<720?1.35:.78,1.4)
  }
  let entered=0,travelStep=0,assembled=false,released=false
- function setRoom(idx){
+ const heading=q('.roomhead h2')
+ // The words over the rooms go with the slide: the old ones are out of the way before the new ones come, from the side the room comes from.
+ function headline(text,way){
+   const was=heading.textContent
+   if(!story||reduce.matches||!way||was===text){heading.textContent=text;return}
+   heading.parentElement.querySelector('.gone')?.remove()
+   const old=heading.cloneNode(true)
+   old.className='gone';old.removeAttribute('tabindex');old.setAttribute('aria-hidden','true')
+   heading.textContent=text;heading.after(old)
+   heading.animate([{opacity:0,transform:'translateX('+way*1.1+'em)'},{opacity:1,transform:'none'}],{duration:480,delay:90,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'})
+   old.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX('+way*-.4+'em)'}],{duration:120,easing:'ease-out',fill:'forwards'}).onfinish=()=>old.remove()
+ }
+ // Only the room that stands can be used.
+ function hold(idx){
+   roomsEls.forEach((room,j)=>{room.inert=idx!==j;$('.knock',room).tabIndex=idx===j?0:-1})
+   study.inert=idx!==1
+   q('.writingDesk').inert=idx!==2
+ }
+ // lead: in how many seconds the room will stand. ready: it is still out of sight, and starts over before it comes in.
+ function setRoom(idx,lead=0,ready=true){
    if(idx===currentRoom)return
+   const way=currentRoom<0?0:Math.sign(idx-currentRoom)
    currentRoom=idx;
    pin.dataset.scene=idx
    tabButtons[idx].classList.add('visited')
    silence=-1
    cast.filter(a=>a.room>=0).forEach(a=>{a.talk=-1;a.el.classList.remove('talking')})
    speaking=speaking.filter(s=>s.a.room<0)
-   entered=now;kicker.textContent='0'+(1+idx)
-   q('.roomhead h2').textContent=roomHeadings[idx]
-   tabButtons.forEach((b,j)=>{b.setAttribute('aria-pressed',idx===j);$('.knock',roomsEls[j]).tabIndex=idx===j?0:-1})
-   roomsEls.forEach((room,j)=>room.inert=idx!==j)
-   study.inert=idx!==1
-   q('.writingDesk').inert=idx!==2
-   if(idx===1)restartStudy(guiding)
-   else setScanPlayback(false)
-   if(idx===2)resetScript()
+   entered=now+lead;kicker.textContent='0'+(1+idx)
+   headline(roomHeadings[idx],way)
+   tabButtons.forEach((b,j)=>b.setAttribute('aria-pressed',idx===j))
+   if(!story)hold(idx)
+   if(idx===1&&ready)restartStudy(guiding,lead)
+   if(idx===2&&ready)resetScript(false,lead)
    if(idx>0&&!reduce.matches){
      const lines=[[],['let’s look.','save the reveal.'],['why stay?','let him talk!'],['a little to the left.','looking good.'],['show the ending?','don’t spoil it!']][idx]
-     talk(crew[idx][0],lines[0],idx===1?1.18:.45,1.45)
-     talk(crew[idx][1],lines[1],idx===1?4.45:2.02,1.71)
+     talk(crew[idx][0],lines[0],lead+(idx===1?1.18:.45),1.45)
+     talk(crew[idx][1],lines[1],lead+(idx===1?4.45:2.02),1.71)
    }
    if(idx===0){pitchStart=now;meetings.delete(q(".insideRoom"))}
    if(!guiding&&idx!==1)subtitle.textContent=tourLines()[idx]
@@ -308,8 +184,10 @@ function install(root){
  function goRoom(n,instant=false){
    if(n<0&&location.hash==='#tour')try{history.replaceState(history.state,'','#team')}catch{}
    if(n<0||n>4)return q(n<0?'#team':'#premiere').scrollIntoView({behavior:reduce.matches?'instant':'smooth'})
-   const distance=tour.offsetHeight-q('.tourpin').offsetHeight
-   scrollTo({top:tour.offsetTop+distance*(.055+n*.89/4),behavior:instant||reduce.matches?'instant':'smooth'})
+   const distance=tour.offsetHeight-q('.tourpin').offsetHeight,top=tour.offsetTop
+   // (in the story the page only steps over the line between two rooms, and they slide at once)
+   const held=story&&scrollY>top-1&&scrollY<top+distance+1
+   scrollTo({top:top+distance*(.055+n*.89/4),behavior:instant||held||reduce.matches?'instant':'smooth'})
  }
  listen(q('.tabs'),'keydown',e=>{
    if(e.ctrlKey||e.metaKey||e.altKey||!tabButtons.includes(e.target))return
@@ -334,22 +212,19 @@ function install(root){
    for(const el of tiles)el.setAttribute('aria-pressed',selected.has(+el.dataset.source))
    study.classList.toggle('picked',selected.size>0)
  }
- function setScanPlayback(on){
-   if(!on)roll.style.willChange='auto'
- }
  const shortlist=q('.shortList')
  function showPicks(visible){
    study.classList.toggle('showPicks',visible)
    shortlist.inert=!visible
    roll.inert=visible
  }
- function restartStudy(reset=false){
+ let wallHigh=0
+ function restartStudy(reset=false,lead=0){
    showPicks(false)
    roll.classList.remove('showLastRow')
    if(reset)customRefs=false
    if(!customRefs)selected.clear()
-   lastScan=-1;settled=false;wallStart=(performance.now()-start)/1000
-   roll.style.willChange='transform'
+   lastScan=-1;settled=false;wallStart=(performance.now()-start)/1000+lead
    drawRefs()
    if(!guiding)subtitle.textContent=customRefs?selectionLabel():promiseLine
    analyze(now)
@@ -360,11 +235,14 @@ function install(root){
  function analyze(t){
    if(currentRoom!==1)return
    if(!settled){
+     quick=true
      const k=reduce.matches||customRefs?6:Math.max(0,now-wallStart)
      const p=clamp((k-.2)/2.85),progress=1-Math.pow(1-p,2.2)
      roll.style.transform='translate3d(0,'+(-200/3*progress)+'%,0)'
      const pass=clamp((k-.55)/3.68)
-     ray.style.top=pass*100+'%'
+     ray.style.transform='translate3d(0,'+(pass*wallHigh).toFixed(1)+'px,0)'
+     // The clips start as the roll slows down (ResearchRoom.tsx): the posts that only pass are gone by too fast to be watched.
+     study.classList.toggle('slows',k>1.9)
      ray.style.opacity=reduce.matches||customRefs?0:Math.min(1,pass*12,(1-pass)*10)
      const count=+(k>3.04)+ +(k>3.39)+ +(k>3.74)
      if(lastScan!==count){
@@ -376,9 +254,9 @@ function install(root){
        }
      }
      if(k>=4.24){
-       settled=true;setScanPlayback(false)
+       settled=true
        if(!guiding&&!customRefs){
-         subtitle.textContent='2mv found three viral templates that save the surprise for the last shot.'
+         subtitle.textContent=KIND_ROOMS?'Three references. Watch a clip or use it in Canvas.':'2mv found three viral templates that save the surprise for the last shot.'
          if(!roll.contains(document.activeElement))showPicks(true)
        }
      }
@@ -408,27 +286,35 @@ function install(root){
  // Something else is promoted (story/kind.ts): the room on stage starts over with it. What was ticked on the
  // research wall is forgotten in any room: the same places now hold other posts.
  listen(document,'2mv-kind',()=>{customRefs=false;selected.clear();if(currentRoom===1)restartStudy(true);else{drawRefs();if(currentRoom===2)resetScript()}})
+ const researchPost=id=>KIND_ROOMS?wallOf(SETS[kindShown()]).reel[id]:null
  function showReferences(){
    stopGuide();endScan()
    const why={2:'A face fills the frame. Pull back to reveal a city.',10:'A rustle in the grass. A tail appears, then a puppy.',11:'The cart fills up. Only the last shot gives away the brand.'}
    const items=Array.from(selected,id=>{
      const i=sourceIndex(id),[,label,line]=reels[i],match=comparison.find(c=>c.id===id)
+     const post=researchPost(id)
+     if(post)return '<button class="pickNote" data-watch="'+i+'"><img alt="" src="'+post.img+'"><span><b>@'+post.by+'</b>'+post.says+'</span>'+play+'</button>'
      return '<button class="pickNote" data-watch="'+i+'">'+image(match?match.seq[0]:'cover'+id)+'<span><b>'+label+'</b>'+ (why[id]||line)+'</span>'+play+'</button>'
    }).join('')
    const teamPicks=selected.size===3&&defaults.every(id=>selected.has(id))
-   openView('newProject referenceNote studioSheet',closeIcon+'<h3>'+(teamPicks?'why these three?':'your references.')+'</h3><p>'+(teamPicks?'2mv spotted the same trick in all three clips. Hide one detail until the last shot. In this video, the private pool turns out to be a bathtub.':selected.size?'Choose a clip to watch it and try its format in Canvas.':'Tap a clip on the wall to select it, or replay the team’s picks.')+'</p>'+items+
+   openView('newProject referenceNote studioSheet',closeIcon+'<h3>'+(teamPicks?'why these three?':'your references.')+'</h3><p>'+(selected.size&&KIND_ROOMS?'Open a TikTok clip to see its source or use it in Canvas.':teamPicks?'2mv spotted the same trick in all three clips. Hide one detail until the last shot. In this video, the private pool turns out to be a bathtub.':selected.size?'Choose a clip to watch it and try its format in Canvas.':'Tap a clip on the wall to select it, or replay the team’s picks.')+'</p>'+items+
     '<button class="changeRefs">Change selection</button><button class="runScan">'+replayIcon+' Replay selection</button>')
-   $$('[data-watch]',box).forEach(btn=>btn.onclick=()=>fullReel(+btn.dataset.watch,false,true))
+   $$('[data-watch]',box).forEach(btn=>btn.onclick=()=>{
+     const i=+btn.dataset.watch,post=researchPost(reels[i][0])
+     if(post)previewResearch(i,post)
+     else fullReel(i,false,true)
+   })
    $('.changeRefs',box).onclick=()=>{box.close();customRefs=true;showPicks(false);subtitle.textContent=selectionLabel()}
    $('.runScan',box).onclick=()=>{box.close();restartStudy(true)}
  }
  if(!vistaPreview)listen(q('.sourceLink'),'click',showReferences)
  const cueButtons=qa('.scriptCue'),noteText=cueButtons.map(el=>$('span',el)),draft=q('.draft'),pauseDraft=q('.holdPen'),art=q('.scriptPreview img')
  const storyboard=qa('.scriptPreview .boardShot')
- let penStart=0,freezeAt=null,chosenLine=-1,penState=''
+ const penBar=q('.scriptProgress i'),typed=[]
+ let penStart=0,freezeAt=null,chosenLine=-1,penState='',penAt=-1
  const writingDuration=9.25,writingLead=1.65,writingStep=(writingDuration-writingLead)/scriptCues.length
- function resetScript(manual=false){
-   penStart=now+.14;freezeAt=reduce.matches&&!manual?writingDuration:null;chosenLine=-1;penState=''
+ function resetScript(manual=false,lead=0){
+   penStart=now+.14+lead;freezeAt=reduce.matches&&!manual?writingDuration:null;chosenLine=-1;penState=''
    drawScript(now)
  }
  function penTime(){return freezeAt??clamp(now-penStart,0,writingDuration)}
@@ -451,8 +337,7 @@ function install(root){
    const next=[stage,cue,paused,variant,done].join('-')
    if(penState!==next){
      penState=next
-     if(storyboard.length)storyboard.forEach((panel,i)=>panel.classList.toggle('current',i===cue))
-     else art.parentElement.style.setProperty('--beat-image','url("'+files[scriptCues[cue].storyFrame]+'")')
+     storyboard.forEach((panel,i)=>panel.classList.toggle('current',i===cue))
      draft.classList.toggle('revised',timer>=1);draft.classList.toggle('complete',done)
      q('.draftStatus').textContent=stage
      pauseDraft.innerHTML=paused?play:pauseGlyph
@@ -470,11 +355,12 @@ function install(root){
      const line=scriptCues[i].line
      const count=Math.round(line.length*clamp((writingPosition-i)/.82))
      const txt=line.slice(0,count)
-     if(el.textContent!==txt)el.textContent=txt
+     if(typed[i]!==txt)el.textContent=typed[i]=txt
    })
    const still=variant&&cue===0?'alt':scriptCues[cue].frame
    if(art.dataset.frame!==still){art.dataset.frame=still;art.src=files[still]}
-   q('.scriptProgress i').style.transform='scaleX('+(chosenLine>=0?(cue+1)/scriptCues.length:timer/writingDuration)+')'
+   const far=chosenLine>=0?(cue+1)/scriptCues.length:timer/writingDuration
+   if(far!==penAt){penAt=far;penBar.style.transform='scaleX('+far+')'}
    crew[2].forEach((a,l)=>pose(a,l?1:2,t,Math.sin(t*3+l*2)*(l?3:6)))
  }
 
@@ -529,7 +415,7 @@ function install(root){
    document.querySelector('meta[name=theme-color]').content=day?'#ffffff':'#232527'
    q('#team').dataset.stage=day?'light':'dark';qa('.nav .theme,#team .theme').forEach(button=>button.setAttribute('aria-label',day?'Switch to dark mode':'Switch to light mode'))
    $$('[data-art]').forEach(im=>{
-     const next=surfaceSrc(im.dataset.art,day,document.documentElement.dataset.roomStyle)
+     const next=surfaceSrc(im.dataset.art,day)
      if(im.getAttribute('src')!==next)im.src=next
    })
  }
@@ -587,8 +473,7 @@ function install(root){
      const fee=el.dataset.fee
      if(!fee.startsWith('$'))return
      const amount=Number(fee.slice(1))*(100-facts.annualDiscount)/100
-     const price=sitePlans?Math.round(amount):amount
-     el.textContent=yearly?'$'+price.toFixed(sitePlans?0:2):fee
+     el.textContent=yearly?'$'+amount.toFixed(2):fee
      el.nextElementSibling.textContent=yearly?'per month\nbilled yearly':'per month'
      if(!reduce.matches)el.animate([{opacity:.45},{opacity:1}],{duration:180,easing:'ease-out'})
    })
@@ -682,46 +567,23 @@ function install(root){
    if(!talking)a.el.classList.remove('talking')
    turn(a,(!a.isHero||a.id!==1)&&(hover||talking||jump>=0&&jump<.97)?0:dir)
    if(reduce.matches){a.body.style.transform='';return}
-   const range=a.el.offsetWidth,beat=jump>=0&&jump<.75?Math.sin(jump*9)*Math.exp(-jump*3.3):0
+   const range=story?a.range||=a.el.offsetWidth:a.el.offsetWidth,beat=jump>=0&&jump<.75?Math.sin(jump*9)*Math.exp(-jump*3.3):0
    const swing=Math.sin(t*1.85+a.j*2.1)
    const shift=a.isHero?(x-.5)*range*.036:0
-   a.bob=lerp(a.bob,(hover?-.078:0)+.013*swing-.16*beat,.36)
-   a.r=lerp(a.r,lean+swing*1.8+(hover?-7:0)+beat*8,.24)
+   if(beat||hover)quick=true
+   a.bob=lerp(a.bob,(hover?-.078:0)+.013*swing-.16*beat,soft(.36))
+   a.r=lerp(a.r,lean+swing*1.8+(hover?-7:0)+beat*8,soft(.24))
    a.body.style.transform='translate3d('+shift.toFixed(2)+'px,'+(a.bob*range).toFixed(2)+'px,0) rotate('+a.r.toFixed(2)+'deg)'
  }
  const stage=q('.leader'),copy=q('.hero .copy'),finder=q('.finder'),rush=q('.rush'),meter=q('.running'),prem=q('#premiere')
  const duck=q('.traveler'),duckImg=q('.traveler img'),landing=q('.landingTeam'),anchors=qa('.pos'),pin=q('.tourpin'),rTable=q('.insideRoom')
- const filmTakes=import.meta.env.DEV && initialFinish==='canyon' ? createTakes(duck) : null
+ const filmTakes=import.meta.env.DEV ? createTakes(duck) : null
  const brief=q('#brief'),briefWrap=q('.briefWrap')
  const portraitStudio=matchMedia('(max-width:620px) and (min-aspect-ratio:1/3) and (max-aspect-ratio:4/5)')
  const tableScale=()=>portraitStudio.matches?1.2:1
  const places=[[.5,.627,.118,3],[.262,.84,.098,12],[.644,.846,.121,-4],[.5,.79,.197,0],[.315,.838,.096,10]]
  let dirty=true,oldTop=-1,origins=[],teamTop=0,arrivalStart=0,duckFrame='',tourTop=0,tourEnd=0
- let duckMark=q('.duckSpot'),violet=q('.purpleSpot'),lensAngle=3,takeNumber=6
- const openingChoice=qa('[data-brief]')
- openingChoice.forEach(btn=>listen(btn,'click',()=>{
-   const key=btn.dataset.brief
-   if(key===brief.dataset.story)return
-   brief.dataset.story=key
-   openingChoice.forEach(b=>b.setAttribute('aria-pressed',b===btn))
-   lensAngle=3;takeNumber=6
-   briefWrap.innerHTML=briefScene(key)
-   duckMark=q('.duckSpot');violet=q('.purpleSpot')
-   const url=new URL(location.href)
-   url.searchParams.set('brief',key);url.hash='brief'
-   try{history.replaceState(history.state,'',url)}catch{}
-   if(Math.abs(brief.getBoundingClientRect().top)>1)brief.scrollIntoView({behavior:'instant'})
-   dirty=true
-   if(!reduce.matches)briefWrap.firstElementChild.animate([{opacity:.35},{opacity:1}],{duration:235,easing:'ease-out'})
- }))
- listen(briefWrap,'click',event=>{
-   if(!event.target.closest('.snapPhoto'))return
-   q('.lastShot img').src=files['bare'+lensAngle]
-   q('.takeNumber').textContent=String(++takeNumber).padStart(2,'0')
-   lensAngle=(lensAngle+7)%32
-   if(!reduce.matches)q('.cameraGrid').animate([{opacity:.2},{opacity:1}],{duration:245})
-   dirty=true
- })
+ const duckMark=q('.duckSpot'),violet=q('.purpleSpot')
  const teamRoot=q('#team'),teamStage=q('.teamStage'),filmMark=q('.crewFilm i')
  const portraits=qa('.crewChoice').map((button,i)=>{
    const member=crew[0].find(a=>a.id===+button.dataset.agent)
@@ -729,43 +591,8 @@ function install(root){
  })
  const teamCopy=q('#crewDetail'),teamBrain=portraits.find(a=>a.member.id===0)
  const crewPlay=q('.crewPlay'),crewCount=q('.crewCount b'),crewLink=q('.crewNext span')
- const castOptions=qa('.castSwitch button')
- const castDock=q('.castDock'),castSource=q('.crewSource'),castFilm=q('.crewFilm'),castPath=q('.crewPath')
- function setCastView(key){
-   // Keep the real movie mark in the document for the flight into the studio.
-   const parent=key==='line'?castPath:castDock
-   parent.prepend(castSource)
-   parent.append(castFilm)
-   teamRoot.dataset.cast=key
-   castOptions.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===key)))
-   dirty=true
- }
- setCastView(teamRoot.dataset.cast)
- for(const button of castOptions)listen(button,'click',()=>{
-   const key=button.dataset.view
-   if(key===teamRoot.dataset.cast)return
-   const bounds=portraits.map(a=>a.slot.getBoundingClientRect())
-   setCastView(key)
-   if(!reduce.matches){
-     const targets=portraits.map(a=>a.slot.getBoundingClientRect())
-     portraits.forEach(({slot},i)=>{
-       const a=bounds[i],b=targets[i]
-       const x=a.x-b.x+(a.width-b.width)/2,y=a.y-b.y+(a.height-b.height)/2
-       slot.getAnimations().forEach(m=>m.cancel())
-       slot.animate([{transform:'translate('+x+'px,'+y+'px) scale('+a.width/b.width+')'},{transform:'none'}],{duration:570,easing:'cubic-bezier(.22,.72,.22,1)'})
-     })
-   }
-   readAgents.clear()
-   pickAgent(picked)
-   if(finishedIntro){finishedIntro=false;runningIntro=!reduce.matches;introControls()}
-   const url=new URL(location.href)
-   url.searchParams.set('cast',key)
-   url.searchParams.set('theme',document.documentElement.dataset.theme)
-   try{history.replaceState(history.state,'',url)}catch{}
- })
  const introSeconds=3.2,readAgents=new Set()
  let picked=0,readTime=0,crewTick=0,runningIntro=!reduce.matches,finishedIntro=false,joining=null
- let tourFromProof=false
  function introControls(){
    const label=finishedIntro?'Replay introductions':runningIntro?'Pause introductions':'Play introductions'
    crewPlay.setAttribute('aria-label',label)
@@ -820,7 +647,6 @@ function install(root){
  // also suspends this clock behind a video, the canvas or a background tab.
  function playLineup(scroll,p,entry){
    if(entry<.4&&(finishedIntro||picked||readTime||readAgents.size)){
-     tourFromProof=false
      startIntro()
    }
    if(p===1&&!finishedIntro)endIntro()
@@ -834,8 +660,7 @@ function install(root){
    if(readTime<introSeconds)return
    readAgents.add(picked)
    if(readAgents.size===portraits.length){
-     if(castOptions.length&&!tourFromProof)endIntro()
-     else joinStudio()
+     joinStudio()
      return
    }
    // A click can preview a later role. Still give every agent a full turn.
@@ -873,7 +698,7 @@ function install(root){
    talk(speaker,studioTeam[i][4],.08,2.31)
  }
  function tableTalk(t){
-   if(assembled&&currentRoom===0&&now>=silence&&!reduce.matches&&seen.has(tour)){
+   if(assembled&&currentRoom===0&&now>=silence&&!reduce.matches&&seen.has(tour)&&!roomsEls[0].classList.contains('pickQuiet')){
      lineIndex=(lineIndex+1)%pitches.length
      voiceLine(pitches[lineIndex])
    }
@@ -936,7 +761,7 @@ function install(root){
  // Auto-play and Skip both use the same interruptible journey into the room.
  function cancelJoin(){
    if(!joining)return
-   joining=null;tourFromProof=false
+   joining=null
    if(readAgents.size===portraits.length)endIntro()
    dirty=true
  }
@@ -953,9 +778,8 @@ function install(root){
    if(k<1)return
    joining=null
    if(!finishedIntro)endIntro()
-   if(tourFromProof){endFollow(true);tourFromProof=false}
    const address=new URL(location.href)
-   address.searchParams.delete('follow');address.hash='tour'
+   address.hash='tour'
    if(location.href!==address.href)try{history.pushState(null,'',address)}catch{}
    const heading=q('.roomhead h2')
    heading.tabIndex=-1
@@ -975,22 +799,84 @@ function install(root){
    // Calculate focus margins from the resting grid, even on a deep link
    // measured while the incoming rows are still below the glass.
    const drift=roll.getBoundingClientRect().bottom-roll.parentElement.getBoundingClientRect().bottom
-   qa('.tourpin button').forEach(el=>{
-     const r=el.getBoundingClientRect(),offset=2*(r.top-area.top-(roll.contains(el)?drift:0))+r.height-area.height
-     el.style.scrollMarginTop=Math.max(0,offset)+'px'
-     el.style.scrollMarginBottom=Math.max(0,-offset)+'px'
-   })
+   const offset=(el,box,by=0)=>{const r=el.getBoundingClientRect();return [el,2*(r.top-box.top-by)+r.height-box.height]}
+   const margins=qa('.tourpin button').map(el=>offset(el,area,roll.contains(el)?drift:0))
    origins=anchors.map(a=>[a.offsetLeft,a.offsetTop,a.offsetWidth])
    // Centering a focused control must not scrub the cast into the next scene.
    const stageBounds=teamStage.getBoundingClientRect()
-   qa('#team button,#team a').forEach(el=>{
-     const r=el.getBoundingClientRect(),y=2*(r.top-stageBounds.top)+r.height-stageBounds.height
-     el.style.scrollMarginTop=Math.max(0,y)+'px'
-     el.style.scrollMarginBottom=Math.max(0,-y)+'px'
-   })
+   margins.push(...qa('#team button,#team a').map(el=>offset(el,stageBounds)))
    teamTop=teamRoot.offsetTop
    arrivalStart=Math.max(teamTop,tourTop-pin.offsetHeight)
+   wallHigh=roll.parentElement.offsetHeight
+   stripWide=strip.parentElement.clientWidth
+   for(const [el,y] of margins){
+     el.style.scrollMarginTop=Math.max(0,y)+'px'
+     el.style.scrollMarginBottom=Math.max(0,-y)+'px'
+   }
  }
+ // The story's rooms. Where things are in them only changes with the window: it is looked up while a room stands, and what
+ // moves is reckoned from it. rail: its box in the pin. cut: the box of the film in the last room.
+ let spots=null,known=-1
+ function fit(){
+   const held=pin.getBoundingClientRect(),r=rail.getBoundingClientRect(),last=roomsEls[4].getBoundingClientRect(),c=clipCut?.getBoundingClientRect()
+   spots={left:r.left,top:r.top-held.top,wide:r.width,high:r.height,pin:held.height,cut:c?.width?[c.left-last.left,c.top-last.top,c.width,c.height]:null}
+   crew.forEach(all=>all.forEach(a=>{a.range=a.el.offsetWidth}))
+   wallHigh=roll.parentElement.offsetHeight
+   stripWide=strip.parentElement.clientWidth
+   known=turns;fitted=true
+ }
+ const railfoot=q('.railfoot'),tableLink=q('.tableLink'),words=[q('.roomhead'),q('.subtitle')],shades=new Map()
+ const shade=(el,v)=>{v=Math.round(v*1000)/1000;if(shades.get(el)!==v){shades.set(el,v);el.style.opacity=v}}
+ const idle=(el,v)=>{if(el.inert!==v)el.inert=v}
+ // What goes with the rooms in the story: the words over them, the tabs under them, and what is promoted, from its place in
+ // one room to its place in the next, and at last into the film on the screen.
+ function carry(at){
+   const {left,wide,high,cut}=spots,h=spots.pin,top=lie.top,end=top+lie.high-h
+   const rest=top-h+Math.min(60,h*.075),p=clamp((at-rest)/Math.max(1,top-rest-1)),exit=clamp((at-end)/h)
+   shade(railfoot,between(p,.63,.94)*(1-between(exit,0,.215)));idle(railfoot,exit>.28||p<.66)
+   idle(tableLink,p<.965||exit>.08);shade(tableLink,between(p,.92,.995)*(1-between(exit,0,.12)))
+   words.forEach(el=>shade(el,between(p,.66,.93)*(1-between(exit,0,.19))))
+   idle(rTable,p<.965)
+   const seated=p>=.973
+   if(seated!==assembled){
+     assembled=seated;lineIndex=-1;silence=now+.14
+     if(!assembled){
+       speaking=speaking.filter(s=>s.a.room!==0)
+       crew[0].forEach(a=>{a.talk=-1;a.el.classList.remove('talking')})
+     }
+   }
+   // On the Film turntable it changes its look on the beat.
+   if(filmTakes?.(now,reduce.matches||p<1||exit>0?1:Math.abs(travelStep-3)))quick=true
+   const jump=cut&&p===1?clamp(travelStep-3):0,reveal=between(jump,.88,1)
+   if(jump)shade(clipCut,reveal)
+   duck.hidden=exit>=.93||jump===1
+   if(duck.hidden)return
+   const n=Math.floor(travelStep),a=places[n],f=travelStep-n,small=innerWidth<=760
+   // It is on the ground again while the room comes to rest.
+   const air=Math.sin(Math.PI*clamp((f-.045)/.91)),point=a.map((v,i)=>lerp(v,places[(n+1)%places.length][i],f))
+   if(n===0)point[2]*=lerp(tableScale(),1,f)
+   if(!portraitStudio.matches){
+     // Beside the wall in the research room, and between the script sheet and the fact checker.
+     const research=clamp(1-Math.abs(travelStep-1)),script=wide>=620?clamp(1-Math.abs(travelStep-2)):0
+     point[0]+=.19*script-.117*research
+     point[2]-=.039*script+.033*research
+   }else if(small)point[0]+=.008*clamp(1-Math.abs(travelStep-1))
+   const y0=clamp(at,top,end)+spots.top
+   let X=left+point[0]*wide,Y=y0+(point[1]-air*.3)*high,W=point[2]*wide,opacity=1,shadow=1-air
+   if(jump){
+     // Follow the moving frame, including the change in rail height on phones.
+     const [cx,cy,cw,ch]=cut,k=clamp(jump/.91),size=a[2]*wide,x0=left+a[0]*wide,from=y0+a[1]*high
+     X=lerp(x0,left+(4-travelStep)*wide+cx+cw/2,between(k,.12,.9))
+     W=lerp(size,ch*.7,ease(k))
+     // Its centre is 34% of its box above the ground anchor.
+     Y=lerp(from-size*.34,y0+cy+ch*.52,k)+W*.34-4*k*(1-k)*high*.21
+     shadow=1-between(jump,0,.24);opacity=1-reveal
+   }else if(exit>0)opacity=shadow=1-ease(clamp(exit/.26))
+   put(duck,X,Y,W,240,.86)
+   shade(duck,opacity)
+   if(shadow!==ground){ground=shadow;duck.style.setProperty('--ground',shadow)}
+ }
+ let ground=-1,stripWide=0
  const put=(el,x,y,w,size,anchor=.5)=>el.style.transform='translate3d('+(x-w*.5).toFixed(2)+'px,'+(y-w*anchor).toFixed(2)+'px,0) scale('+(w/size).toFixed(5)+')'
  function transport(t){
    if(dirty)measure()
@@ -1023,18 +909,18 @@ function install(root){
    const give=reduce.matches?Math.round(entry):between(entry,.1,.83)
    const handover=between(give,.83,1)
    landing.style.opacity=1-handover
-   teamBrain.slot.style.opacity=violet?handover:1
+   teamBrain.slot.style.opacity=handover
    if(!handover)team.forEach((a,i)=>{
      const [x0,y0,w0]=origins[i]
-     if(i===1&&scroll<brief.offsetTop&&brief.dataset.story==='chat')return
+     if(i===1&&scroll<brief.offsetTop)return
      if(inHero){
        a.el.style.opacity=1-leave
        put(a.el,x0,y0,w0,300)
        pose(a,a.init,t,guests[i][3])
        return
      }
-     a.el.style.opacity=i===2&&violet?1:0
-     if(i!==2||!violet)return
+     a.el.style.opacity=i===2?1:0
+     if(i!==2)return
      const v=violet.getBoundingClientRect(),seat=teamBrain.slot.getBoundingClientRect()
      const mx=lerp(v.left+v.width/2,seat.left+seat.width/2,give)
      const my=lerp(v.top+v.width/2,seat.top+seat.width/2,give)
@@ -1069,7 +955,7 @@ function install(root){
    let X=r.left+point[0]*r.width,Y=r.top+point[1]*r.height-mid*r.height*.3,W=point[2]*r.width,rot=point[3]
    const age=reduce.matches?4:Math.max(0,t-entered)
    let key='',opacity=1,shadow=1
-   if(scroll<brief.offsetTop&&brief.dataset.story==='chat'){
+   if(scroll<brief.offsetTop){
      ;[X,Y,W,rot,shadow]=passThroughProof(scroll,small)
    }else if(inHero){
      const hand=$('.body',team[1].el).getBoundingClientRect()
@@ -1084,13 +970,8 @@ function install(root){
        X=lerp(spot.left+spot.width/2,fx,reduce.matches?k:between(entry,.04,.62))
        Y=lerp(spot.top+spot.height*.86,fy,k)-arc*h*.042
        W=lerp(spot.width,target.width*1.18,k)
-       shadow=1-arc;rot=lerp(lensAngle,0,k)+arc*6
+       shadow=1-arc;rot=lerp(3,0,k)+arc*6
        opacity=1-between(entry,.76,.95)
-       if(brief.dataset.story==='feed'){
-         const post=q('.phoneFeed')
-         if(!post.classList.contains('gone'))opacity=0
-         post.classList.toggle('passing',entry>.058)
-       }
      }else{
        const k=reduce.matches?Math.round(p):between(p,.095,.91),arc=Math.sin(Math.PI*k)
        X=lerp(fx,X,between(k,.24,.97))
@@ -1124,11 +1005,11 @@ function install(root){
    duck.style.opacity=opacity;duck.style.setProperty('--ground',shadow)
  }
 
- // All proof designs supply two landing marks, not another copy of the duck.
+ // The trust line supplies two landing marks, not another copy of the duck.
  // The sender and the product are the same two elements that open the page.
  // A direct #proof link and the browser’s native anchor scroll must agree
  // with the scroll position at which the duck rests between the two hosts.
- const proofInset=height=>isolated?0:Math.min(innerHeight*.16,Math.max(0,(innerHeight-height)*.46))
+ const proofInset=height=>Math.min(innerHeight*.16,Math.max(0,(innerHeight-height)*.46))
  function alignProofAnchor(){
    const margin=proofInset(proofRoot.getBoundingClientRect().height)+'px'
    if(proofRoot.style.scrollMarginTop!==margin)proofRoot.style.scrollMarginTop=margin
@@ -1183,7 +1064,7 @@ function install(root){
      dx=lerp(baseX,tx,depart)
      dy=lerp(baseY,ty,depart)-lifting*h*.045
      dw=lerp(spot.width,photo.width,depart)
-     angle=lerp(3,lensAngle,depart)+lifting*5
+     angle=3+lifting*5
      shade=1-lifting
      if(!reduce.matches){
        // Go around the left side of the brief rather than through its title.
@@ -1204,66 +1085,81 @@ function install(root){
    return [dx,dy,dw,angle,shade]
  }
 
-
- // The panorama includes a sliver of the studios on either side.
- const train=import.meta.env.DEV && rail.classList.contains('train')
- let riding=train && reviewQuery.get('ride')==='1' && !reduce.matches,departAt=0
- if(riding){
-   const takeOver=()=>{riding=false}
-   for(const event of ['wheel','pointerdown','keydown','touchstart'])listen(window,event,takeOver,{passive:true,once:true})
-   listen(document,'visibilitychange',()=>{departAt=0})
+ // The rooms slide on the spring the page itself goes on (story/Stops.tsx): it answers at once, lands softly, and another push,
+ // or one the other way, takes over the speed the room has. BRISK: its rate, 1/s. PAST: it aims that much past the room and
+ // ends on it, so that the last pixels are not crept over. LEAD: in how many seconds a room as good as stands.
+ const BRISK=11.4,PAST=.005,LEAD=.3
+ const panes=roomsEls.map(room=>$('.pane>i',room)),layers=roomsEls.map(room=>$('.layer',room)),lookOf=roomsEls.map(()=>({}))
+ const move=(j,part,el,to)=>{if(lookOf[j][part]!==to){lookOf[j][part]=to;el.style.transform=to}}
+ let roomTarget=0,roomSpeed=0,stood=false,nextDoor=0
+ // The rooms on either side of the one that stands are drawn as well, just outside the frame, one after the other while
+ // nothing moves: what has to be unpacked and painted for them is not left for the slide.
+ function openDoors(wait=450){
+   clearTimeout(nextDoor)
+   nextDoor=setTimeout(()=>{
+     if(!stood||away)return
+     const wants=j=>Math.abs(j-currentRoom)<2?'visible':'hidden',j=roomsEls.findIndex((room,j)=>room.style.visibility!==wants(j))
+     if(j<0)return
+     roomsEls[j].style.visibility=wants(j)
+     openDoors(160)
+   },wait)
  }
- let roomTarget=0,roomFrom=0,slideStart=0
- function gallery(t){
-   const scroll=clamp(-tour.getBoundingClientRect().top/Math.max(1,tour.offsetHeight-pin.offsetHeight))
-   const target=Math.round(clamp((scroll-.055)/.89)*4)
-   if(riding && !reduce.matches && scroll>0 && scroll<1){
-     if(!departAt || target!==roomTarget)departAt=now+[3.6,6.4,4.9,4.5,4.2][target]
-     if(now>=departAt){
-       goRoom((target+1)%roomsEls.length,true)
-       departAt=0
-       return
-     }
-   }
-   if(target!==roomTarget){
-     roomFrom=travelStep
-     roomTarget=target
-     slideStart=now
-   }
+ function gallery(t,scroll,snap){
+   const target=Math.round(clamp((scroll-.055)/.89)*4),setsOut=target!==roomTarget
+   roomTarget=target
+   let u=travelStep
    // Settle every partial wheel or touch movement on a full room without
    // changing the page's scroll position. Direct links have no travel time.
-   if(dirty||reduce.matches||scroll===0||scroll===1)roomFrom=target
-   const phase=clamp((now-slideStart)/(train?1.35:.42))
-   // Advance from Edit into the next Brainstorm without reversing the ride.
-   const end=train && roomFrom>=roomsEls.length-1 && target===0?roomsEls.length:target
-   const u=phase>=1||roomFrom===target?target:lerp(roomFrom,end,ease(phase))
-   const heightBlend=clamp(Math.max(Math.min(u,3-u),u-3))
-   if(dirty||u!==travelStep){
-     rail.style.setProperty('--panel-height',46.875+heightBlend*35.125+(portraitStudio.matches?12:0)*clamp(1-u))
-     if(u===0)dirty=true
+   if(dirty||reduce.matches||snap){u=target;roomSpeed=0}
+   else if(u!==target){
+     const aim=target+Math.sign(target-u)*PAST,far=u-aim,j=roomSpeed+BRISK*far,e=Math.exp(-BRISK*step),was=u
+     u=aim+(far+j*step)*e;roomSpeed=(roomSpeed-BRISK*j*step)*e
+     if((target-was)*(target-u)<=0){u=target;roomSpeed=0}
+     quick=true
    }
-   travelStep=u
-   setRoom(Math.round(u)%roomsEls.length)
+   if(portraitStudio.matches?dirty||u!==travelStep:tallPanel){
+     // (upright phones only: the frame is higher in some rooms)
+     tallPanel=portraitStudio.matches
+     if(tallPanel)rail.style.setProperty('--panel-height',58.875-12*clamp(u)+clamp(Math.max(Math.min(u,3-u),u-3))*35.125)
+     else rail.style.removeProperty('--panel-height')
+     if(story)fitted=false
+     else if(u===0)dirty=true
+   }
+   if(!story){travelStep=u;setRoom(Math.round(u))}
+   else{
+     if(setsOut){
+       // The words and the tabs answer to the push at once. What costs something waits until the room stands.
+       stood=false;delete pin.dataset.stood
+       setRoom(target,LEAD,Math.abs(target-travelStep)>=1)
+     }
+     travelStep=u
+     if(!stood&&u===target){
+       stood=true;pin.dataset.stood=target
+       hold(target);known=-1
+       if(target>2&&clipCut.preload==='none')clipCut.preload='auto'
+       openDoors()
+     }
+   }
    roomsEls.forEach((room,j)=>{
-     let d=j-u
-     if(train)d-=Math.round(d/roomsEls.length)*roomsEls.length
-     if(Math.abs(d)>=(train?1.35:1)){
-       if(room.style.visibility!=='hidden')room.style.visibility='hidden'
+     const d=j-u
+     if(Math.abs(d)>=1){
+       if(story)move(j,'at',room,'translate3d('+(d<0?-100:100)+'%,0,0)')
+       else if(room.style.visibility!=='hidden')room.style.visibility='hidden'
        return
      }
-     room.style.visibility='visible'
-     room.style.transform='translate3d('+(d*100)+'%,0,0)'
+     if(room.style.visibility!=='visible')room.style.visibility='visible'
+     move(j,'at',room,'translate3d('+(d*100)+'%,0,0)')
      const s=reduce.matches?0:x-.5
-     room.style.setProperty('--shine',(39-d*30+s*16+Math.sin(t*.34)*5)+'%')
-     $('.layer',room).style.transform='translateX('+(j<3?0:-d*.65+s*.24)+'%)'
-     if(train && Math.abs(d)>=1)return
-
+     // (the reflection is 138% as wide as the room, and passes over it)
+     move(j,'shine',panes[j],'translate3d('+(-.27536*(39-d*30+s*16+Math.sin(t*.34)*5)).toFixed(3)+'%,0,0)')
+     if(j>2)move(j,'layer',layers[j],'translate3d('+(-d*.65+s*.24).toFixed(3)+'%,0,0)')
      const age=reduce.matches?5:Math.max(0,t-entered)
      if(j===1){analyze(t)}else if(j===0){tableTalk(t)}else if(j===2){
        drawScript(t)
      }else if(j===3){
        const flash=Math.max(0,1-Math.abs(age-1.57)*6,1-Math.abs(now-lastKnock-.58)*6)
-       shine.style.opacity=reduce.matches?0:flash*.62
+       if(flash)quick=true
+       if(flash!==flashed){flashed=flash;shine.style.opacity=reduce.matches?0:flash*.62}
        crew[3].forEach((a,k)=>pose(a,age>3.2?0:k?1:2,t,Math.sin(t*1.57)*(k?5:-5)))
      }else{
        const tick=Math.min(2.99,editPlayer.currentTime/2)
@@ -1275,6 +1171,7 @@ function install(root){
    })
  }
 
+ let tallPanel=portraitStudio.matches,flashed=-1
  const pinMix=q('.mix'),src=q('.seating'),srcFilm=q('.projection'),dst=q('.miniTable'),intro=q('.board .intro'),graph=q('.graph'),target=q('.takeTarget'),live=q('.live'),boardView=q('.board')
  const moments=qa('.moment'),scrub=q('.trackLine input'),inline=q('.inlinePlay'),soundBoard=q('.listen')
  const pauseIcon='<svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h3.5v12H3zm6.5 0H13v12H9.5z"/></svg>'
@@ -1360,7 +1257,7 @@ function install(root){
  // The round-table story has its own silent 5.8s short. Reuse the Edit controls
  // and leave the original premiere movie and its soundtrack independent.
  const clipCut=import.meta.env.DEV ? q('#tour .paperclipCut') : null
- let editPlayer=rush
+ let editPlayer=clipCut||rush
  let lifting=false
  function lift(loc,on){
    const h=pinMix.offsetHeight, p=clamp(1-loc.top/h)
@@ -1382,27 +1279,25 @@ function install(root){
    boardView.style.opacity=0;boardView.inert=true
    finder.inert=p<.85
  }
+ let clockSays=''
  function showEditTime(){
-   const at=Math.min(+cutRange.max,editPlayer.currentTime)
-   strip.style.left=(at/cutRange.max*100)+'%'
-   if(Math.abs(cutRange.valueAsNumber-at)>.005)cutRange.value=at
-   const text='00:'+at.toFixed(1).padStart(4,'0')
-   if(cutClock.textContent!==text)cutClock.textContent=text
-   const take=String(editPlayer===clipCut ? (at<47/30 ? 0 : at<86/30 ? 1 : 2) : Math.floor(at/2))
-   if(monitor.parentNode.dataset.take!==take)monitor.parentNode.dataset.take=take
+   const at=Math.min(cutLong,editPlayer.currentTime),text='00:'+at.toFixed(1).padStart(4,'0')
+   strip.style.transform='translate3d('+(at/cutLong*stripWide).toFixed(2)+'px,0,0)'
+   if(clockSays!==text){cutClock.textContent=clockSays=text;cutRange.value=at}
+ }
+ // The story's own cut plays while the edit room stands. (It goes straight to Canvas, with no premiere to lift into.)
+ function playCut(at){
+   const run=stood&&currentRoom===4&&at<lie.top+lie.high
+   if(run!==visibleFilm){
+     visibleFilm=run
+     if(!run)clipCut.pause()
+     else if(!stopped)clipCut.play().catch(cutState)
+   }
+   if(run)showEditTime()
  }
  function screenTime(t){
    const loc=prem.getBoundingClientRect(),h=pinMix.offsetHeight
-   const player=clipCut && !loc.height ? clipCut : rush
-   if(player!==editPlayer){
-     editPlayer.pause()
-     editPlayer=player
-     visibleFilm=false
-     cutState()
-   }
    const edit=travelStep>=3.999&&travelStep<=4&&loc.top>0
-   // The round-table story goes straight to Canvas, with no premiere to lift into.
-   const inStudio=!loc.height&&currentRoom===4&&seen.has(tour)&&pin.getBoundingClientRect().bottom>0
    const on=loc.top<h*.075&&loc.bottom>innerHeight*.37
    if(edit!==lifting){
      lifting=edit;lastFlow=-1
@@ -1417,21 +1312,20 @@ function install(root){
    if(dirty||seen.has(prem)||on||edit||lastFlow<0)flow(loc)
    if(edit)lift(loc,on)
    if(on&&!released)released=true
-   const run=on||edit||inStudio
+   const run=on||edit
    if(on&&scrubbedInEdit){
      scrubbedInEdit=false;stopped=false;rush.currentTime=0;rush.play().catch(updatePlay)
    }
    if(run!==visibleFilm){
      visibleFilm=run
-     if(run&&!stopped)editPlayer.play().catch(editPlayer===rush?updatePlay:cutState)
-     else if(!run)editPlayer.pause()
+     if(run&&!stopped)rush.play().catch(updatePlay)
+     else if(!run)rush.pause()
    }
    if(!on&&!rush.muted){rush.muted=true;sound.textContent='sound on';syncSound()}
-   if(edit||inStudio)showEditTime()
-   if((edit||inStudio)&&!on){
+   if(edit)showEditTime()
+   if(edit&&!on){
      quip=-1
-     if(editPlayer===clipCut)return
-     if((inStudio||!released||loc.top>=h*.92)&&rush.currentTime>=5.8&&!rush.seeking)rush.currentTime=0
+     if((!released||loc.top>=h*.92)&&rush.currentTime>=5.8&&!rush.seeking)rush.currentTime=0
      meter.style.transform='scaleX('+clamp(rush.currentTime/8)+')'
      return
    }
@@ -1450,7 +1344,7 @@ function install(root){
    }
  }
  let scrubbedInEdit=false
- const cutRange=q('.strip input'),cutToggle=q('.editToggle'),cutClock=q('.editControls time')
+ const cutRange=q('.strip input'),cutLong=+cutRange.max,cutToggle=q('.editToggle'),cutClock=q('.editControls time')
  function cutState(){
    cutToggle.innerHTML=editPlayer.paused?play:pauseGlyph
    cutToggle.setAttribute('aria-label',editPlayer.paused?'Play edit preview':'Pause edit preview')
@@ -1476,7 +1370,6 @@ function install(root){
  })
 
  const reelWall=q('.reelWall'),cards=qa('.reel'),arrows=qa('.browse button'),caption=q('.observation')
- const reelUrls=new Map(),reelBlobs=new Map()
  function fileFor(i){return files['clip'+reels[i][0]]} /* react: a clip is a file now, not text to unpack */
  let chosen=0,previewCard=-1,activated=0,swiping=null,swiped=false,wallAnimated=false
  const demo=document.createElement('video')
@@ -1534,18 +1427,45 @@ function install(root){
    if(references) $('.sourceLink',box).onclick=showReferences
    $('.close',box).focus({preventScroll:true})
  }
+ // The research room has its own sources. Keep the general library independent of the selected category.
+ function useResearch(i,post){
+   // The receiving canvas caches every source by an integer. Slots recur across all three rooms.
+   const kind=kindShown()
+   // Reserve the previous product range for saved references.
+   const range=kind==='product'?1300:1000+KINDS.indexOf(kind)*100
+   const id=range+reels[i][0]
+   Promise.all([asBlob(post.src),asData(post.img)]).then(([clip,image])=>openCanvas(false,{
+     kind:'2mv-reference',id,label:post.says,line:'@'+post.by+' · TikTok',opening:'',clip,image,
+     duration:6,views:'',fromLibrary:true,original:post.original
+   }))
+ }
+ function previewResearch(i,post){
+   openView('cinema exampleModal studioSheet',closeIcon+'<div class="templateMedia"><video playsinline controls muted loop class="finalFilm"></video></div><aside><small class="origin">TikTok · 6s</small><h3></h3><p><a target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline"></a></p>'+action('Use this clip','data-use-clip')+'</aside>')
+   const v=$('video',box),source=$('aside a',box)
+   $('h3',box).textContent=post.says
+   box.setAttribute('aria-label',post.says)
+   source.href=post.original
+   source.textContent='@'+post.by+' ↗'
+   v.poster=post.img
+   v.src=post.src
+   v.play().catch(()=>{})
+   $('[data-use-clip]',box).onclick=()=>useResearch(i,post)
+   dispose=()=>{v.pause();v.removeAttribute('src');v.load()}
+ }
  function handleTemplate(e){
    const button=e.target.closest('[data-template-id],[data-preview-id]')
    if(!button)return
    stopGuide()
    const i=sourceIndex(+(button.dataset.previewId||button.dataset.templateId))
    if(i<0)return
+   const post=button.closest('.shortList')&&researchPost(reels[i][0])
+   if(post)return button.dataset.previewId?previewResearch(i,post):useResearch(i,post)
    if(button.dataset.previewId)fullReel(i,true)
    else applyTemplate(i,'',true)
  }
  if(!vistaPreview)listen(q('.openLibrary'),'click',showLibrary)
  listen(q('.shortList'),'click',handleTemplate)
- /* the template row after "our own accounts" (and any other shelf drawn later): the same two actions */
+ /* the template row after "Your video, shot by shot." (and any other shelf drawn later): the same two actions */
  listen(root,'click',e=>{if(e.target.closest('[data-template-shelf]'))handleTemplate(e)})
  listen(box,'click',handleTemplate)
  listen(document,'2mv-library',showLibrary)
@@ -1623,49 +1543,56 @@ function install(root){
 
  listen(window,'resize',()=>{dirty=true})
  listen(root,'click',e=>{if(e.target.closest('a[data-start]'))e.preventDefault()})
- listen(document,'visibilitychange',()=>{visibleFilm=false;editPlayer.pause();previewOff();setScanPlayback(false)})
+ listen(document,'visibilitychange',()=>{visibleFilm=false;editPlayer.pause();previewOff()})
+ // quick: something moves fast, so every frame is drawn. What only sways is drawn 60 times a second.
+ // step: seconds since the last frame. away: the rooms are out of sight. fitted: spots still holds.
+ let quick=false,step=0,before=0,away=story,fitted=false
+ // The share of its way that something goes in this frame if it goes the f-th part in one of 32 frames a second.
+ let pace=1
+ const soft=f=>1-Math.pow(1-f,pace)
  function loop(ts){
    id=requestAnimationFrame(loop)
+   step=Math.min(.05,(ts-before)/1000);before=ts
    if(document.hidden||box.open||session?.open){
      if(!editPlayer.paused)editPlayer.pause()
-     visibleFilm=false;previewOff();setScanPlayback(false);return
+     visibleFilm=false;previewOff();return
    }
    if(joining)advanceJoin(ts)
-   const moving=scrollY!==oldTop
-   if(!dirty&&!moving&&ts-last<1000/32)return
-   now=Math.max(0,(ts-start)/1000);last=ts;oldTop=scrollY
+   const at=story?pageY(ts):scrollY,moving=at!==oldTop
+   if(!dirty&&!moving&&!quick&&ts-last<1000/64)return
+   now=Math.max(0,(ts-start)/1000);pace=Math.min(3,(ts-last)*.032);last=ts;oldTop=at
    const t=reduce.matches?0:now
-   x=lerp(x,reduce.matches?.5:rawX,.19);y=lerp(y,reduce.matches?.5:rawY,.19)
+   x=lerp(x,reduce.matches?.5:rawX,soft(.19));y=lerp(y,reduce.matches?.5:rawY,soft(.19))
+   quick=false
+   if(story){walkRooms(t,at);return}
    if(guiding)runGuide()
    answer()
-   if(moving||dirty||seen.has(tour))gallery(t)
+   if(moving||dirty||seen.has(tour)){
+     const scroll=clamp(-tour.getBoundingClientRect().top/Math.max(1,tour.offsetHeight-pin.offsetHeight))
+     gallery(t,scroll,scroll===0||scroll===1)
+   }
    if(dirty||moving)trackTrust()
    if(dirty||moving||scrollY<tourEnd+innerHeight)transport(t)
    screenTime(t)
    checkPreview()
    dirty=false
  }
+ // A frame of the story's rooms. Out of sight they are left alone, but for one last time, which puts them to rest.
+ function walkRooms(t,at){
+   const near=at>lie.top-1.3*innerHeight&&at<lie.top+lie.high,comes=near&&away
+   if(!near&&away&&!dirty)return
+   away=!near
+   if(dirty)measure()
+   if(dirty||known!==turns)fit()
+   if(comes)openDoors()
+   answer()
+   gallery(t,clamp((at-lie.top)/Math.max(1,lie.high-spots.pin)),comes||!near)
+   if(!fitted)fit()
+   carry(at)
+   playCut(at)
+   dirty=false
+ }
  document.fonts.ready.then(()=>dirty=true)
- // Review links can open directly to a chapter and switch finishes in the same shot.
- const finishPicker=document.createElement('div')
- finishPicker.className='finishPicker'
- finishPicker.setAttribute('role','group')
- finishPicker.setAttribute('aria-label','Room finishes')
- finishPicker.innerHTML='<button data-room-look="white" aria-label="White rooms" title="Porcelain white"><i></i>White</button><button data-room-look="oak" aria-label="Oak rooms" title="Oak and aluminium"><i></i>Oak</button>'
- if(new URLSearchParams(location.search).has('compare')){
-   q('.tracker').after(finishPicker)
-   q('.roomhead').classList.add('comparing')
- }
- function changeFinish(finish){
-   document.documentElement.dataset.roomStyle=finish
-   qa('[data-room-look]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.roomLook===finish))
-   qa('.room [data-art]').forEach(im=>{
-     const next=surfaceSrc(im.dataset.art,isDay(),finish)
-     if(im.getAttribute('src')!==next)im.src=next
-   })
- }
- qa('[data-room-look]').forEach(btn=>listen(btn,'click',()=>changeFinish(btn.dataset.roomLook)))
- changeFinish(document.documentElement.dataset.roomStyle)
  function jumpToRoom(){
     // Manual scroll restoration also applies to browser Back and Forward.
     if(location.hash==='#team'||location.hash==='#tour'){
@@ -1687,7 +1614,7 @@ function install(root){
  listen(window,'hashchange',jumpToRoom)
  requestAnimationFrame(()=>{
    const section=document.getElementById(location.hash.slice(1))
-   if(section===proofRoot||(!location.hash&&autoProof))centerProof()
+   if(section===proofRoot)centerProof()
    else if(section&&root.contains(section))section.scrollIntoView({behavior:'instant'})
    else jumpToRoom()
  })
@@ -1697,7 +1624,7 @@ function install(root){
    stopGuide()
    if(KIND_ROOMS){
      // The sheet speaks of what is promoted (story/kind.ts): its first take, its lines and its storyboard.
-     const set=SETS[kindNow()],panel=i=>'<img alt="" draggable="false" src="'+set.board[i].img+'">'
+     const set=SETS[kindShown()],panel=i=>'<img alt="" draggable="false" src="'+set.board[i].img+'">'
      openView('newProject scriptNotes studioSheet',closeIcon+'<h3>why rewrite it?</h3><p>“'+set.first.replace(/\.$/,'')+'” gives the whole idea away. 2mv rewrites the opening to make viewers curious.</p>'+
        '<div class="newLine">'+panel(0)+'<div><b>'+set.lines[0]+'</b><span>The hook opens a question instead of answering one.</span></div></div>'+
        '<div class="newLine">'+panel(2)+'<div><b>02–05s · build suspense</b><span>'+set.lines[1]+' '+set.lines[2]+' '+set.lines[3]+'</span></div></div>'+
@@ -1813,65 +1740,6 @@ function install(root){
    }
  })
 
- const changeTry=()=>{
-   const key=brief.dataset.story
-   if(key==='feed'){
-     const post=q('.phoneFeed'),gone=post.classList.toggle('gone')
-     q('.swipeHint').textContent=gone?'↻  back to the duck':'↑  swipe up'
-     post.setAttribute('aria-label',gone?'Return to duck post':'Scroll past the product post')
-   }
-   if(key==='pile'){
-     takeNumber=(takeNumber+6)%7
-     lensAngle=[8,12,20,23,27,30,3][takeNumber]
-     q('.lastPic').style.setProperty('--tint',['#fce2ac','#dcd2ff','#c6e3fe','#f3d0db','#e0f8cd','#ffdbc9','#c4e5ee'][takeNumber])
-     q('.lastPic small').textContent='duck_final_v'+(takeNumber+1)+'.mov'
-     if(!reduce.matches)q('.draftStack').animate([{rotate:'0deg'},{rotate:'-5deg',scale:.95},{rotate:'0deg'}],{duration:330})
-   }
-   if(key==='blank'){
-     const prompts=['A duck on a pink backdrop','A cinematic product close-up','A duck in soft morning light','']
-     const i=takeNumber++%4
-     q('.promptBox input').value=prompts[i]
-     q('.promptFile').style.background=['#ffdbdf','#dee1ff','#ffedae','#c3e6f2'][i]
-     lensAngle=[1,7,26,3][i]
-   }
-   dirty=true
- }
- listen(briefWrap,'click',e=>{
-   if(e.target.closest('[data-try]'))changeTry()
-   const button=e.target.closest('[data-question]')
-   if(button){
-     qa('[data-question]').forEach(b=>b.setAttribute('aria-pressed',b===button))
-     q('.storyQuestion').textContent=conceptLines[+button.dataset.question][1]
-   }
- })
- let feedStart=0
- listen(briefWrap,'touchstart',e=>{feedStart=e.touches[0].clientY},{passive:true})
- listen(briefWrap,'touchend',e=>{
-   if(!e.target.closest('.phoneFeed'))return
-   const dy=feedStart-e.changedTouches[0].clientY
-   if(Math.abs(dy)>32 && (dy>0)!==q('.phoneFeed').classList.contains('gone'))changeTry()
- },{passive:true})
- listen(briefWrap,'wheel',e=>{
-   if(e.target.closest('.phoneFeed')&&e.deltaY>8&&!q('.phoneFeed').classList.contains('gone'))changeTry()
- },{passive:true})
- function plotRetention(){
-   const slider=q('.retention input')
-   if(!slider)return
-   const path=q('.chartPath'),fraction=+slider.value/60
-   let lo=0,hi=path.getTotalLength()
-   for(let j=0;j<12;j++){
-     const mid=(lo+hi)*.5
-     if(path.getPointAtLength(mid).x<400*fraction)lo=mid
-     else hi=mid
-   }
-   q('.needle').style.left=fraction*100+'%'
-   q('.needle').style.top=path.getPointAtLength(lo).y/135*100+'%'
-   q('.needle b').textContent=(slider.value/10).toFixed(1)+'s'
-   lensAngle=Math.round(32*fraction)
-   dirty=true
- }
- listen(briefWrap,'input',e=>{if(e.target.closest('.retention'))plotRetention()})
- plotRetention()
  let railStart=null
  listen(rail,'touchstart',e=>{
    railStart=e.touches.length===1&&!e.target.closest('input,.study,.writingDesk')?e.touches[0]:null
@@ -1882,92 +1750,10 @@ function install(root){
    if(Math.abs(dx)>45&&Math.abs(dx)>1.6*Math.abs(dy))goRoom(currentRoom-Math.sign(dx))
    railStart=null
  },{passive:true})
- function makePicker(labels,startIndex,apply,top=false){
-     const picker=document.createElement('nav')
-     picker.className='proto-picker';picker.hidden=true;picker.setAttribute('aria-label','Prototype variants')
-     if(top)picker.dataset.position='top'
-     picker.innerHTML='<span class="proto-picker-highlight" aria-hidden="true"></span>'+labels.map(label=>'<button class="proto-picker-item">'+label+'</button>').join('')+
-       '<span class="proto-picker-divider" aria-hidden="true"></span><button class="proto-picker-item proto-picker-replay" aria-label="Replay animation (R)">↻</button>'
-     root.appendChild(picker)
-     const items=$$('.proto-picker-item:not(.proto-picker-replay)',picker),highlight=$('.proto-picker-highlight',picker)
-     let current=startIndex
-     function move(){
-       const el=items[current]
-       highlight.style.width=el.offsetWidth+'px'
-       highlight.style.transform='translateX('+el.offsetLeft+'px)'
-       picker.style.zoom=Math.min(1,(innerWidth-12)/picker.offsetWidth)
-     }
-     function choose(i,change=true){
-       if(i<0||i>=items.length)return
-       current=i
-       items.forEach((el,j)=>{
-         el.toggleAttribute('data-active',j===i)
-         if(j===i)el.setAttribute('aria-current','true')
-         else el.removeAttribute('aria-current')
-       })
-       if(change)apply(i)
-       move()
-     }
-     items.forEach((el,i)=>listen(el,'click',()=>choose(i)))
-     listen($('.proto-picker-replay',picker),'click',()=>choose(current))
-     listen(window,'resize',()=>{if(!picker.hidden)move()})
-     return {picker,show(){
-       picker.hidden=false;choose(current,false)
-       requestAnimationFrame(()=>requestAnimationFrame(()=>picker.setAttribute('data-ready','')))
-     },key(k){
-       if(k==='ArrowLeft')choose((current+items.length-1)%items.length)
-       if(k==='ArrowRight')choose((current+1)%items.length)
-       if(k.toLowerCase()==='r')choose(current)
-       if(/^[1-5]$/.test(k))choose(Number(k)-1)
-     }}
-   }
- if(exploration){
-   let activePicker
-   function updateReview(key,value,hash){
-     const url=new URL(location.href)
-     url.searchParams.set(key,value);url.hash=hash
-     if(key==='v')url.searchParams.delete('brief')
-     try{history.replaceState(null,'',url)}catch{}
-   }
-   const concepts=makePicker(['Feed','Blank','Pile','Drop','Edit'],openingIDs.indexOf(firstBrief),i=>{
-     const key=openingIDs[i]
-     brief.dataset.story=key;briefWrap.innerHTML=briefScene(key)
-     duckMark=q('.duckSpot');violet=null;lensAngle=3;takeNumber=6;dirty=true;plotRetention()
-     brief.scrollIntoView({behavior:'instant'})
-     updateReview('v',i+1,'brief')
-   })
-   const navigation=makePicker(['Stories','Filmstrip','Dock'],navTypes.indexOf(pin.dataset.nav),i=>{
-     const replay=pin.dataset.nav===navTypes[i]
-     pin.dataset.nav=navTypes[i];dirty=true
-     updateReview('nav',navTypes[i],rooms[currentRoom][1])
-     if(!reduce.matches)q('.tabs').animate([{translate:'0 6px',opacity:.4},{translate:'none',opacity:1}],{duration:270})
-     if(replay&&currentRoom===1)restartStudy(true)
-     if(replay&&currentRoom===2)resetScript()
-   },true)
-   function displayReview(){
-     const b=brief.getBoundingClientRect(),g=tour.getBoundingClientRect()
-     const next=g.top<innerHeight*.18&&g.bottom>innerHeight*.78?navigation:b.top<innerHeight*.48&&b.bottom>innerHeight*.52?concepts:null
-     if(next===activePicker)return
-     if(activePicker)activePicker.picker.hidden=true
-     activePicker=next
-     next?.show()
-   }
-   listen(window,'scroll',displayReview,{passive:true});listen(window,'resize',displayReview)
-   requestAnimationFrame(displayReview)
-   listen(document,'keydown',e=>{
-     if(box.open||session?.open||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('input,textarea,select,[contenteditable],.reelWall'))return
-     activePicker?.key(e.key)
-   })
- }
 
-
- // The same section can be inspected in isolation or at its natural height.
+ // The trust line: a sample plays under the pointer, and its two lines rise each time it comes on screen.
  const proofRoot=q('#proof'),proofInner=q('.proofInner')
- const autoProof=reviewQuery.has('proof')
- const reviewProof=!exploration&&!reviewQuery.has('compare')&&!reviewQuery.has('clean')
- let proofIndex=firstProof(),isolated=reviewProof&&(autoProof||location.hash==='#proof')&&reviewQuery.get('view')!=='page'
- let proofReady=false,proofOn=false
- let proofPicker,contextSwitch
+ let proofReady=false
  const proofVideo=document.createElement('video')
  proofVideo.muted=true;proofVideo.playsInline=true;proofVideo.loop=true
  proofVideo.setAttribute('aria-hidden','true')
@@ -2012,155 +1798,18 @@ function install(root){
    proofReady=true
    proofInner.getAnimations({subtree:true}).filter(a=>a.id==='proofReveal').forEach(a=>a.cancel())
    if(reduce.matches)return
-   const motion=(el,frames,duration,delay)=>el.animate(frames,{id:'proofReveal',duration,delay,fill:'backwards',easing:'cubic-bezier(.21,.82,.26,1)'})
-   if(proofIndex===3){
-     qa('#proof [data-line]').forEach((row,i)=>{
-       motion(row,[{opacity:.11,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],620,300*i)
-     })
-     motion(q('#proof mark'),[{backgroundSize:'0% 100%'},{backgroundSize:'100% 100%'}],650,140)
-     return
-   }
-   qa('#proof [data-rise],#proof .proofGrid .proofSample').forEach((el,i)=>{
-     const lift=proofIndex===2?7:proofIndex===4?12:18
-     motion(el,[{opacity:0,translate:'0 '+lift+'px'},{opacity:1,translate:'0 0'}],480,el.matches('dd,dt')?[...el.parentElement.parentElement.children].indexOf(el.parentElement)*80:Math.min(360,i*(proofIndex===4?35:95)))
-   })
+   qa('#proof [data-rise]').forEach((el,i)=>el.animate([{opacity:0,translate:'0 18px'},{opacity:1,translate:'0 0'}],
+     {id:'proofReveal',duration:480,delay:Math.min(360,i*95),fill:'backwards',easing:'cubic-bezier(.21,.82,.26,1)'}))
  }
  function trackTrust(){
    const b=proofInner.getBoundingClientRect(),intersect=b.bottom>0&&b.top<innerHeight
    if(!intersect){proofReady=false;stopProofClip()}
    if(!proofReady&&b.top<innerHeight*.84&&b.bottom>innerHeight*.08)revealProof()
-   if(!reviewProof)return
-   const next=!!following||b.top<innerHeight*.69&&b.bottom>innerHeight*.25
-   if(proofOn!==next){
-     proofOn=next
-     if(next)proofPicker.show()
-     else proofPicker.picker.hidden=true
-   }
- }
- function saveProof(){
-   const link=new URL(location.href)
-   link.searchParams.set('proof',proofIndex+1);link.searchParams.delete('follow')
-   if(isolated)link.searchParams.delete('view')
-   else link.searchParams.set('view','page')
-   link.hash='proof'
-   try{history.replaceState(history.state,'',link)}catch{}
- }
- function proofContext(){
-   proofRoot.classList.toggle('focusProof',isolated)
-   const label=isolated?'In page':'Isolate'
-   const svg=isolated?'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M5 9h14M5 15h14"/>':'<path d="M8 4H4v4m12-4h4v4M4 16v4h4m8 0h4v-4"/>'
-   contextSwitch.innerHTML=lineIcon(svg)+'<span>'+label+'</span>'
-   contextSwitch.setAttribute('aria-label',isolated?'View in page':'Isolate section')
-   contextSwitch.title=isolated?'Show the actual spacing between sections':'Show this section alone'
- }
- // This control is only in the review bar. Normal scrolling never starts a tour.
- let following=0,followBtn,backToProof,followingComplete=false
- function endFollow(done=false){
-   cancelAnimationFrame(following)
-   following=0
-   if(!followBtn)return
-   followingComplete=done
-   followBtn.setAttribute('aria-pressed','false')
-   followBtn.setAttribute('aria-label','Watch the 2mv tour')
-   followBtn.innerHTML=play+'<span>Follow</span>'
-   backToProof.hidden=!done
-   dirty=true
- }
- function followDuck(){
-   if(following)return endFollow()
-   stopGuide()
-   stopProofClip()
-   endFollow()
-   tourFromProof=false
-   const begin=performance.now()
-   proofReady=false
-   if(followBtn){
-     followBtn.setAttribute('aria-label','Stop the 2mv tour')
-     followBtn.innerHTML=pauseGlyph+'<span>Stop</span>'
-     followBtn.setAttribute('aria-pressed','true')
-   }
-   const span=(ms,start,len)=>reduce.matches?+(ms>start+len*.45):ease(clamp((ms-start)/len))
-   function frame(ts){
-     const dt=ts-begin
-     const a=proofPeak(),b=brief.offsetTop
-     const sy=a*span(dt,850,2150)+(b-a)*span(dt,4860,2200)+(teamTop-b)*span(dt,9840,1950)
-     scrollTo({top:sy,behavior:'instant'})
-     if(dt>=11790){
-       endFollow()
-       const url=new URL(location.href)
-       url.searchParams.delete('follow');url.hash='team'
-       try{history.replaceState(history.state,'',url)}catch{}
-       tourFromProof=!!followBtn
-       startIntro()
-       return
-     }
-     following=requestAnimationFrame(frame)
-   }
-   following=requestAnimationFrame(frame)
- }
- function attachFollow(bar){
-   if(bar){
-     bar.insertAdjacentHTML('beforeend','<button class="followHandoff" title="Watch 2mv take a product from brief to brainstorm"></button>')
-     backToProof=document.createElement('button')
-     backToProof.className='backToProof'
-     backToProof.innerHTML=arrow+' Back to proof'
-     root.appendChild(backToProof)
-     followBtn=$('.followHandoff',bar)
-     endFollow()
-     listen(backToProof,'click',()=>{endFollow();centerProof();saveProof()})
-     listen(followBtn,'click',followDuck)
-   }
-   const interrupt=()=>{if(following||followingComplete)endFollow()}
-   listen(window,'wheel',interrupt,{passive:true})
-   listen(window,'touchmove',interrupt,{passive:true})
-   listen(document,'pointerdown',e=>{if(!bar?.contains(e.target)&&!backToProof?.contains(e.target))interrupt()},{capture:true})
-   listen(document,'visibilitychange',interrupt)
-   listen(window,'keydown',e=>{if(['PageDown','PageUp','Home','End','Escape','ArrowDown','ArrowUp'].includes(e.key))interrupt()})
-   if(reviewQuery.get('follow')==='1'&&!reduce.matches)requestAnimationFrame(followDuck)
  }
 
- if(!reviewProof&&reviewQuery.get('follow')==='1')attachFollow()
- if(reviewProof){
-   const labels=['Type','Inline','Strip','Editorial','Social']
-   proofPicker=makePicker(labels,proofIndex,i=>{
-     endFollow();stopProofClip()
-     if(i!==proofIndex){
-       proofIndex=i
-       proofRoot.dataset.trust=trustStyles[i]
-       proofInner.innerHTML=proofContent(i)
-       saveProof()
-     }
-     centerProof()
-     revealProof()
-   })
-   const bar=proofPicker.picker
-   bar.classList.add('proofPicker')
-   bar.setAttribute('aria-label','Trust section designs')
-   $$('.proto-picker-item:not(.proto-picker-replay)',bar).forEach((btn,i)=>{
-     btn.title=(i+1)+' · '+['Typography','Inline media','Social proof','Editorial','Native social UI'][i]
-     btn.setAttribute('aria-keyshortcuts',String(i+1))
-   })
-   $('.proto-picker-replay',bar).innerHTML=replayIcon
-   bar.insertAdjacentHTML('beforeend','<span class="proto-picker-divider" aria-hidden="true"></span><button class="proofContext" type="button"></button>')
-   contextSwitch=$('.proofContext',bar)
-   proofContext();attachFollow(bar)
-   listen(contextSwitch,'click',()=>{
-     endFollow();isolated=!isolated
-     proofContext();centerProof();saveProof();proofPicker.show()
-   })
-   listen(document,'keydown',e=>{
-     if(!proofOn||box.open||session?.open||e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||e.target.closest('input,textarea,select,[contenteditable],.reelWall'))return
-     if(!/^(ArrowLeft|ArrowRight|[1-5rR])$/.test(e.key))return
-     e.preventDefault();proofPicker.key(e.key)
-   })
-   document.fonts.ready.then(()=>{if(proofOn)proofPicker.show()})
-   listen(window,'resize',()=>{if(proofOn&&isolated&&!following&&location.hash==='#proof')requestAnimationFrame(centerProof)})
- }
-
-
- setRoom(0)
+ setRoom(0);hold(0)
  loop(performance.now())
- return ()=>{clipCut?.pause();setScanPlayback(false);active.disconnect();ac.abort();cancelAnimationFrame(id)}
+ return ()=>{clipCut?.pause();clearTimeout(nextDoor);active.disconnect();ac.abort();cancelAnimationFrame(id)}
 }
 
 const closeIcon='<button class="close" aria-label="Close" data-close><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"/></svg></button>'

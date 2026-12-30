@@ -7,8 +7,8 @@ const WIDE = '(min-width:1101px)', CALM = '(prefers-reduced-motion: reduce)';
 /** A screen with `n` states that moves on by itself every `ms`: only while it is on screen, not while the pointer
     or the keyboard is in it, never again once the visitor has chosen something, and not at all with reduced motion.
     Returns the state shown and a setter; `set(k, true)` records a choice. The screens drawn on the canvas only move
-    on a wide page, where they are shown; `narrow` is for a screen that is the same at every width. */
-export function useCycle(root: RefObject<HTMLElement | null>, n: number, ms: number, narrow = false) {
+    on a wide page, where they are shown. */
+export function useCycle(root: RefObject<HTMLElement | null>, n: number, ms: number) {
   const [at, setAt] = useState(0);
   const chosen = useRef(false), seen = useRef(false), run = useRef(() => {});
   useEffect(() => {
@@ -19,7 +19,7 @@ export function useCycle(root: RefObject<HTMLElement | null>, n: number, ms: num
     run.current = () => {
       clearInterval(timer);
       timer = 0;
-      if (seen.current && !chosen.current && (narrow || wide.matches) && !calm.matches)
+      if (seen.current && !chosen.current && wide.matches && !calm.matches)
         timer = window.setInterval(() => {
           if (!el.matches(':hover') && !el.contains(document.activeElement)) setAt(k => (k + 1) % n);
         }, ms);
@@ -30,7 +30,7 @@ export function useCycle(root: RefObject<HTMLElement | null>, n: number, ms: num
     wide.addEventListener('change', again);
     calm.addEventListener('change', again);
     return () => { clearInterval(timer); io.disconnect(); wide.removeEventListener('change', again); calm.removeEventListener('change', again); };
-  }, [root, n, ms, narrow]);
+  }, [root, n, ms]);
   const set = useCallback((k: number, picked = false) => {
     if (picked && !chosen.current) { chosen.current = true; run.current(); }
     setAt(((k % n) + n) % n);
